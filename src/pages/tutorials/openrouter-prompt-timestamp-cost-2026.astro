@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const slug = 'openrouter-prompt-timestamp-cost-2026';
+const enTitle = "One Timestamp Line Cost 7.8x More on OpenRouter";
+const enDescription = "OpenRouter replayed a 40-step coding session six ways. A timestamp in the system prompt broke caching — the same session cost $0.658, not $0.084.";
+const date = '2026-12-06';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/tutorials/openrouter-prompt-timestamp-cost-2026/`;
+const enCanonicalUrl = `https://apirank.vip/zh/tutorials/openrouter-prompt-timestamp-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "One Timestamp Line Cost 7.8x More on OpenRouter",
+  "description": "OpenRouter replayed a 40-step coding session six ways. A timestamp in the system prompt broke caching — the same session cost $0.658, not $0.084.",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/tutorials/openrouter-prompt-timestamp-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "One Timestamp Line Cost 7.8x More on OpenRouter",
+      "item": "https://apirank.vip/tutorials/openrouter-prompt-timestamp-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does a timestamp in the system prompt cost so much?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Prompt caching only applies to an identical prefix — the same tokens in the same order from the very start of the prompt. A timestamp at the top changes the first tokens on every request, so nothing after it can match the cached prefix: all 5.25 million input tokens were billed as cache writes at $0.125 per million instead of reads at $0.01. Same tokens, $0.084 versus $0.658."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is session_id on OpenRouter, and do I need it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A constant value you send on every request in a session, in the body or as an x-session-id header. OpenRouter uses it as the sticky routing key, so each step goes to the provider that already holds your cache. Without one, sticky routing only starts after a cache hit is detected; with one, it starts from the first successful request. Sessions expire after 60 minutes without a request."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is trimming tool outputs worth it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, if you trim each tool result once when you add it, or compact old turns in occasional chunks. Capping once was the cheapest setup at $0.054 per session. Re-trimming on every step backfired: it cut input tokens by 60% but broke the cache on every request, raising the cost to $0.263 against $0.084 for leaving them alone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does compaction hurt accuracy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not if you compact in chunks and never summarize an earlier summary. Chunked compaction scored 9 of 12, the same as the stable prefix. Re-summarizing scored 1 of 4 in a single session, losing the ticket ID and the user's early rule."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I check whether my agent's cache is working?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Log usage.prompt_tokens, usage.prompt_tokens_details.cached_tokens, and usage.cost from every response, and look at step 2 first: step 1 has nothing to read from the cache, but by step 2 most of a 1,024-plus-token prompt should show as cached. On Anthropic models you also need cache_control breakpoints."
+      }
+    }
+  ]
+};
+
+const enBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">One Timestamp Line Cost 7.8x More on OpenRouter</h1>
+
+<p class="text-gray-700 leading-relaxed my-4">An AI agent resends its whole conversation to the model on every step — which is why a 40-step coding session can quietly cost eight times what it should.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">OpenRouter replayed one synthetic coding-agent session — about 1 million characters, 260,000 tokens, hundreds of tool calls — under six context setups. The most expensive run sent exactly the same tokens as a much cheaper one. The difference was one line at the top of the system prompt: <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Current time: &lt;timestamp&gt;</code>.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">With the timestamp, the session cost <strong>$0.658</strong>. Without that one line, the identical prompt cost <strong>$0.084</strong> — 7.8 times less, for the same 5.25 million input tokens. The cache hit rate went from 0% to 95%. Nothing else changed.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">This article walks through the experiment, the prices behind it, and the three techniques that actually saved money — because the intuitive one, trimming old tool outputs on every step, made things worse.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The experiment ran on <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">openai/gpt-6-luna</code> with <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort: "low"</code>, one <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code> per session, three sessions (seeds) per setup. On October 22, 2026, the model cost $0.10 per million input tokens, $0.01 per million cached, $0.50 per million output; uncached input was billed as a cache write at $0.125 per million. I verified those rates against OpenRouter's live models API on December 6, 2026 — unchanged.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Here is what the six setups cost for one 40-step session:</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">Setup</th><th class="px-4 py-3 text-left">Input tokens per session</th><th class="px-4 py-3 text-left">Input cached</th><th class="px-4 py-3 text-left">Cost per session</th><th class="px-4 py-3 text-left">Final prompt</th><th class="px-4 py-3 text-left">Correct answers</th></tr></thead>
+<tbody>
+
+<tr><td class="px-4 py-3">Changing prefix (timestamp)</td><td class="px-4 py-3">5.25M</td><td class="px-4 py-3">0%</td><td class="px-4 py-3">$0.658</td><td class="px-4 py-3">260K tokens</td><td class="px-4 py-3">10 of 12</td></tr>
+
+<tr><td class="px-4 py-3">Stable prefix</td><td class="px-4 py-3">5.25M</td><td class="px-4 py-3">95%</td><td class="px-4 py-3">$0.084</td><td class="px-4 py-3">260K</td><td class="px-4 py-3">9 of 12</td></tr>
+
+<tr><td class="px-4 py-3">Re-trimmed old tool outputs</td><td class="px-4 py-3">2.09M</td><td class="px-4 py-3">0%</td><td class="px-4 py-3">$0.263</td><td class="px-4 py-3">101K</td><td class="px-4 py-3">10 of 12</td></tr>
+
+<tr><td class="px-4 py-3">Capped tool outputs</td><td class="px-4 py-3">3.35M</td><td class="px-4 py-3">95%</td><td class="px-4 py-3">$0.054</td><td class="px-4 py-3">165K</td><td class="px-4 py-3">10 of 12</td></tr>
+
+<tr><td class="px-4 py-3">Compaction</td><td class="px-4 py-3">2.08M</td><td class="px-4 py-3">85%</td><td class="px-4 py-3">$0.068</td><td class="px-4 py-3">63K</td><td class="px-4 py-3">9 of 12</td></tr>
+
+<tr><td class="px-4 py-3">Re-summarized</td><td class="px-4 py-3">1.93M</td><td class="px-4 py-3">84%</td><td class="px-4 py-3">$0.067</td><td class="px-4 py-3">43K</td><td class="px-4 py-3">1 of 4</td></tr>
+
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">Correct answers are totals across three sessions of four questions each; the re-summarized setup ran on one session.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two ratios explain the table. A cached token costs $0.01 per million; an uncached one costs $0.125 as a cache write — <strong>12.5 times more</strong> for the same token. The timestamp added no tokens; it just moved all 5.25 million from the $0.01 column to the $0.125 column. And fewer tokens is not lower cost: re-trimming cut input by 60% but still cost $0.263, 3.1 times the stable-prefix run.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cheapest setup was the simplest: cap each tool result once, when it enters the history, and never touch it again. At $0.054 it beat the stable prefix by 36%, with 95% of input still cached.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Scale it to a team: 100 sessions a day costs $65.80 with a changing prefix, $8.40 stable, $5.40 capped — about <strong>$1,148 extra a month</strong> (20 workdays) for the timestamp alone.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Prices verified December 6, 2026, from OpenRouter's official blog and live models API.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">OpenRouter has no signup credits — top up and pay as you go, no credit card required to register. The honest version of this section: the free tier is the cache read itself, plus the genuinely free models.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A cache read costs $0.01 per million tokens on GPT-6 Luna: a 260,000-token prefix costs about a quarter of a cent to re-read warm, about 3.25 cents to write cold. That 12.5-to-1 gap is the whole economics of this article.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The second free option is OpenRouter's free models: 16 at $0 for prompt and completion as of December 6, 2026, including <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">scaledown/toolcall:free</code> and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">liquid/lfm-3-1.7b:free</code>. Test your caching setup on one first — wire up the <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>, the cap-once function, and the usage logging below, confirm the cache hit rate on step 2, then switch the model ID.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">There is no free allowance for paid models. The free tier is a warm cache and a free model for testing — defend the first, use the second.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Prompt caching is usually sold as a cost feature, but the experiment measured it as a latency feature too — and the timestamp showed up in both at once.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The uncached run was the slowest — 170 seconds for 40 requests, against 149 for the stable prefix. A cache miss is not just a price event: the model must reprocess the whole prefix before generating, pushing out time to first token mid-task.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Compaction was fastest at 111 seconds for 40 requests, because the final prompt was 63,000 tokens instead of 260,000. That is the real reason to compact: not the money — $0.068 against $0.054 for capping — but the prompt size. Reach for it when you are close to the context window, when latency matters, or when the model has no cheap caching.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Prompt caching works on one rule: the provider charges far less for input it has already seen, but only for an identical prefix — the same tokens in the same order from the very start of the prompt. If anything near the start changes, everything after it is billed as new input. Every technique below protects that prefix.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Keep the start of the prompt identical.</strong> Take timestamps, request IDs, and any other changing values out of the system prompt; keep tool definitions in a fixed order. If the model needs the current date or time, put it in the latest user message at the end of the prompt. Then send the same <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code> on every request, in the body or as an <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x-session-id</code> header. OpenRouter uses it as the sticky routing key, so each step goes to the provider that already holds your cache; without one, sticky routing only starts after a cache hit is detected. Sessions expire after 60 minutes without a request.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Cap tool results once; never edit old messages.</strong> When a tool returns a large result, cut it before adding it to the message list, then leave it alone. OpenRouter kept the first and last 800 characters, with a note saying how much was removed — so the model does not treat the cut version as the whole file. Do not trim on a sliding window, where every tool result older than the last few is shortened before each request: a message cached on step 12 is edited on step 13, and the cache is lost from that message onward. That is why the re-trimmed setup cost 3.1 times more than doing nothing.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A curl example — stable prefix, constant <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>, low reasoning effort:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://openrouter.ai/api/v1/chat/completions \\
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "openai/gpt-6-luna",
+    "session_id": "agent-run-2026-12-06-001",
+    "reasoning": {"effort": "low"},
+    "tools": [{"type": "function", "function": {"name": "read_file", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}}}}],
+    "messages": [
+      {"role": "system", "content": "You are a senior engineer. Follow the repo conventions in AGENTS.md."},
+      {"role": "user", "content": "Fix the failing test in auth_test.py. Current time: 2026-12-06 08:00 CST."}
+    ]
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Note where the timestamp went: in the latest user message at the end, not in the system prompt. The prefix stays byte-identical across steps; the changing value rides at the tail, where it cannot break the cache.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">And the cap-once function in Python, plus the usage logging that tells you whether any of this is working:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import json, os, urllib.request
+
+API_KEY = os.environ["OPENROUTER_API_KEY"]
+URL = "https://openrouter.ai/api/v1/chat/completions"
+HEAD, TAIL = 800, 800
+
+def cap_tool_result(text: str) -&gt; str:
+    """Cut once, when the result enters the history. Never edit it again."""
+    if len(text) &lt;= HEAD + TAIL:
+        return text
+    removed = len(text) - HEAD - TAIL
+    return f"{text[:HEAD]}\\n[... {removed} characters removed ...]\\n{text[-TAIL:]}"
+
+def chat_step(messages, session_id, step):
+    body = {
+        "model": "openai/gpt-6-luna",
+        "session_id": session_id,  # same value on every step of this run
+        "reasoning": {"effort": "low"},
+        "messages": messages,
+    }
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {API_KEY}",
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.load(resp)
+    usage = data.get("usage", {})
+    details = usage.get("prompt_tokens_details", {})
+    print({"step": step,
+           "prompt": usage.get("prompt_tokens"),
+           "cached": details.get("cached_tokens", 0),
+           "cost": usage.get("cost")})
+    return data
+
+# Look at step 2 first. Step 1 has nothing to read from the cache.
+# On a model with automatic caching and a prompt of at least 1,024
+# tokens, most of the prompt should show as cached by step 2.</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Compact long sessions in chunks, and never summarize an earlier summary.</strong> When the history since the last compaction passes a threshold — OpenRouter used 300,000 characters — summarize everything except the last eight messages in 16,000-character chunks, keeping earlier summaries exactly as they were. They stay cacheable — 85% of input was still cached — and the final prompt shrank from 260,000 to 63,000 tokens. OpenRouter's first attempt fed the previous summary back into the summarizer with the new turns, compressing the early details again, and the model answered 1 of 4 — losing the ticket ID and the user's early rule.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Set a reasoning budget.</strong> On routine steps, a model can spend more output tokens on reasoning than the step needs. In OpenRouter's token cost test, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek/deepseek-v4.1-flash</code> used its whole 4,000-token output budget reasoning about a simple triage request and returned an empty reply — still billed. Setting <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort: "low"</code> fixed it. Do not switch reasoning off with <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">"reasoning": {"enabled": false}</code> on models that require it: those endpoints reject it with <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Reasoning is mandatory for this endpoint and cannot be disabled</code>, and reject <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">effort: "none"</code> as well. Lowering <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort</code> works.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The experiment is strong, but its boundaries decide where the numbers transfer.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>One model, one provider's caching.</strong> The replay ran on <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">openai/gpt-6-luna</code> with OpenAI's automatic caching, through OpenRouter. Savings will differ where caching prices differ — Anthropic's cache lives 5 minutes by default and needs explicit <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> breakpoints, while OpenAI's is automatic above 1,024 tokens. The 7.8x figure belongs to this price sheet. What transfers is the mechanism: any changing value at the start of the prompt breaks the prefix anywhere.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>A synthetic session, three seeds.</strong> The session was generated, not observed in production. Three sessions per setup is enough to see a 7.8x gap, but not to resolve small differences — the two prefix runs sent identical text and still differed by one correct answer out of 12. Treat the 9-versus-10 gap as noise; the re-summarized setup ran on one session, so its 1-of-4 is a warning, not a measurement.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Sticky routing has its own clock.</strong> A <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code> keeps steps on the provider that holds your cache, but sticky sessions expire after 60 minutes without a request, and the provider's own cache can expire sooner.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Compaction costs its own calls.</strong> The $0.068 figure already includes $0.011 for 61 summarize calls, and on a longer session those calls grow with history. Compaction is the right tool when prompt size or latency is the problem; on a model with cheap cache reads it saves less than capping, and each summarize call can lose early details.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>The minimums matter.</strong> Automatic caching needs a prompt of at least 1,024 tokens, and on Anthropic models you also need <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> breakpoints. A short agent loop with a small system prompt may never cache at all — the fix there is a bigger stable prefix, not a cleaner one.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Coding agents are the direct case.</strong> A 40-step session is a normal afternoon for a coding agent, and exactly the shape that bleeds: the same system prompt, the same tool definitions, and a growing history, re-sent on every step. Move the timestamp to the last user message, send a constant <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>, cap each tool result once at 800 characters each end, and set <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort: "low"</code> on routine steps. In OpenRouter's measurement that took the session from $0.658 to $0.054 — a 12.2x cut for four small changes, accuracy unchanged at 10 of 12.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Long support and research agents.</strong> Any agent that holds a long conversation — support triage with a knowledge base in the system prompt, research agents carrying retrieved documents — pays the same tax if a request ID or timestamp sits at the top.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Multi-step data pipelines.</strong> Pipelines that call the model once per record, with a fixed instruction block and a changing record, are the easiest win: the instruction block is a perfect cacheable prefix, and the record goes last. If your pipeline injects a run ID or timestamp into the system prompt for traceability, move it to the final user message or a header — it costs nothing there and 12.5x per token at the top.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Cost monitoring is the guardrail.</strong> None of this works blind. Log <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens_details.cached_tokens</code>, and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.cost</code> from every response, and look at step 2 first — step 1 has nothing to read from the cache, but by step 2 most of a 1,024-plus-token prompt should show as cached. Wire those three fields into cost monitoring, and an automation tool like <a href="https://n8n.io/" rel="nofollow" target="_blank" class="text-blue-600 underline">n8n</a> can watch the export and alert you when the cached share drops below threshold — so the fix lands before the next invoice instead of after it.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The most expensive line in an agent's prompt is often the one nobody wrote on purpose: a timestamp, a request ID, a date stamped into the system prompt for convenience. Each one looks free, and each quietly moves the whole prefix from the $0.01 column to the $0.125 column.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">For most teams, the setup is boring: keep the start of the prompt byte-identical, put changing values in the last user message, send a constant <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>, cap each tool result once, and set a low reasoning effort on routine steps. That took a 40-step session from $0.658 to $0.054, kept 95% of input cached, and left accuracy untouched. The trimming instinct — cut old outputs on every step to save tokens — is the one move that backfires, costing 3.1 times more than doing nothing.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cleanest fix sits upstream: providers could ignore known-volatile fields like timestamps when hashing the cache prefix. Until then, treat the first line of your system prompt as a billing decision — it already is one.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Last verified: December 6, 2026. Experiment data from OpenRouter's official blog, published December 1, 2026; model prices verified against OpenRouter's live models API the same day.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Frequently asked questions</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Why does a timestamp in the system prompt cost so much?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Prompt caching only applies to an identical prefix — the same tokens in the same order from the very start of the prompt. A timestamp at the top changes the first tokens on every request, so nothing after it can match the cached prefix: all 5.25 million input tokens were billed as cache writes at $0.125 per million instead of reads at $0.01. Same tokens, $0.084 versus $0.658.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What is session_id on OpenRouter, and do I need it?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">A constant value you send on every request in a session, in the body or as an <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x-session-id</code> header. OpenRouter uses it as the sticky routing key, so each step goes to the provider that already holds your cache. Without one, sticky routing only starts after a cache hit is detected; with one, it starts from the first successful request. Sessions expire after 60 minutes without a request.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Is trimming tool outputs worth it?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Yes, if you trim each tool result once when you add it, or compact old turns in occasional chunks. Capping once was the cheapest setup at $0.054 per session. Re-trimming on every step backfired: it cut input tokens by 60% but broke the cache on every request, raising the cost to $0.263 against $0.084 for leaving them alone.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Does compaction hurt accuracy?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Not if you compact in chunks and never summarize an earlier summary. Chunked compaction scored 9 of 12, the same as the stable prefix. Re-summarizing scored 1 of 4 in a single session, losing the ticket ID and the user's early rule.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How do I check whether my agent's cache is working?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Log <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens_details.cached_tokens</code>, and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.cost</code> from every response, and look at step 2 first: step 1 has nothing to read from the cache, but by step 2 most of a 1,024-plus-token prompt should show as cached. On Anthropic models you also need <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> breakpoints.</p>`;
+
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} enCanonicalUrl={enCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={enBody} />
+  </article>
+</BaseLayout>

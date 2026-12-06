@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'openrouter-prompt-timestamp-cost-2026';
+const zhTitle = "OpenRouter 实测：一行时间戳让同一会话贵 7.8 倍";
+const zhDescription = "OpenRouter 把一次 40 步编程会话重放了六遍：系统提示词顶部的那行时间戳打碎了提示词缓存，同一会话从 $0.084 涨到 $0.658——真正省钱的是哪三招。";
+const date = '2026-12-06';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/openrouter-prompt-timestamp-cost-2026/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/openrouter-prompt-timestamp-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "OpenRouter 实测：一行时间戳让同一会话贵 7.8 倍",
+  "description": "OpenRouter 把一次 40 步编程会话重放了六遍：系统提示词顶部的那行时间戳打碎了提示词缓存，同一会话从 $0.084 涨到 $0.658——真正省钱的是哪三招。",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/openrouter-prompt-timestamp-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "OpenRouter 实测：一行时间戳让同一会话贵 7.8 倍",
+      "item": "https://apirank.vip/zh/tutorials/openrouter-prompt-timestamp-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么系统提示词里的时间戳这么贵？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "提示词缓存只认完全相同的前缀——从 prompt 开头起，token 相同、顺序相同。顶部的时间戳让每次请求的前几个 token 都不一样，它之后的一切都匹配不上缓存前缀，OpenRouter 测试里全部 525 万输入 token 都按缓存写、每百万 $0.125 计费，而不是按缓存读每百万 $0.01。同一批 token，会话从 $0.084 涨到 $0.658。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "OpenRouter 的 session_id 是什么，一定要用吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "就是每次会话固定发同一个值，放在请求体里或 x-session-id 请求头里。OpenRouter 用它做粘性路由的键，每一步都走到已经持有你缓存的那个 provider。没有它，粘性路由要等检测到一次缓存命中才启动；有了它，从第一次成功请求就启动。会话在 60 分钟无请求后过期。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "裁工具输出值得吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "值得，但要看裁法：每条工具结果加入时裁一次、或者偶尔分块压缩旧轮次，都值得。OpenRouter 测试里，只裁一次是最便宜的配置，每次会话 $0.054。每步都重裁旧工具输出反而坏事：输入 token 砍了 60%，成本却涨到 $0.263——每步都打断缓存，比放着不管的 $0.084 贵了 3.1 倍。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "压缩会损害准确率吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "分块压缩、绝不摘要已经摘要过的东西，就不会。测试里分块压缩 12 题对 9 题，和稳定前缀一样。重复摘要——把上一份摘要喂回摘要器——单个会话里 4 题只对 1 题，工单 ID 与用户的早期规则都丢了。OpenRouter 早前的 context-rot 测试里，压缩还把准确率从 60 题对 49 题提高到 60 题对 54 题。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么检查我的 agent 缓存是否在工作？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "每次响应都记 usage.prompt_tokens、usage.prompt_tokens_details.cached_tokens 与 usage.cost。先看第二步：第一步没有缓存可读，但自动缓存的模型、prompt 不小于 1,024 token 时，到第二步大部分 prompt 都应该显示为已缓存。Anthropic 模型上还要加 cache_control 断点。"
+      }
+    }
+  ]
+};
+
+const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">OpenRouter 实测：一行时间戳让同一会话贵 7.8 倍</h1>
+
+<p class="text-gray-700 leading-relaxed my-4">AI agent 每走一步，都要把整段对话重新发给模型一遍。这就是 agent 的工作方式——也是一次 40 步的编程会话悄悄贵出八倍的原因。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">OpenRouter 把一次合成的编程 agent 会话——约 100 万字符、26 万 token，数百次工具调用，返回 TypeScript 文件、grep 结果、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">.env</code> 文件与测试日志——用六种不同的上下文配置在自家 API 上各重放一遍，测了每种配置的 token 数、缓存命中率、成本与准确率。最贵的那次跑，和便宜得多的那次跑，发的 token 一模一样。差别只在系统提示词顶部的那一行：<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Current time: &lt;timestamp&gt;</code>。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">带时间戳的会话花了 <strong>$0.658</strong>。把同一行删掉、一字不改的同一会话只花 <strong>$0.084</strong>——便宜 7.8 倍，发的都是 525 万输入 token。缓存命中率从 0% 变成了 95%。模型没换、任务没换、答案没换，只换了第一行。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">本文走一遍这场实验、背后的价格，以及真正省钱的三招——因为凭直觉的那招（每步都裁掉旧工具输出）反而让事情更糟。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">实验跑在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">openai/gpt-6-luna</code> 上，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort</code> 设为 low，每个会话一个 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>，每种配置跑三个会话（三个随机种子）。2026 年 10 月 22 日当天，该模型输入 $0.10 / 百万 token、缓存读 $0.01 / 百万、输出 $0.50 / 百万；未命中缓存的输入按缓存写收费，$0.125 / 百万。我在 2026 年 12 月 6 日对照 OpenRouter 实时模型 API 核过这组价格——prompt $0.0000001、completion $0.0000005、缓存读 $0.00000001、缓存写 $0.000000125（每 token），上下文 1,050,000 token——分文未变。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">六种配置、一次 40 步会话的账单如下：</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">配置</th><th class="px-4 py-3 text-left">每会话输入 token</th><th class="px-4 py-3 text-left">缓存命中</th><th class="px-4 py-3 text-left">每会话成本</th><th class="px-4 py-3 text-left">最终 prompt</th><th class="px-4 py-3 text-left">答对</th></tr></thead>
+<tbody>
+
+<tr><td class="px-4 py-3">前缀会变（时间戳）</td><td class="px-4 py-3">525 万</td><td class="px-4 py-3">0%</td><td class="px-4 py-3">$0.658</td><td class="px-4 py-3">26 万 token</td><td class="px-4 py-3">12 题对 10</td></tr>
+
+<tr><td class="px-4 py-3">前缀稳定</td><td class="px-4 py-3">525 万</td><td class="px-4 py-3">95%</td><td class="px-4 py-3">$0.084</td><td class="px-4 py-3">26 万</td><td class="px-4 py-3">12 题对 9</td></tr>
+
+<tr><td class="px-4 py-3">每步重裁旧工具输出</td><td class="px-4 py-3">209 万</td><td class="px-4 py-3">0%</td><td class="px-4 py-3">$0.263</td><td class="px-4 py-3">10.1 万</td><td class="px-4 py-3">12 题对 10</td></tr>
+
+<tr><td class="px-4 py-3">工具输出只裁一次</td><td class="px-4 py-3">335 万</td><td class="px-4 py-3">95%</td><td class="px-4 py-3">$0.054</td><td class="px-4 py-3">16.5 万</td><td class="px-4 py-3">12 题对 10</td></tr>
+
+<tr><td class="px-4 py-3">压缩（分块）</td><td class="px-4 py-3">208 万</td><td class="px-4 py-3">85%</td><td class="px-4 py-3">$0.068</td><td class="px-4 py-3">6.3 万</td><td class="px-4 py-3">12 题对 9</td></tr>
+
+<tr><td class="px-4 py-3">重复摘要</td><td class="px-4 py-3">193 万</td><td class="px-4 py-3">84%</td><td class="px-4 py-3">$0.067</td><td class="px-4 py-3">4.3 万</td><td class="px-4 py-3">4 题对 1</td></tr>
+
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">答对题数是三个会话、每会话四题的合计；重复摘要配置只跑了一个会话。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">两个比值解释了整张表。第一，缓存命中的 token 每百万 $0.01，未命中的按缓存写每百万 $0.125——<strong>贵 12.5 倍</strong>，读的是同一个 token。时间戳没有给会话加任何一个 token，只是把全部 525 万 token 从 $0.01 那一栏挪到了 $0.125 那一栏，账单就从 $0.084 涨到 $0.658。第二，token 更少不等于更便宜：重裁把输入砍了 60%，却还是花了 $0.263，是稳定前缀的 3.1 倍——因为每改一次旧消息，缓存就从那条消息往后全断。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最便宜的配置也是最简单的：每条工具结果进历史记录时裁一次，之后再也不碰。每次会话 $0.054，比只稳前缀还便宜 36%，95% 的输入仍然命中缓存。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">摊到团队头上，时间戳就不再是四舍五入的误差。一个每天跑 100 次这种会话的集群，带时间戳每天 $65.80，前缀稳定每天 $8.40，工具输出只裁一次每天 $5.40。按 20 个工作日算，时间戳一个月多花约 <strong>$1,148</strong>；只裁一次比带时间戳一个月省约 <strong>$1,208</strong>。修法是挪一行字，不是换模型。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">价格核验于 2026 年 12 月 6 日，来源为 OpenRouter 官方博客与实时模型 API。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">OpenRouter 没有注册赠金——先充值、按量付费，注册不需要信用卡。所以这一节的诚实写法，和其他按量网关一样：免费额度就是缓存读本身，外加真正免费的模型。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">GPT-6 Luna 上一次缓存读每百万 token 只要 $0.01。一个 26 万 token 的会话前缀，热读一次大约 0.25 美分，冷写一次大约 3.25 美分。12.5 比 1 的差距就是本文的全部经济学，也是 API 里最便宜的操作为什么是「让前缀保持热着」。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第二个免费选项是 OpenRouter 的免费模型。实时模型 API 显示，截至 2026 年 12 月 6 日有 16 个模型 prompt 与 completion 均为 $0，包括 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">scaledown/toolcall:free</code> 与 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">liquid/lfm-3-1.7b:free</code>。它们适合在指向上付费模型之前，先验证缓存配置：先在免费模型上接好 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>、只裁一次的函数与下文的 usage 日志，确认第二步的缓存命中率，再把模型 ID 换成业务真正需要的那个。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">付费模型没有免费额度可以兜底。免费额度就是热缓存加一个用来测试的免费模型——前者靠你守着，后者拿来就用。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">提示词缓存通常被当成省钱功能卖，但这场实验同时把它测成了延迟功能——时间戳在两个维度上同时现形。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">未命中缓存的那次跑最慢：40 次请求 170 秒，稳定前缀 149 秒。缓存未命中不只是价格事件：模型必须先把整个前缀重算一遍才能开始生成，首 token 时间也被往后推——恰恰发生在 agent 正在执行任务的轮次。热读直接从存好的 KV 状态里取前缀，冷重建要重算一遍。26 万 token 的会话上，这是「立刻恢复」与「先重读一本小小说」的区别。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">压缩是最快的配置，40 次请求 111 秒，因为最终 prompt 从 26 万 token 缩到了 6.3 万。这才是压缩的真正理由：不是钱——压缩花 $0.068，只裁一次花 $0.054——而是 prompt 体积。快接近上下文窗口、延迟重要、或者模型没有便宜缓存时，再用压缩。缓存读便宜的模型上，压缩省的钱不如只裁一次。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">还有一个速度数字值得知道：OpenRouter 早前的 context-rot 测试里，压缩还提高了长会话的准确率，60 题对 54 题，而全量历史是 60 题对 49 题。prompt 短到一定程度之后，不仅更便宜、更快，模型也更容易答对。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">提示词缓存只有一条规则：provider 对已经见过的输入收得便宜得多，但只认完全相同的前缀——从 prompt 开头起，token 相同、顺序相同。开头附近一变，比如系统提示词里的时间戳、或者一条被改过的旧消息，它之后的一切都按新输入计费。下面每一招，都是在保护这个前缀。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>保持 prompt 开头完全相同。</strong>把时间戳、请求 ID 与其他一切会变的值移出系统提示词，工具定义保持固定顺序。模型需要当前日期时间，就放到最新那条用户消息里、放在 prompt 末尾，那里碰不到已经缓存的部分。然后每次请求都发同一个 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>，放在请求体里或 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x-session-id</code> 请求头里。OpenRouter 用它做粘性路由的键，每一步都走到已经持有你缓存的那个 provider。没有 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>，粘性路由要等 OpenRouter 检测到一次缓存命中才启动；有了它，从第一次成功请求就启动。粘性路由会话在 60 分钟无请求后过期，和 provider 自己的提示词缓存寿命是两回事——provider 的缓存可能更早过期，agent 等人等久了回来，缓存可能已经凉了。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>工具结果只裁一次，旧消息再也不改。</strong>工具返回大结果时，在把它加入消息列表之前先裁掉，之后就别碰了。OpenRouter 保留了头尾各 800 字符，中间加一行注记、写明删掉了多少字符。这行注记是告诉模型：这份输出是不完整的，别把它当成整个文件。不要用滑动窗口裁——每步都把除最近几条外的工具结果缩短：窗口每步都在动，第 12 步缓存住的消息第 13 步就被改了，缓存从那条消息往后全断。这就是重裁配置比什么都不做还贵 3.1 倍的原因。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">一个 curl 示例——前缀稳定、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code> 固定、推理 effort 设 low：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://openrouter.ai/api/v1/chat/completions \\
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "openai/gpt-6-luna",
+    "session_id": "agent-run-2026-12-06-001",
+    "reasoning": {"effort": "low"},
+    "tools": [{"type": "function", "function": {"name": "read_file", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}}}}],
+    "messages": [
+      {"role": "system", "content": "You are a senior engineer. Follow the repo conventions in AGENTS.md."},
+      {"role": "user", "content": "Fix the failing test in auth_test.py. Current time: 2026-12-06 08:00 CST."}
+    ]
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">注意时间戳放哪了：最新那条用户消息里、放在末尾，不在系统提示词里。前缀每步都字节相同，会变的值挂在尾巴上，碰不到缓存。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Python 版只裁一次的函数，加上能告诉你这套东西是否在起作用的 usage 日志：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import json, os, urllib.request
+
+API_KEY = os.environ["OPENROUTER_API_KEY"]
+URL = "https://openrouter.ai/api/v1/chat/completions"
+HEAD, TAIL = 800, 800
+
+def cap_tool_result(text: str) -&gt; str:
+    """结果进历史记录时裁一次，之后再也不改。"""
+    if len(text) &lt;= HEAD + TAIL:
+        return text
+    removed = len(text) - HEAD - TAIL
+    return f"{text[:HEAD]}\\n[... {removed} characters removed ...]\\n{text[-TAIL:]}"
+
+def chat_step(messages, session_id, step):
+    body = {
+        "model": "openai/gpt-6-luna",
+        "session_id": session_id,  # 同一次运行的每一步都用同一个值
+        "reasoning": {"effort": "low"},
+        "messages": messages,
+    }
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {API_KEY}",
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.load(resp)
+    usage = data.get("usage", {})
+    details = usage.get("prompt_tokens_details", {})
+    print({"step": step,
+           "prompt": usage.get("prompt_tokens"),
+           "cached": details.get("cached_tokens", 0),
+           "cost": usage.get("cost")})
+    return data
+
+# 先看第二步。第一步没有缓存可读。
+# 自动缓存的模型、prompt 不小于 1,024 token 时，
+# 到第二步大部分 prompt 都应该显示为已缓存。</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>长会话分块压缩，绝不摘要已经摘要过的东西。</strong>上次压缩以来的历史超过阈值（OpenRouter 用的是 30 万字符），就把除最近八条消息外的部分按 16,000 字符一块一块摘要掉，早期的摘要原样不动，新摘要放在它们后面。早期的摘要从不变，压缩后仍然可缓存，这就是 85% 的输入仍然命中的原因。压缩把最终 prompt 从 26 万 token 缩到 6.3 万。OpenRouter 的第一版压缩犯过这个错：把上一份摘要连同新轮次一起喂回摘要器，每轮都把早期细节再压一遍，结果模型 4 题只对 1 题——工单 ID 和用户的早期规则都丢了。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>给推理定个预算。</strong>常规 agent 步骤上，模型花在推理上的输出 token 可能比步骤本身需要的多得多。OpenRouter 的 token 成本测试里，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek/deepseek-v4-1-flash</code> 在一个简单的分流请求上烧掉了全部 4,000 token 的输出预算做推理，最后返回空回复——照样计费。把 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort</code> 设为 low 就修好了。别想用 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">"reasoning": {"enabled": false}</code> 在强制推理的模型上关掉推理：这类端点会直接拒绝请求，报错 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Reasoning is mandatory for this endpoint and cannot be disabled</code>，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">effort: "none"</code> 也会被拒。调低 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort</code> 才管用。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">这场实验很扎实，但它的边界值得说清楚——边界决定了这些数字在哪里适用、在哪里不适用。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>一个模型、一家缓存。</strong>重放跑在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">openai/gpt-6-luna</code> 上，走 OpenAI 的自动缓存、经 OpenRouter。博客自己也提醒：缓存价格不同的 provider 上，省的钱会不一样——而且差很多。比如 Anthropic 的缓存默认只活 5 分钟，还要显式加 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 断点；OpenAI 的在 1,024 token 以上自动生效。7.8 倍这个数属于这张价目表和这个 TTL，不是放之四海的常数。能带走的是机制：任何 provider 上，开头一变，前缀就断。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>合成会话、三个种子。</strong>会话是生成的，不是生产实测：约 100 万字符的 TypeScript 文件、grep 输出、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">.env</code> 文件与测试日志，按均匀间隔重放。每种配置三个会话，够看清 7.8 倍的差距，但不够分辨小差异——两次前缀跑发的文本完全相同，答对题数还差了一题。9 对 10 的准确率差距按噪声处理。重复摘要只跑了一个会话，它的 1 对 4 是警告，不是测量值。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>粘性路由有自己的时钟。</strong><code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code> 能让每步都走到持有缓存的 provider，但粘性会话 60 分钟无请求就过期，provider 自己的缓存可能过期得更早。agent 等人等久了回来，哪怕前缀完美，也可能撞上冷缓存——会话键延长不了 provider 的寿命。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>压缩本身也要花调用。</strong>$0.068 的压缩数字已经含了 61 次摘要调用的 $0.011，但会话越长，摘要调用越多。prompt 体积或延迟是问题时，压缩是对的工具；缓存读便宜的模型上，压缩省的钱不如只裁一次，而且每次摘要调用都是早期细节可能丢失的地方。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>最低门槛 matters。</strong>自动缓存要 prompt 不小于 1,024 token 才生效，Anthropic 模型上还要加 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 断点。系统提示词很小、循环很短的 agent 可能根本进不了缓存——那时修法是把稳定的前缀做大，不是把它弄干净。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>编程 agent 是最直接的场景。</strong>40 步的会话对编程 agent 来说只是一个普通的下午，也正是会漏钱的形状：同一份系统提示词、同一套工具定义、不断变长的历史，每步重发一遍。把时间戳挪到最新那条用户消息里，发固定的 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>，每条工具结果进历史时头尾各裁 800 字符，常规步骤把 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning.effort</code> 设 low。就这四处小改动，OpenRouter 的实测里把会话从 $0.658 降到 $0.054——便宜 12.2 倍，准确率停在 12 题对 10 题，一题没掉。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>长对话的支持与研究 agent。</strong>任何要扛长对话的 agent 都一样——支持分流 agent 的系统提示词里塞着知识库、研究 agent 带着检索到的文档——只要顶部放着请求 ID 或时间戳，就在交同样的税。规则完全一样：前缀是一份合同，唯一允许变化的值只能放在消息列表的末尾。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>多步数据流水线。</strong>每条记录调一次模型、指令块固定、记录在变的流水线，是最容易赢的场景：指令块是完美的可缓存前缀，记录放最后。如果你的流水线为了可追踪把运行 ID 或时间戳塞进系统提示词，挪到最后一条用户消息里，或者挪到请求头里——放那里不花钱，放顶部每个 token 贵 12.5 倍。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>成本监控是护栏。</strong>以上全都不能盲跑。每次响应都记下 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens_details.cached_tokens</code> 与 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.cost</code>，先看第二步——第一步没有缓存可读，但 prompt 不小于 1,024 token 的自动缓存模型上，到第二步大部分 prompt 都应该显示为已缓存。如果没有，前缀一定在某个地方变了。把这三个字段接进成本监控，用 <a href="https://n8n.io/" rel="nofollow" target="_blank" class="text-blue-600 underline">n8n</a> 这类自动化工具盯着用量导出、长 agent 的缓存命中率一跌穿阈值就告警，修法就能赶在下一张发票之前落地，而不是之后。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Agent 提示词里最贵的那一行，往往是没人有意写上去的。时间戳、请求 ID、图方便打进系统提示词的日期——每一样看起来都免费，每一样都在悄悄把整个前缀从 $0.01 那一栏挪到 $0.125 那一栏。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对大多数团队，正确的配置很无聊：prompt 开头保持字节相同、会变的值放进最新那条用户消息、每次请求发同一个 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">session_id</code>、每条工具结果进历史时裁一次、常规步骤把推理 effort 设 low。OpenRouter 的实测里，这套组合把 40 步会话从 $0.658 降到 $0.054，95% 的输入仍然命中缓存，准确率一题没掉。而凭直觉的那招——每步都裁旧输出省 token——是唯一会适得其反的，比什么都不做还贵 3.1 倍。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">而最干净的修法在厂商那边：缓存前缀哈希时忽略时间戳这类已知会变的字段。在那之前，请把系统提示词的第一行当成一笔账单决策——因为它已经是了。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最后核验：2026 年 12 月 6 日。实验数据来自 OpenRouter 官方博客，2026 年 12 月 1 日发表；模型价格同日对照 OpenRouter 实时模型 API 核验。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">常见问题</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">为什么系统提示词里的时间戳这么贵？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">提示词缓存只认完全相同的前缀——从 prompt 开头起，token 相同、顺序相同。顶部的时间戳让每次请求的前几个 token 都不一样，它之后的一切都匹配不上缓存前缀，OpenRouter 测试里全部 525 万输入 token 都按缓存写、每百万 $0.125 计费，而不是按缓存读每百万 $0.01。同一批 token，会话从 $0.084 涨到 $0.658。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">OpenRouter 的 session_id 是什么，一定要用吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">就是每次会话固定发同一个值，放在请求体里或 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x-session-id</code> 请求头里。OpenRouter 用它做粘性路由的键，每一步都走到已经持有你缓存的那个 provider。没有它，粘性路由要等检测到一次缓存命中才启动；有了它，从第一次成功请求就启动。会话在 60 分钟无请求后过期。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">裁工具输出值得吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">值得，但要看裁法：每条工具结果加入时裁一次、或者偶尔分块压缩旧轮次，都值得。OpenRouter 测试里，只裁一次是最便宜的配置，每次会话 $0.054。每步都重裁旧工具输出反而坏事：输入 token 砍了 60%，成本却涨到 $0.263——每步都打断缓存，比放着不管的 $0.084 贵了 3.1 倍。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">压缩会损害准确率吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">分块压缩、绝不摘要已经摘要过的东西，就不会。测试里分块压缩 12 题对 9 题，和稳定前缀一样。重复摘要——把上一份摘要喂回摘要器——单个会话里 4 题只对 1 题，工单 ID 与用户的早期规则都丢了。OpenRouter 早前的 context-rot 测试里，压缩还把准确率从 60 题对 49 题提高到 60 题对 54 题。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">怎么检查我的 agent 缓存是否在工作？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">每次响应都记 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.prompt_tokens_details.cached_tokens</code> 与 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">usage.cost</code>。先看第二步：第一步没有缓存可读，但自动缓存的模型、prompt 不小于 1,024 token 时，到第二步大部分 prompt 都应该显示为已缓存。Anthropic 模型上还要加 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 断点。</p>`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>
