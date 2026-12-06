@@ -1,0 +1,624 @@
+<!DOCTYPE html><html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="When you call an open-weight model through an API, several providers may serve it at different precisions, such as 16-bit bf16, 8-bit fp8 or 4-bit fp4. The"><link rel="canonical" href="https://openrouter.ai/blog/insights/llm-quantization/"><meta property="og:site_name" content="OpenRouter Blog"><meta property="og:type" content="article"><meta property="og:url" content="https://openrouter.ai/blog/insights/llm-quantization/"><meta property="og:title" content="LLM Quantization: What fp8 and fp4 Do to Quality and Price"><meta property="og:description" content="When you call an open-weight model through an API, several providers may serve it at different precisions, such as 16-bit bf16, 8-bit fp8 or 4-bit fp4. The"><meta property="og:image" content="https://openrouter.ai/blog/images/llm-quantization.png"><meta property="og:image:width" content="1376"><meta property="og:image:height" content="768"><meta property="og:image:alt" content="LLM Quantization: What fp8 and fp4 Do to Quality and Price"><meta property="article:published_time" content="2026-11-11T00:00:00.000Z"><meta property="article:modified_time" content="2026-11-11T00:00:00.000Z"><meta property="article:author" content="OpenRouter"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@OpenRouter"><meta name="twitter:title" content="LLM Quantization: What fp8 and fp4 Do to Quality and Price"><meta name="twitter:description" content="When you call an open-weight model through an API, several providers may serve it at different precisions, such as 16-bit bf16, 8-bit fp8 or 4-bit fp4. The"><meta name="twitter:image" content="https://openrouter.ai/blog/images/llm-quantization.png"><meta name="twitter:image:alt" content="LLM Quantization: What fp8 and fp4 Do to Quality and Price"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet"><link rel="icon" type="image/svg+xml" href="/blog/brand/openrouter-favicon.svg"><link rel="alternate" type="application/rss+xml" title="OpenRouter Blog" href="/blog/feed.xml"><title>LLM Quantization: What fp8 and fp4 Do to Quality and Price</title><script data-astro-rerun>
+      (function () {
+        var stored = localStorage.getItem('blog-theme');
+        if (stored === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        }
+      })();
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.DXqcZz58.js"></script><script type="module" src="/blog/_astro/BaseLayout.astro_astro_type_script_index_0_lang.CBLVGYor.js"></script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/blog/_astro/BaseLayout.Bng0PT7L.css"><style>[data-astro-transition-scope="astro-yiremixx-1"] { view-transition-name: breadcrumbs; }@layer astro { ::view-transition-old(breadcrumbs) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(breadcrumbs) { animation: none; mix-blend-mode: normal; }::view-transition-group(breadcrumbs) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-yiremixx-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-yiremixx-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-yiremixx-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-yiremixx-1"] { animation: none; mix-blend-mode: normal; }</style></head><body><nav class="sticky top-0 z-50 bg-background w-full border-b border-border"><div class="mx-auto flex h-14 w-full items-center px-6"><a href="https://openrouter.ai" class="-ml-2 lg:ml-0 px-2 flex items-center hover:opacity-80 transition-opacity"><span class="md:hidden"><img alt="OpenRouter" class="block h-6 w-auto dark:hidden" src="/blog/brand/openrouter-glyph-light.svg"><img alt="OpenRouter" class="hidden h-6 w-auto dark:block" src="/blog/brand/openrouter-glyph-dark.svg"></span><span class="hidden md:block"><img alt="OpenRouter" class="block h-6 w-auto dark:hidden" src="/blog/brand/openrouter-light.svg"><img alt="OpenRouter" class="hidden h-6 w-auto dark:block" src="/blog/brand/openrouter-dark.svg"></span></a><!-- Desktop nav --><div class="ml-auto hidden lg:flex lg:items-center lg:gap-1 text-xs"><a href="https://openrouter.ai/models" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Models</a><a href="https://openrouter.ai/benchmarks" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Benchmarks</a><a href="https://openrouter.ai/chat" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Chat</a><a href="https://openrouter.ai/rankings" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Rankings</a><a href="https://openrouter.ai/apps" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Apps</a><a href="https://openrouter.ai/ori" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Ori</a><a href="https://openrouter.ai/pricing" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Pricing</a><a href="https://openrouter.ai/docs/quickstart" class="h-9 px-2 inline-flex items-center justify-center font-medium text-muted-foreground hover:text-accent-foreground transition-colors">Docs</a><button type="button" id="theme-toggle-nav" aria-label="Toggle theme" class="ml-2 h-9 w-9 inline-flex items-center justify-center cursor-pointer text-muted-foreground hover:text-accent-foreground transition-colors"><svg class="theme-icon-moon size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path></svg><svg class="theme-icon-sun size-4 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path></svg></button></div><!-- Mobile hamburger --><button type="button" id="mobile-menu-btn" aria-label="Open navigation menu" class="ml-auto flex items-center justify-center rounded-md p-1.5 text-foreground hover:bg-card-hover lg:hidden"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5"></path></svg></button></div><!-- Mobile nav menu --><div id="mobile-menu" class="hidden lg:hidden border-t border-border"><div class="flex flex-col px-6 py-4 gap-1"><a href="https://openrouter.ai/models" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Models</a><a href="https://openrouter.ai/benchmarks" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Benchmarks</a><a href="https://openrouter.ai/chat" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Chat</a><a href="https://openrouter.ai/rankings" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Rankings</a><a href="https://openrouter.ai/apps" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Apps</a><a href="https://openrouter.ai/ori" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Ori</a><a href="https://openrouter.ai/pricing" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Pricing</a><a href="https://openrouter.ai/docs/quickstart" class="px-3 py-2.5 font-medium text-muted-foreground hover:text-accent-foreground transition-colors text-xs">Docs</a><div class="mt-2 pt-2 border-t border-border"><button type="button" id="theme-toggle-mobile" aria-label="Toggle theme" class="flex items-center gap-2 w-full px-3 py-2.5 cursor-pointer text-muted-foreground hover:text-accent-foreground transition-colors text-xs"><svg class="theme-icon-moon size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path></svg><svg class="theme-icon-sun size-4 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path></svg><span class="theme-label-text">Light mode</span></button></div></div></div></nav><script data-astro-rerun>
+      (function() {
+        var controller = new AbortController();
+        var signal = controller.signal;
+        document.addEventListener('astro:before-swap', function() { controller.abort(); }, { once: true });
+        document.querySelector('#mobile-menu-btn')?.addEventListener('click', function() {
+          var menu = document.querySelector('#mobile-menu');
+          var btn = this;
+          if (menu) {
+            var isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            btn.setAttribute('aria-label', isHidden ? 'Close navigation menu' : 'Open navigation menu');
+          }
+        }, { signal: signal });
+      })();
+    </script><main class="flex flex-1 flex-col min-h-[calc(100vh-80px)] md:min-h-screen w-full mx-auto max-w-full mb-16"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"LLM Quantization: What fp8 and fp4 Do to Quality and Price","description":"When you call an open-weight model through an API, several providers may serve it at different precisions, such as 16-bit bf16, 8-bit fp8 or 4-bit fp4. The","datePublished":"2026-11-11T00:00:00.000Z","dateModified":"2026-11-11T00:00:00.000Z","author":{"@type":"Organization","name":"OpenRouter","url":"https://openrouter.ai"},"publisher":{"@type":"Organization","name":"OpenRouter","url":"https://openrouter.ai","logo":{"@type":"ImageObject","url":"https://openrouter.ai/icon.png","width":512,"height":512}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://openrouter.ai/blog/insights/llm-quantization/"},"mentions":[{"@type":"Thing","name":"Qwen: Qwen3.8 27B","url":"https://openrouter.ai/qwen/qwen3.8-27b"},{"@type":"Thing","name":"MoonshotAI: Kimi K2.6","url":"https://openrouter.ai/moonshotai/kimi-k2.6"},{"@type":"Thing","name":"Google: Gemma 4 31B","url":"https://openrouter.ai/google/gemma-4-31b-it"},{"@type":"Thing","name":"OpenAI: gpt-oss-120b","url":"https://openrouter.ai/openai/gpt-oss-120b"}],"image":{"@type":"ImageObject","url":"https://openrouter.ai/blog/images/llm-quantization.png","width":1376,"height":768}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is higher or lower quantization better?","acceptedAnswer":{"@type":"Answer","text":"More bits keep more of the original model's precision and take more memory. In our test of Qwen3.8 27B on October 20, 2026, we didn't detect an accuracy difference between fp8, fp4 and fp16 endpoints on 240 tasks with exact answers. That covers one model on one day, so test 4-bit on your own workload before you commit to it."}},{"@type":"Question","name":"Why doesn't quantization destroy an LLM's accuracy?","acceptedAnswer":{"@type":"Answer","text":"Not all weights matter equally. AWQ found that protecting about 1% of the most important weights greatly reduces quantization error, and LLM.int8() uses mixed precision, keeping outlier values at 16-bit while multiplying more than 99.9% of values in 8-bit. Our test of Qwen3.8 27B can't show which methods the providers use, but the fp16 endpoint missed 3 of 240 tasks and the fp8 and fp4 endpoints missed 2 to 4."}},{"@type":"Question","name":"When should you quantize a model?","acceptedAnswer":{"@type":"Answer","text":"Quantize when the model doesn't fit your hardware at 16-bit, or when you need more throughput from the same GPUs. In our test we didn't detect a loss at fp8, and fp8 rounds each weight less than 4-bit does, so it's the smaller step. Test either one on your own tasks first. Through an API you don't quantize the model yourself. You choose an endpoint on OpenRouter that serves the precision you want, with provider.quantizations."}},{"@type":"Question","name":"What does \"unknown\" quantization mean on a provider?","acceptedAnswer":{"@type":"Answer","text":"It means the provider hasn't reported a precision for that endpoint. On OpenRouter, 865 of 1,455 endpoints were unknown on October 20, 2026, and 610 of those belong to closed-weight models such as Claude and Gemini. unknown is also an accepted value in provider.quantizations, so you can include or exclude those endpoints."}}]}</script><div class="w-full mx-auto max-w-3xl px-8 py-8"><nav data-astro-transition-scope="astro-yiremixx-1" aria-label="Breadcrumb" class="mb-6 text-xs text-muted-foreground"><ol class="flex items-center gap-1.5 flex-wrap"><li><a href="/blog/" class="hover:text-foreground transition-colors">Blog</a></li><li class="select-none" aria-hidden="true">/</li><li><a href="/blog/insights/" class="hover:text-foreground transition-colors capitalize">Insights</a></li><li class="select-none" aria-hidden="true">/</li><li class="text-foreground truncate max-w-[200px] sm:max-w-[300px]" title="LLM Quantization: What fp8 and fp4 Do to Quality and Price">LLM Quantization: What fp8 and fp4 Do to Quality and Price</li></ol></nav><div class="relative"><aside class="hidden xl:block absolute right-full top-0 bottom-0 mr-8 w-56"><nav id="toc-nav" aria-label="Table of contents" class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-4"><p class="text-overline uppercase tracking-wider text-muted-foreground mb-3">On this page</p><ul class="flex flex-col gap-px"><li><a href="#tldr" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="tldr">TL;DR</a></li><li><a href="#what-is-llm-quantization" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="what-is-llm-quantization">What is LLM quantization?</a></li><li><a href="#fp8-vs-bf16-whats-the-difference" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="fp8-vs-bf16-whats-the-difference">fp8 vs bf16: what’s the difference?</a></li><li><a href="#how-much-quality-is-lost-with-fp8-and-fp4" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="how-much-quality-is-lost-with-fp8-and-fp4">How much quality is lost with fp8 and fp4?</a></li><li><a href="#which-precision-do-api-providers-serve" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="which-precision-do-api-providers-serve">Which precision do API providers serve?</a></li><li><a href="#is-a-quantized-endpoint-cheaper" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="is-a-quantized-endpoint-cheaper">Is a quantized endpoint cheaper?</a></li><li><a href="#how-do-you-choose-the-precision-you-get" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="how-do-you-choose-the-precision-you-get">How do you choose the precision you get?</a></li><li><a href="#frequently-asked-questions" class="toc-link block px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer" data-heading="frequently-asked-questions">Frequently asked questions</a></li></ul></nav></aside><article class="flex flex-col gap-6 min-w-0"><h1 class="font-brand text-display md:text-hero font-bold text-center">LLM Quantization: What fp8 and fp4 Do to Quality and Price</h1><p class="text-faint text-body text-center">OpenRouter &middot;<time datetime="2026-11-11T00:00:00.000Z">11/11/2026</time></p><div class="flex justify-center"><div class="inline-block overflow-hidden rounded-md"><img src="/blog/images/llm-quantization.png" alt="LLM Quantization: What fp8 and fp4 Do to Quality and Price" width="1376" height="768" class="h-auto max-w-full max-h-[300px] object-cover dark:hidden"><img src="/blog/images/llm-quantization-dark.png" alt="LLM Quantization: What fp8 and fp4 Do to Quality and Price" width="1376" height="768" class="hidden dark:block h-auto max-w-full max-h-[300px] object-cover"></div></div><div id="mobile-toc" class="xl:hidden -mx-8 px-8 sticky top-14 z-30 bg-background/95 backdrop-blur-sm py-2 mb-6 border-b border-border/40"><button type="button" id="mobile-toc-trigger" class="flex w-full items-center justify-between gap-2 h-10 px-3 py-2 rounded-md border border-input bg-input-bg text-xs cursor-pointer focus-visible:outline-none focus-visible:border-focus-border focus-visible:shadow-focus"><span class="flex items-center gap-2 min-w-0"><svg class="w-4 h-4 text-muted-foreground shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"></path></svg><span id="mobile-toc-label" class="font-medium text-foreground truncate">TL;DR</span></span><svg id="mobile-toc-chevron" class="w-4 h-4 opacity-50 shrink-0 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"></path></svg></button><div id="mobile-toc-dropdown" class="hidden absolute left-8 right-8 mt-1 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md z-40"><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="tldr">TL;DR</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="what-is-llm-quantization">What is LLM quantization?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="fp8-vs-bf16-whats-the-difference">fp8 vs bf16: what’s the difference?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="how-much-quality-is-lost-with-fp8-and-fp4">How much quality is lost with fp8 and fp4?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="which-precision-do-api-providers-serve">Which precision do API providers serve?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="is-a-quantized-endpoint-cheaper">Is a quantized endpoint cheaper?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="how-do-you-choose-the-precision-you-get">How do you choose the precision you get?</button><button type="button" class="mobile-toc-item relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-card-hover hover:text-accent-foreground" data-heading="frequently-asked-questions">Frequently asked questions</button></div></div><div class="prose-blog flex flex-col gap-6"><p>When you call an open-weight model through an API, several providers may serve it at different precisions, such as 16-bit bf16, 8-bit fp8 or 4-bit fp4. The precision can affect both the answers and the price. LLM quantization creates these versions by storing a model’s weights in fewer bits, so the model needs less memory and hardware, at some cost in accuracy.</p>
+<p>This post explains the formats and reports what we measured on OpenRouter on October 20, 2026, across 1,455 provider endpoints and six endpoints serving <a href="https://openrouter.ai/qwen/qwen3.8-27b">Qwen3.8 27B</a>. On our test, we didn’t detect an accuracy difference between fp8, fp4 and fp16, so the precision label alone didn’t predict accuracy. Lower precision was usually cheaper, but not for every model.</p>
+<h2 id="tldr">TL;DR</h2>
+<ul>
+<li>
+<p>We didn’t detect an accuracy difference between fp8, fp4 and fp16 on our 240 scored tasks. All six endpoints scored between 98.3% and 99.2%.</p>
+</li>
+<li>
+<p>On 40 more multiplication tasks, one fp4 endpoint scored lowest, by a gap too small to rule out chance.</p>
+</li>
+<li>
+<p>8-bit was cheaper than 16-bit for 14 of the 24 models served at both, and more expensive for 7. 4-bit was cheaper than 8-bit for 26 of 33.</p>
+</li>
+<li>
+<p>provider.quantizations pins the precision you get. List every precision you’d accept, so the router has more than one endpoint to fall back to.</p>
+</li>
+</ul>
+<h2 id="what-is-llm-quantization">What is LLM quantization?</h2>
+<aside data-newsletter-cta="" data-placement="after-h2:2" hidden class="not-prose newsletter-cta relative my-8 flex flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4 sm:px-5 sm:py-5 text-card-foreground" aria-label="Newsletter signup"><div class="flex flex-col gap-1.5 pr-10"><h3 class="text-heading font-semibold text-foreground" data-cta-headline=""></h3><p class="text-body text-muted-foreground" data-cta-body="" hidden></p></div><form class="flex flex-col gap-3" data-cta-form="" novalidate aria-busy="false"><label class="sr-only" data-cta-email-label="">Email address</label><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-px w-px opacity-0"><div class="grid min-h-10"><div data-newsletter-row="" class="col-start-1 row-start-1 flex flex-col gap-2 sm:flex-row"><input type="email" name="email" required maxlength="320" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="you@company.com" aria-describedby="newsletter-status-cta-after-h2-2" class="h-10 w-full rounded-md border border-input bg-input-bg px-3 text-body pointer-coarse:text-base text-foreground placeholder:text-muted-foreground/50 aria-invalid:border-(--error-border) aria-invalid:shadow-(--error-shadow) sm:flex-1 focus-visible:outline-none focus-visible:border-focus-border focus-visible:shadow-focus" data-cta-email=""><button type="submit" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-button font-medium text-primary-foreground transition-colors hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:border-focus-border focus-visible:shadow-focus" data-cta-submit=""></button></div><div data-newsletter-success="" role="status" aria-live="polite" hidden class="col-start-1 row-start-1 flex items-start gap-3 self-center rounded-lg border border-positive/30 bg-positive-bg px-4 py-3 text-body text-foreground"><svg aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-positive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg><span data-newsletter-success-text=""></span></div></div><div data-newsletter-turnstile="" class="relative w-full overflow-visible empty:hidden"></div><p id="newsletter-status-cta-after-h2-2" data-newsletter-status="" role="alert" hidden class="flex items-start gap-1.5 text-body text-negative-text"><svg aria-hidden="true" class="mt-1 size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span data-newsletter-status-text=""></span></p></form><p class="text-2xs text-muted-foreground">By subscribing you agree to receive the OpenRouter newsletter: model usage data, product updates, and research reports, about one email a week. Unsubscribe anytime via the link in every email. See our <a href="https://openrouter.ai/privacy" class="underline underline-offset-2 decoration-current/40 transition-colors hover:text-accent-foreground hover:decoration-current">Privacy Policy</a>.</p><button type="button" class="absolute right-2 top-2 flex size-10 cursor-pointer items-center justify-center rounded-md text-foreground opacity-70 transition-[opacity,background-color] hover:bg-card-hover hover:opacity-100 focus-visible:outline-none focus-visible:border-focus-border focus-visible:shadow-focus" data-cta-dismiss="" aria-label="Dismiss newsletter signup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></aside>
+<p><a href="https://www.actian.com/blog/developer/which-quantization-level-should-you-use-for-edge-llm-deployment/">LLM quantization</a> means storing a large language model’s numbers with fewer bits than it was trained with. <a href="https://openrouter.ai/docs/guides/routing/provider-selection#quantization">Most LLMs today use FP16 or BF16</a>, which are 16-bit formats. fp8 halves the memory each weight takes, and fp4 or int4 quarters it, so the same GPU holds a bigger model or serves more requests. The cost is accuracy, because each weight is rounded to the nearest value the smaller format can store.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>Format</strong></th><th><strong>Bits per weight</strong></th><th><strong>Weights for a 27B model</strong></th><th><strong>Where you see it</strong></th></tr></thead><tbody><tr><td>bf16 / fp16</td><td>16</td><td>54 GB</td><td>The precision most models are released in</td></tr><tr><td>fp8</td><td>8</td><td>27 GB</td><td>The most common labeled precision on OpenRouter</td></tr><tr><td>fp4, nvfp4, mxfp4, int4</td><td>4</td><td>13.5 GB</td><td>Cheaper endpoints, local runs, some lab releases</td></tr></tbody></table>
+<p>These figures cover weights only. A running model also needs memory for its KV cache, the stored attention state for each token in the context.</p>
+<p>There are two main types of quantization. Post-training quantization converts a finished model’s weights. It can be dynamic, computing the range of each activation at run time, or static, computing those ranges in advance by passing sample data through the model. Quantization-aware training simulates the rounding during training so the weights learn to tolerate it. The <a href="https://huggingface.co/docs/optimum/concept_guides/quantization">Hugging Face Optimum concept guide</a> explains both, and the <a href="https://huggingface.co/docs/transformers/main/en/quantization/overview">Transformers quantization overview</a> covers the quantization methods you can run yourself.</p>
+<h2 id="fp8-vs-bf16-whats-the-difference">fp8 vs bf16: what’s the difference?</h2>
+<p>Floating-point formats split their bits between a sign, an exponent and a mantissa. The exponent sets the range of values, and the mantissa sets how finely values within that range are resolved.</p>
+<p><img src="/blog/images/llm-quantization-1.png" alt="Bit layouts: bf16 has 1 sign, 8 exponent and 7 mantissa bits; fp16 has 1, 5 and 10; fp8 (E4M3) has 1, 4 and 3; fp4 (E2M1) has 1, 2 and 1."></p>
+<p><a href="https://cloud.google.com/tpu/docs/bfloat16">bf16</a> has 1 sign bit, 8 exponent bits and 7 mantissa bits, so it has the same range as 32-bit fp32 with less precision. fp16 splits its 16 bits as 5 exponent and 10 mantissa bits. The <a href="https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-0-2023-12-01-pdf-1">OCP 8-bit floating point spec</a> defines two fp8 encodings, E4M3 (4 exponent bits, 3 mantissa bits) and E5M2 (5 exponent bits, 2 mantissa bits). fp8 gives up both range and precision, so quantized models store a scale factor per tensor or per block of weights. <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf">MXFP4</a> shares one scale across each block of 32 values, and <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">NVFP4</a> uses one fp8 scale per 16 values.</p>
+<p>For an API user, fp8 vs bf16 shows up as a different label and price on the same model. In our test, we didn’t detect a difference between the three fp8 endpoints and the fp16 endpoint.</p>
+<h2 id="how-much-quality-is-lost-with-fp8-and-fp4">How much quality is lost with fp8 and fp4?</h2>
+<p>We didn’t detect a quality loss at fp8 or fp4 in our test. All six endpoints scored between 98.3% and 99.2%, and a test this size can’t rule out a gap of a point or two.</p>
+<p>We ran 280 tasks with exact answers through qwen/qwen3.8-27b, pinned to six endpoints. Cerebras serves it at fp16. Parasail, CoreWeave and AkashML serve it at fp8, and Darkbloom and ModelRun serve it at fp4. Each request set provider.only, quantizations and allow_fallbacks: false, so it could only reach the endpoint we named, at temperature 0 with reasoning off. The tasks were multi-step arithmetic with working, Python programs to trace, lists of 20 to 30 numbers to sort, a key to find among 240 or 1,200 entries (about 4,000 and 20,000 tokens), and a four-step lookup chain through about 9,000 tokens. We generated every task, so each has an exact answer and no judge is needed. Another 40 tasks asked for the product of two four-digit numbers with no working, scored separately.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>Task family</strong></th><th><strong>Tasks</strong></th><th><strong>fp16 Cerebras</strong></th><th><strong>fp8 Parasail</strong></th><th><strong>fp8 CoreWeave</strong></th><th><strong>fp8 AkashML</strong></th><th><strong>fp4 Darkbloom</strong></th><th><strong>fp4 ModelRun</strong></th></tr></thead><tbody><tr><td>Arithmetic with working</td><td>50</td><td>48</td><td>49</td><td>48</td><td>49</td><td>49</td><td>50</td></tr><tr><td>Short code traces</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td><td>50</td></tr><tr><td>Long code traces</td><td>30</td><td>30</td><td>29</td><td>29</td><td>29</td><td>29</td><td>28</td></tr><tr><td>Sorting 20 to 30 numbers</td><td>30</td><td>30</td><td>29</td><td>29</td><td>29</td><td>29</td><td>30</td></tr><tr><td>Recall at 4,000 tokens</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td></tr><tr><td>Recall at 20,000 tokens</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td></tr><tr><td>Four-hop recall</td><td>40</td><td>39</td><td>40</td><td>40</td><td>40</td><td>39</td><td>40</td></tr><tr><td><strong>Total</strong></td><td><strong>240</strong></td><td><strong>98.8%</strong></td><td><strong>98.8%</strong></td><td><strong>98.3%</strong></td><td><strong>98.8%</strong></td><td><strong>98.3%</strong></td><td><strong>99.2%</strong></td></tr><tr><td>Multiplication, no working</td><td>40</td><td>30</td><td>33</td><td>31</td><td>32</td><td>26</td><td>30</td></tr></tbody></table>
+<p>Source: OpenRouter, Qwen3.8 27B, October 20, 2026. The 95% confidence intervals on the totals run from 95.8% to 99.8%, and all six overlap.</p>
+<p>No task family separated the precisions. Each endpoint missed at most two tasks in any family, and the misses were ordinary slips, such as a number dropped from a sorted list. The fp8 endpoints disagreed with each other on 2 to 5 of the 240 tasks, and the two fp4 endpoints on 4. Darkbloom disagreed with the fp16 and fp8 endpoints most often, on 7 or 8 tasks, yet its total was within half a point of fp16.</p>
+<p>The one place a gap showed was multiplication with no working. Darkbloom at fp4 got 26 of 40 products exactly right, against 30 to 33 on the other five endpoints, including 30 on ModelRun at fp4. A two-proportion z-test against the best endpoint (33), a comparison we chose after seeing the results, puts the chance of a gap that large arising with no real difference at about 7.5%, so we can’t call it a precision effect. Wrong products were close at every precision, with the median miss off by less than 0.01%.</p>
+<p>We ran all 280 tasks twice on Cerebras, and both runs returned identical text on every task. The small differences between endpoints can come from precision, from each provider’s hardware and inference software, or from run-to-run variation on the other endpoints, and at this size we can’t separate them. Cerebras is the only fp16 endpoint, so fp16 has no second endpoint to compare it with.</p>
+<p>This test covers one model, 280 tasks and six endpoints on one day. It doesn’t show that 4-bit is safe for every model or workload, so test your own prompts before you move traffic to a 4-bit endpoint.</p>
+<h2 id="which-precision-do-api-providers-serve">Which precision do API providers serve?</h2>
+<p>fp8 is the most common labeled precision, and most endpoints don’t report a precision at all. We pulled every model’s endpoints from our <a href="https://openrouter.ai/docs/api/api-reference/endpoints/list-all-endpoints-for-a-model">endpoints API</a>, which returned 1,455 endpoints across 470 models.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>Reported precision</strong></th><th><strong>Endpoints</strong></th><th><strong>Share of all</strong></th><th><strong>Share of labeled</strong></th></tr></thead><tbody><tr><td>unknown</td><td>865</td><td>59.5%</td><td></td></tr><tr><td>fp8</td><td>343</td><td>23.6%</td><td>58.1%</td></tr><tr><td>fp4</td><td>123</td><td>8.5%</td><td>20.8%</td></tr><tr><td>bf16</td><td>70</td><td>4.8%</td><td>11.9%</td></tr><tr><td>int4</td><td>20</td><td>1.4%</td><td>3.4%</td></tr><tr><td>nvfp4</td><td>13</td><td>0.9%</td><td>2.2%</td></tr><tr><td>mxfp4</td><td>12</td><td>0.8%</td><td>2.0%</td></tr><tr><td>fp16</td><td>8</td><td>0.5%</td><td>1.4%</td></tr><tr><td>fp32</td><td>1</td><td>0.1%</td><td>0.2%</td></tr></tbody></table>
+<p>Source: OpenRouter (<a href="http://openrouter.ai/api/v1/models/%7Bauthor%7D/%7Bslug%7D/endpoints">openrouter.ai/api/v1/models/{author}/{slug}/endpoints</a>), as of October 20, 2026.</p>
+<p>610 of the 865 unknown endpoints belong to closed-weight models with no labeled endpoint at all, including every Claude and Gemini model and every OpenAI model except gpt-oss. Of the other 255, 253 are on open-weight models whose providers don’t label precision. Only 54 of the 163 models with a labeled endpoint have a 16-bit one, so for most open-weight models, 8-bit or 4-bit is the only labeled option.</p>
+<h2 id="is-a-quantized-endpoint-cheaper">Is a quantized endpoint cheaper?</h2>
+<p>Usually, but not always. For each model, we compared the cheapest endpoint at each precision, at a blended price of three input tokens to one output token.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>Comparison</strong></th><th><strong>Models</strong></th><th><strong>Lower precision cheaper</strong></th><th><strong>Within 2%</strong></th><th><strong>Lower precision more expensive</strong></th><th><strong>Median price ratio</strong></th></tr></thead><tbody><tr><td>8-bit vs 16-bit</td><td>24</td><td>14</td><td>3</td><td>7</td><td>0.94</td></tr><tr><td>4-bit vs 8-bit</td><td>33</td><td>26</td><td>3</td><td>4</td><td>0.76</td></tr><tr><td>4-bit vs 16-bit</td><td>11</td><td>9</td><td>0</td><td>2</td><td>0.73</td></tr></tbody></table>
+<p>Source: OpenRouter endpoints API, list prices including provider discounts, as of October 20, 2026.</p>
+<p>Here’s the cheapest endpoint at each precision for five models, in dollars per million blended tokens. Two are exceptions. gpt-oss-120b costs more at 8-bit than at 16-bit, and MiniMax M3 costs more at 4-bit than at 8-bit.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>Model</strong></th><th><strong>16-bit</strong></th><th><strong>8-bit</strong></th><th><strong>4-bit</strong></th></tr></thead><tbody><tr><td><a href="https://openrouter.ai/qwen/qwen3.8-27b">Qwen3.8 27B</a></td><td>$0.581</td><td>$0.342</td><td>$0.140</td></tr><tr><td><a href="https://openrouter.ai/moonshotai/kimi-k2.6">Kimi K2.6</a></td><td>$1.400</td><td>$1.079</td><td>$0.825</td></tr><tr><td><a href="https://openrouter.ai/google/gemma-4-31b-it">Gemma 4 31B</a></td><td>$0.205</td><td>$0.200</td><td>$0.160</td></tr><tr><td><a href="https://openrouter.ai/openai/gpt-oss-120b">gpt-oss-120b</a></td><td>$0.067</td><td>$0.100</td><td>$0.060</td></tr><tr><td><a href="https://openrouter.ai/minimax/minimax-m3">MiniMax M3</a></td><td>None</td><td>$0.388</td><td>$0.412</td></tr></tbody></table>
+<p>Source: OpenRouter endpoints API, as of October 20, 2026.</p>
+<p>The provider affects the price more than the precision does. Where one model has several endpoints at the same precision, the most expensive was a median 1.72 times the cheapest. For Qwen3.8 27B, the ten fp8 endpoints ranged from $0.342 to $1.137 per million blended tokens. To send a request to the cheapest endpoint that passes your precision filter, add :floor to the model slug, as our <a href="https://openrouter.ai/blog/tutorials/how-to-get-the-lowest-cost-llm-inference-on-openrouter/">lowest-cost inference guide</a> explains. With quantizations: [“fp8”], qwen/qwen3.8-27b:floor went to Chutes, the cheapest fp8 endpoint, on both of our tries.</p>
+<p>In our test, the cheapest full 280-task run was at fp4 and the most expensive at fp16, but the order in between didn’t follow precision. One run cost $0.58 on Darkbloom (fp4), $0.72 on AkashML (fp8), $0.77 on ModelRun (fp4), $0.81 on Parasail (fp8), $1.19 on CoreWeave (fp8) and $1.24 on Cerebras (fp16). Speed didn’t follow precision either. Cerebras (fp16) and ModelRun (fp4) answered in a median 1.3 and 2.4 seconds, against 8.4 to 15.0 seconds for the other four. Across all endpoints, median 24-hour uptime was 99.8% or higher at every labeled precision except fp32, which has one endpoint.</p>
+<h2 id="how-do-you-choose-the-precision-you-get">How do you choose the precision you get?</h2>
+<p>Check what a model’s endpoints serve, then set provider.quantizations on your requests. A GET to <a href="https://openrouter.ai/api/v1/models/qwen/qwen3.8-27b/endpoints">https://openrouter.ai/api/v1/models/qwen/qwen3.8-27b/endpoints</a> returns one entry per endpoint with its quantization, price, context length and uptime. It answered without an API key when we called it, and the model’s <a href="https://openrouter.ai/qwen/qwen3.8-27b/providers">providers tab</a> shows the same list. For Qwen3.8 27B it listed 21 endpoints, with one bf16, one fp16, ten fp8, three fp4 and six unknown. Check the count for the precision you want before you pin it, because that count is how many endpoints can take over when one fails.</p>
+<p>To keep requests at 8 bits or higher, list the precisions you accept.</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> os</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> requests</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">response </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> requests.post(</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">    "https://openrouter.ai/api/v1/chat/completions"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">    headers</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Authorization"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Bearer </span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">os.environ[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'OPENROUTER_API_KEY'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">    json</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">        "model"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"qwen/qwen3.8-27b"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">        "messages"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [{</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"role"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"user"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"content"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"What is the capital of Australia? One word."</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}],</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">        "reasoning"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"enabled"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">},</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">        "provider"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: {</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"quantizations"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fp8"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bf16"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fp16"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]},</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">    timeout</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">120</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">data </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> response.json()</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "error"</span><span style="color:#D73A49;--shiki-dark:#F97583"> in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> data:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    raise</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> RuntimeError</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(data[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"error"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(data[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"provider"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">], data[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"choices"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">][</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">][</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"message"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">][</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"content"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">], </span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'$</span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">data[</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"usage"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">][</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"cost"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span><span style="color:#D73A49;--shiki-dark:#F97583">:.6f</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span></code></pre>
+<p>We ran it three times, and each run printed the same line.</p>
+<p>Reka Canberra $0.000007</p>
+<p>The <a href="https://openrouter.ai/docs/guides/routing/provider-selection#quantization">provider routing quantization docs</a> list every accepted value and explain how quantizations combines with only, order and sort.</p>
+<p>quantizations filters the list of endpoints. We drop every endpoint whose precision isn’t in the list, then <a href="https://openrouter.ai/docs/guides/routing/provider-selection">load-balance across the rest</a>, weighted toward the lowest price, and fall back to the next endpoint if a provider fails. Nothing in the filter guarantees the same provider each time, so log the response’s provider field if you track quality. The docs also note that fp4 includes mxfp4 and nvfp4, and fp8 includes mxfp8.</p>
+<p><img src="/blog/images/llm-quantization-2.png" alt="Routing flow: all endpoints for the model are filtered by allowed providers (only), then by quantization (quantizations), returning 404 No endpoints found if none are left. The remaining endpoints are load-balanced, and on an error OpenRouter tries the next endpoint (allow_fallbacks)."></p>
+<h3 id="common-problems-with-precision-filters-and-how-to-fix-them">Common problems with precision filters and how to fix them</h3>
+<p>The filter runs before any provider is contacted, so an empty candidate list fails fast. Asking Qwen3.8 27B for int8, which no endpoint serves, returned a 404 in 0.4 seconds.</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"error"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"message"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"No endpoints found for the request with quantization: int8. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"code"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#005CC5;--shiki-dark:#79B8FF">404</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"metadata"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"routing_funnel"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:[{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"step"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Initial Endpoints"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"endpoint_count"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#005CC5;--shiki-dark:#79B8FF">21</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}],</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"failed_routing_step"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Filter by Quantization"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}}}</span></span></code></pre>
+<p>The routing_funnel field shows how many endpoints survived each step, and failed_routing_step names the step that left none. {“quantizations”: [“fp8”], “only”: [“cerebras”]} returned the same 404 with quantization: fp8, because Cerebras serves fp16, so the funnel went from 21 endpoints to 1 to none.</p>
+<p>The slower failure happens when only one endpoint matches. Cerebras is the only fp16 endpoint for Qwen3.8 27B. During our test, which pinned Cerebras with allow_fallbacks: false, 93 of the first 280 requests failed three times in a row with this error (abridged).</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"message"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Provider returned error"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"code"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#005CC5;--shiki-dark:#79B8FF">429</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"metadata"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"raw"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"qwen/qwen3.8-27b is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"provider_name"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Cerebras"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"limit_source"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"upstream_provider_shared_pool"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span><span style="color:#005CC5;--shiki-dark:#79B8FF">"retry_after_seconds"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span><span style="color:#005CC5;--shiki-dark:#79B8FF">59</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}}</span></span></code></pre>
+<p>We retried them until all 280 completed. quantizations: [“fp16”] on its own leaves the same single candidate, so a rate limit there has nowhere else to go. Widening the list to [“fp16”, “bf16”] gave the router a second candidate, and the same request went to DeepInfra.</p>
+<p>A provider failure can also arrive <a href="https://openrouter.ai/docs/api_reference/errors-and-debugging#mid-stream-errors">with an HTTP 200 status</a>, because we send the status as soon as the provider accepts the request. Check the body for error, not only the status code.</p>
+<h3 id="sort-endpoints-by-quality-signals-with-exacto">Sort endpoints by quality signals with Exacto</h3>
+<p>Quantized quality depends <a href="https://openrouter.ai/docs/guides/routing/provider-selection#quantization">“on the method used”</a>, and each provider runs its own inference software, so two endpoints with the same label aren’t guaranteed to match. For requests with tools, <a href="https://openrouter.ai/docs/guides/routing/auto-exacto">Auto Exacto</a> already moves endpoints with lower throughput, tool-calling success rates and benchmark scores to the back of the list. To apply that ordering to requests without tools, add <a href="https://openrouter.ai/docs/guides/routing/model-variants/exacto">:exacto</a> to the model slug. Exacto ranks endpoints on tool-calling signals, not on accuracy at your task, so run your own prompts against the endpoints you’re considering. <a href="https://openrouter.ai/blog/insights/evaluate-llm-provider-performance/">How to evaluate LLM provider performance</a> covers how to compare their latency, throughput and uptime.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="is-higher-or-lower-quantization-better">Is higher or lower quantization better?</h3>
+<p>More bits keep more of the original model’s precision and take more memory. In our test of Qwen3.8 27B on October 20, 2026, we didn’t detect an accuracy difference between fp8, fp4 and fp16 endpoints on 240 tasks with exact answers. That covers one model on one day, so test 4-bit on your own workload before you commit to it.</p>
+<h3 id="why-doesnt-quantization-destroy-an-llms-accuracy">Why doesn’t quantization destroy an LLM’s accuracy?</h3>
+<p>Not all weights matter equally. <a href="https://arxiv.org/abs/2306.00978">AWQ</a> found that protecting about 1% of the most important weights greatly reduces quantization error, and <a href="https://arxiv.org/abs/2208.07339">LLM.int8()</a> uses mixed precision, keeping outlier values at 16-bit while multiplying more than 99.9% of values in 8-bit. Our test of Qwen3.8 27B can’t show which methods the providers use, but the fp16 endpoint missed 3 of 240 tasks and the fp8 and fp4 endpoints missed 2 to 4.</p>
+<h3 id="when-should-you-quantize-a-model">When should you quantize a model?</h3>
+<p>Quantize when the model doesn’t fit your hardware at 16-bit, or when you need more throughput from the same GPUs. In our test we didn’t detect a loss at fp8, and fp8 rounds each weight less than 4-bit does, so it’s the smaller step. Test either one on your own tasks first. Through an API you don’t quantize the model yourself. You choose an endpoint on OpenRouter that serves the precision you want, with provider.quantizations.</p>
+<h3 id="what-does-unknown-quantization-mean-on-a-provider">What does “unknown” quantization mean on a provider?</h3>
+<p>It means the provider hasn’t reported a precision for that endpoint. On OpenRouter, 865 of 1,455 endpoints were unknown on October 20, 2026, and 610 of those belong to closed-weight models such as Claude and Gemini. unknown is also an accepted value in provider.quantizations, so you can include or exclude those endpoints.</p></div></article><nav aria-labelledby="models-in-post-heading" class="mt-12 pt-8 border-t border-border"><h2 id="models-in-post-heading" class="font-brand text-section font-bold mb-6">Models in this post</h2><ul class="flex flex-wrap gap-2"><li><a href="https://openrouter.ai/qwen/qwen3.8-27b" class="block rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-foreground/20 hover:text-accent-foreground transition-colors">Qwen: Qwen3.8 27B</a></li><li><a href="https://openrouter.ai/moonshotai/kimi-k2.6" class="block rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-foreground/20 hover:text-accent-foreground transition-colors">MoonshotAI: Kimi K2.6</a></li><li><a href="https://openrouter.ai/google/gemma-4-31b-it" class="block rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-foreground/20 hover:text-accent-foreground transition-colors">Google: Gemma 4 31B</a></li><li><a href="https://openrouter.ai/openai/gpt-oss-120b" class="block rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:border-foreground/20 hover:text-accent-foreground transition-colors">OpenAI: gpt-oss-120b</a></li></ul></nav><nav aria-labelledby="related-posts-heading" class="mt-12 pt-8 border-t border-border"><h2 id="related-posts-heading" class="font-brand text-section font-bold mb-6">Related posts</h2><ul class="grid gap-4 sm:grid-cols-3"><li><a href="/blog/insights/self-hosted-llm-vs-api/" class="group block"><article class="flex flex-col gap-3 p-3 rounded-xl border border-border hover:border-foreground/20 transition-colors"><div class="overflow-hidden rounded-lg"><img src="/blog/images/self-hosted-llm-vs-api_1WRqhU.webp" srcset="/blog/images/self-hosted-llm-vs-api_Z28BPbv.webp 256w, /blog/images/self-hosted-llm-vs-api_ZwCYTI.webp 512w, /blog/images/self-hosted-llm-vs-api_Z1IuLuJ.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="Self-Hosted LLM vs API: When Does Self-Hosting Pay Off" width="1376" height="768" class="w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02] dark:hidden" loading="lazy"><img src="/blog/images/self-hosted-llm-vs-api-dark_2dH3sn.webp" srcset="/blog/images/self-hosted-llm-vs-api-dark_Z1npK5z.webp 256w, /blog/images/self-hosted-llm-vs-api-dark_YtS9E.webp 512w, /blog/images/self-hosted-llm-vs-api-dark_RdUKW.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="Self-Hosted LLM vs API: When Does Self-Hosting Pay Off" width="1376" height="768" class="hidden dark:block w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy"></div><div class="flex flex-col gap-1.5"><h3 class="text-body font-medium text-foreground group-hover:text-accent-foreground transition-colors line-clamp-2">Self-Hosted LLM vs API: When Does Self-Hosting Pay Off</h3><div class="flex items-center gap-2 text-faint text-xs"><span>Insights</span><span class="select-none" aria-hidden="true">&middot;</span><time datetime="2026-11-12T00:00:00.000Z">Nov 12, 2026</time></div></div></article></a></li><li><a href="/blog/tutorials/llm-api-rate-limits/" class="group block"><article class="flex flex-col gap-3 p-3 rounded-xl border border-border hover:border-foreground/20 transition-colors"><div class="overflow-hidden rounded-lg"><img src="/blog/images/llm-api-rate-limits_ZSeL2R.webp" srcset="/blog/images/llm-api-rate-limits_Z13x0rN.webp 256w, /blog/images/llm-api-rate-limits_1qOJrp.webp 512w, /blog/images/llm-api-rate-limits_ZXsxND.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="LLM API Rate Limits: How to Fix OpenAI and Claude 429 Errors" width="1376" height="768" class="w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02] dark:hidden" loading="lazy"><img src="/blog/images/llm-api-rate-limits-dark_Z2vsIJF.webp" srcset="/blog/images/llm-api-rate-limits-dark_Z1TKfo9.webp 256w, /blog/images/llm-api-rate-limits-dark_2p7y2L.webp 512w, /blog/images/llm-api-rate-limits-dark_Z1e7vaM.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="LLM API Rate Limits: How to Fix OpenAI and Claude 429 Errors" width="1376" height="768" class="hidden dark:block w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy"></div><div class="flex flex-col gap-1.5"><h3 class="text-body font-medium text-foreground group-hover:text-accent-foreground transition-colors line-clamp-2">LLM API Rate Limits: How to Fix OpenAI and Claude 429 Errors</h3><div class="flex items-center gap-2 text-faint text-xs"><span>Tutorials</span><span class="select-none" aria-hidden="true">&middot;</span><time datetime="2026-11-11T00:00:00.000Z">Nov 11, 2026</time></div></div></article></a></li><li><a href="/blog/insights/mcp-vs-cli-vs-skills/" class="group block"><article class="flex flex-col gap-3 p-3 rounded-xl border border-border hover:border-foreground/20 transition-colors"><div class="overflow-hidden rounded-lg"><img src="/blog/images/mcp-vs-cli-vs-skills_ZphMxL.webp" srcset="/blog/images/mcp-vs-cli-vs-skills_Z181PH7.webp 256w, /blog/images/mcp-vs-cli-vs-skills_1blBNJ.webp 512w, /blog/images/mcp-vs-cli-vs-skills_nwnxt.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="MCP vs CLI vs Skills: What Each Costs in Context" width="1376" height="768" class="w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02] dark:hidden" loading="lazy"><img src="/blog/images/mcp-vs-cli-vs-skills-dark_BYncV.webp" srcset="/blog/images/mcp-vs-cli-vs-skills-dark_13yFJM.webp 256w, /blog/images/mcp-vs-cli-vs-skills-dark_ZXDLUI.webp 512w, /blog/images/mcp-vs-cli-vs-skills-dark_NKgBJ.webp 768w" sizes="(min-width: 768px) 208px, (min-width: 640px) calc((100vw - 96px) / 3), calc(100vw - 64px)" alt="MCP vs CLI vs Skills: What Each Costs in Context" width="1376" height="768" class="hidden dark:block w-full aspect-[16/9] object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy"></div><div class="flex flex-col gap-1.5"><h3 class="text-body font-medium text-foreground group-hover:text-accent-foreground transition-colors line-clamp-2">MCP vs CLI vs Skills: What Each Costs in Context</h3><div class="flex items-center gap-2 text-faint text-xs"><span>Insights</span><span class="select-none" aria-hidden="true">&middot;</span><time datetime="2026-11-11T00:00:00.000Z">Nov 11, 2026</time></div></div></article></a></li></ul></nav></div></div><script data-astro-rerun>
+    // Initialize article-specific enhancements
+    (function() {
+      // Use AbortController for cleanup on View Transition navigation
+      var controller = new AbortController();
+      var signal = controller.signal;
+      document.addEventListener('astro:before-swap', function() { controller.abort(); }, { once: true });
+
+      // Copy buttons on code blocks
+      document.querySelectorAll('.prose-blog pre').forEach(function(pre) {
+        if (pre.querySelector('.copy-btn')) return;
+        var btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.setAttribute('aria-label', 'Copy to clipboard');
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        pre.append(btn);
+
+        btn.addEventListener('click', function() {
+          var code = pre.querySelector('code');
+          var text = code ? code.textContent : pre.textContent;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function() {
+              btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+              setTimeout(function() {
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+              }, 2000);
+            }).catch(function() {});
+          }
+        });
+      });
+
+      document.querySelectorAll('.prose-blog table').forEach(function(table) {
+        if (table.parentNode.classList.contains('table-wrapper')) return;
+        var wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.append(table);
+      });
+
+      // TOC active heading tracking (desktop sidebar + mobile dropdown)
+      var tocLinks = document.querySelectorAll('.toc-link');
+      var mobileTocItems = document.querySelectorAll('.mobile-toc-item');
+      var mobileTocLabel = document.querySelector('#mobile-toc-label');
+      var mobileTocTrigger = document.querySelector('#mobile-toc-trigger');
+      var mobileTocDropdown = document.querySelector('#mobile-toc-dropdown');
+      var mobileTocChevron = document.querySelector('#mobile-toc-chevron');
+
+      if (!tocLinks.length && !mobileTocItems.length) return;
+
+      var headingEls = [];
+      var headingLabels = {};
+      tocLinks.forEach(function(link) {
+        var id = link.dataset.heading;
+        if (id) {
+          // oxlint-disable-next-line unicorn/prefer-query-selector -- id is a dynamic heading slug (github-slugger output); getElementById matches it verbatim, whereas querySelector('#'+id) throws on slugs invalid as CSS identifiers (e.g. starting with a digit)
+          var el = document.getElementById(id);
+          if (el) {
+            headingEls.push({ id: id, el: el });
+            headingLabels[id] = link.textContent.trim();
+          }
+        }
+      });
+      if (!headingEls.length) {
+        mobileTocItems.forEach(function(item) {
+          var id = item.dataset.heading;
+          if (id) {
+            // oxlint-disable-next-line unicorn/prefer-query-selector -- id is a dynamic heading slug (github-slugger output); getElementById matches it verbatim, whereas querySelector('#'+id) throws on slugs invalid as CSS identifiers (e.g. starting with a digit)
+            var el = document.getElementById(id);
+            if (el) {
+              headingEls.push({ id: id, el: el });
+              headingLabels[id] = item.textContent.trim();
+            }
+          }
+        });
+      }
+
+      function updateActive() {
+        var scrollY = window.scrollY + 100;
+        var activeId = '';
+        for (var i = headingEls.length - 1; i >= 0; i--) {
+          if (headingEls[i].el.offsetTop <= scrollY) {
+            activeId = headingEls[i].id;
+            break;
+          }
+        }
+        tocLinks.forEach(function(link) {
+          var isActive = link.dataset.heading === activeId;
+          if (isActive) {
+            link.classList.add('text-accent-foreground', 'bg-accent');
+            link.classList.remove('text-muted-foreground', 'hover:text-foreground', 'hover:bg-card-hover');
+          } else {
+            link.classList.remove('text-accent-foreground', 'bg-accent');
+            link.classList.add('text-muted-foreground', 'hover:text-foreground', 'hover:bg-card-hover');
+          }
+        });
+        if (mobileTocLabel && activeId && headingLabels[activeId]) {
+          mobileTocLabel.textContent = headingLabels[activeId];
+        }
+        mobileTocItems.forEach(function(item) {
+          var isActive = item.dataset.heading === activeId;
+          if (isActive) {
+            item.classList.add('bg-accent', 'text-accent-foreground');
+            item.classList.remove('text-muted-foreground');
+          } else {
+            item.classList.remove('bg-accent', 'text-accent-foreground');
+            item.classList.add('text-muted-foreground');
+          }
+        });
+      }
+
+      var ticking = false;
+      function onScroll() {
+        if (!ticking) {
+          requestAnimationFrame(function() {
+            updateActive();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }
+      window.addEventListener('scroll', onScroll, { signal: signal });
+      updateActive();
+
+      // Mobile TOC dropdown toggle
+      var isOpen = false;
+      function openDropdown() {
+        if (!mobileTocDropdown) return;
+        isOpen = true;
+        mobileTocDropdown.classList.remove('hidden');
+        if (mobileTocChevron) mobileTocChevron.style.transform = 'rotate(180deg)';
+      }
+      function closeDropdown() {
+        if (!mobileTocDropdown) return;
+        isOpen = false;
+        mobileTocDropdown.classList.add('hidden');
+        if (mobileTocChevron) mobileTocChevron.style.transform = '';
+      }
+
+      if (mobileTocTrigger) {
+        mobileTocTrigger.addEventListener('click', function() {
+          if (isOpen) { closeDropdown(); } else { openDropdown(); }
+        }, { signal: signal });
+      }
+
+      document.addEventListener('click', function(e) {
+        if (isOpen && mobileTocTrigger && !mobileTocTrigger.contains(e.target) && mobileTocDropdown && !mobileTocDropdown.contains(e.target)) {
+          closeDropdown();
+        }
+      }, { signal: signal });
+
+      mobileTocItems.forEach(function(item) {
+        item.addEventListener('click', function() {
+          var id = item.dataset.heading;
+          if (id) {
+            // oxlint-disable-next-line unicorn/prefer-query-selector -- id is a dynamic heading slug (github-slugger output); getElementById matches it verbatim, whereas querySelector('#'+id) throws on slugs invalid as CSS identifiers (e.g. starting with a digit)
+            var el = document.getElementById(id);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+          closeDropdown();
+        }, { signal: signal });
+      });
+    })();
+  </script><script data-astro-rerun>
+    /* Chromeless looping clips: a click, Enter or Space pauses or resumes one. Videos with controls keep theirs. Under prefers-reduced-motion they start paused on the poster. */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('video[autoplay][loop]:not([controls])').forEach((video) => {
+      if (reduceMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      }
+      const toggle = () => {
+        if (video.paused) void video.play();
+        else video.pause();
+      };
+      video.tabIndex = 0;
+      video.addEventListener('click', toggle);
+      video.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        toggle();
+      });
+    });
+  </script></main><footer><div class="px-6 py-12 md:px-12 md:py-16 border-t bg-background"><div class="mx-auto max-w-7xl grid gap-8 grid-cols-2 md:grid-cols-4 lg:grid-cols-5"><div class="col-span-2 md:col-span-4 lg:col-span-1 flex flex-col gap-4"><a href="https://openrouter.ai" class="flex items-center hover:opacity-80 transition-opacity w-fit"><img alt="OpenRouter" class="hidden h-5 w-auto dark:block" src="/blog/brand/openrouter-dark.svg"><img alt="OpenRouter" class="block h-5 w-auto dark:hidden" src="/blog/brand/openrouter-light.svg"></a><div class="text-xs text-muted-foreground">&copy; 2026 OpenRouter, Inc</div></div><div class="flex flex-col gap-3"><h3 class="text-xs font-medium text-foreground">Product</h3><ul class="flex flex-col gap-2"><li><a href="https://openrouter.ai/chat" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Chat</a></li><li><a href="https://openrouter.ai/rankings" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Rankings</a></li><li><a href="https://openrouter.ai/apps" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Apps</a></li><li><a href="https://openrouter.ai/ori" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Ori</a></li><li><a href="https://openrouter.ai/models" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Models</a></li><li><a href="https://openrouter.ai/providers" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Providers</a></li><li><a href="https://openrouter.ai/pricing" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Pricing</a></li><li><a href="https://openrouter.ai/labs" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Labs</a></li></ul></div><div class="flex flex-col gap-3"><h3 class="text-xs font-medium text-foreground">Company</h3><ul class="flex flex-col gap-2"><li><a href="https://openrouter.ai/about" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">About</a></li><li><a href="/blog/" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Blog</a></li><li><a href="https://openrouter.ai/careers" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors flex items-center gap-2">Careers<span class="text-overline text-muted-foreground border border-border px-1.5 py-0.5 rounded-full">Hiring</span></a></li><li><a href="https://openrouter.ai/privacy" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Privacy</a></li><li><a href="https://openrouter.ai/terms" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Terms of Service</a></li><li><a href="https://openrouter.ai/support" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Support</a></li><li><a href="https://openrouter.ai/state-of-ai" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">State of AI</a></li><li><a href="https://openrouter.ai/works-with-openrouter" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Works With OR</a></li><li><a href="https://openrouter.ai/data" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Data</a></li></ul></div><div class="flex flex-col gap-3"><h3 class="text-xs font-medium text-foreground">Developer</h3><ul class="flex flex-col gap-2"><li><a href="https://openrouter.ai/docs" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">Documentation</a></li><li><a href="https://openrouter.ai/docs/api/reference" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">API Reference</a></li><li><a href="https://openrouter.ai/sdk" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors">SDK</a></li><li><a href="https://status.openrouter.ai" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">Status</a></li></ul></div><div class="flex flex-col gap-3"><h3 class="text-xs font-medium text-foreground">Connect</h3><ul class="flex flex-col gap-2"><li><a href="https://discord.gg/fVyRaUDgxW" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://github.com/OpenRouterTeam" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.linkedin.com/company/104068329" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a href="https://x.com/OpenRouter" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">X</a></li><li><a href="https://www.youtube.com/@OpenRouterAI" class="text-xs text-muted-foreground hover:text-accent-foreground transition-colors" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div></div><!-- The newsletter unit sits under the link columns behind a hairline, intro left and form right; the form stays hidden until its live revision resolves. --><div class="@container mx-auto max-w-7xl"><form class="mt-10 flex flex-col gap-6 border-t border-border/50 pt-8 @4xl:flex-row @4xl:items-start @4xl:justify-between" data-newsletter-form="footer" hidden novalidate aria-busy="false"><div class="flex max-w-sm flex-col gap-1"><p data-newsletter-eyebrow hidden class="text-overline font-medium uppercase leading-snug tracking-wider text-muted-foreground"></p><label for="newsletter-email-footer" data-newsletter-headline class="text-body font-medium text-foreground">Join the OpenRouter newsletter</label><p data-newsletter-body class="text-body text-muted-foreground">Model usage data, product updates, and research reports. One email each week.</p></div><div class="flex w-full flex-col gap-3 @4xl:max-w-lg"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-px w-px opacity-0"><!-- The control row and the outcome share one grid cell, so the consent line never moves on success. --><div class="grid min-h-10"><div data-newsletter-row class="col-start-1 row-start-1 flex flex-col gap-2 sm:flex-row"><input id="newsletter-email-footer" type="email" name="email" required autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="you@company.com" aria-describedby="newsletter-status-footer" class="h-10 w-full rounded-md border border-input bg-input-bg px-3 text-body pointer-coarse:text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-focus-border focus-visible:shadow-focus focus-visible:outline-none aria-invalid:border-(--error-border) aria-invalid:shadow-(--error-shadow) sm:flex-1"><button type="submit" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-button font-medium text-primary-foreground transition-colors hover:bg-accent-hover focus-visible:border-focus-border focus-visible:shadow-focus focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">Subscribe</button></div><div data-newsletter-success role="status" aria-live="polite" hidden class="col-start-1 row-start-1 flex items-start gap-3 self-center rounded-lg border border-positive/30 bg-positive-bg px-4 py-3 text-body text-foreground"><svg aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-positive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg><span data-newsletter-success-text></span></div></div><div data-newsletter-turnstile class="relative w-full overflow-visible empty:hidden"></div><p id="newsletter-status-footer" data-newsletter-status role="alert" hidden class="flex items-start gap-1.5 text-body text-negative-text"><svg aria-hidden="true" class="mt-1 size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span data-newsletter-status-text></span></p><p class="text-2xs text-muted-foreground">By subscribing you agree to receive the OpenRouter newsletter: model usage data, product updates, and research reports, about one email a week. Unsubscribe anytime via the link in every email. See our <a href="https://openrouter.ai/privacy" class="underline underline-offset-2 decoration-current/40 transition-colors hover:text-accent-foreground hover:decoration-current">Privacy Policy</a>.</p></div></form></div><div class="mt-8 pt-6 border-t border-border flex items-center justify-between"><div class="text-xs text-muted-foreground">&copy; 2026 OpenRouter</div><button id="theme-toggle" class="text-xs cursor-pointer text-muted-foreground hover:text-accent-foreground transition-colors px-3 py-1.5 rounded-md border border-border hover:border-foreground/20">Light mode</button></div></div></footer><dialog data-newsletter-popup aria-labelledby="newsletter-popup-headline" class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-black/50"><div class="relative flex flex-col"><!-- The header band: a neutral plate with a hairline, clipped to the card's top corners, 3:1 below sm and 8:3 from sm, the same boxes the web popup renders. --><div data-newsletter-band hidden class="relative aspect-[3/1] w-full overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)] border-b border-border/50 bg-muted sm:aspect-[8/3]"><img data-newsletter-image class="h-full w-full select-none object-cover scheme-light dark:scheme-dark" width="1024" height="384" loading="eager" decoding="async" draggable="false"></div><div class="flex flex-col gap-4 p-4 sm:p-6"><div data-newsletter-header class="flex flex-col gap-1.5"><p data-newsletter-eyebrow hidden class="text-overline font-medium uppercase leading-snug tracking-wider text-muted-foreground"></p><h2 id="newsletter-popup-headline" data-newsletter-headline class="text-heading font-semibold text-foreground sm:text-title"></h2><p data-newsletter-body hidden class="text-body text-muted-foreground"></p></div><form class="flex flex-col gap-3" data-newsletter-form="popup" novalidate aria-busy="false"><div class="contents"><p data-newsletter-eyebrow hidden class="text-overline font-medium uppercase leading-snug tracking-wider text-muted-foreground"></p><label for="newsletter-email-popup" data-newsletter-headline class="sr-only">Email address</label><p data-newsletter-body hidden class="text-body text-muted-foreground"></p></div><div class="contents"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-px w-px opacity-0"><!-- The control row and the outcome share one grid cell, so the consent line never moves on success. --><div class="grid min-h-10"><div data-newsletter-row class="col-start-1 row-start-1 flex flex-col gap-2 sm:flex-row"><input id="newsletter-email-popup" type="email" name="email" required autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="you@company.com" aria-describedby="newsletter-status-popup" class="h-10 w-full rounded-md border border-input bg-input-bg px-3 text-body pointer-coarse:text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-focus-border focus-visible:shadow-focus focus-visible:outline-none aria-invalid:border-(--error-border) aria-invalid:shadow-(--error-shadow) sm:flex-1"><button type="submit" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-button font-medium text-primary-foreground transition-colors hover:bg-accent-hover focus-visible:border-focus-border focus-visible:shadow-focus focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">Subscribe</button></div><div data-newsletter-success role="status" aria-live="polite" hidden class="col-start-1 row-start-1 flex items-start gap-3 self-center rounded-lg border border-positive/30 bg-positive-bg px-4 py-3 text-body text-foreground"><svg aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-positive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg><span data-newsletter-success-text></span></div></div><div data-newsletter-turnstile class="relative w-full overflow-visible empty:hidden"></div><p id="newsletter-status-popup" data-newsletter-status role="alert" hidden class="flex items-start gap-1.5 text-body text-negative-text"><svg aria-hidden="true" class="mt-1 size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span data-newsletter-status-text></span></p><p class="text-2xs text-muted-foreground">By subscribing you agree to receive the OpenRouter newsletter: model usage data, product updates, and research reports, about one email a week. Unsubscribe anytime via the link in every email. See our <a href="https://openrouter.ai/privacy" class="underline underline-offset-2 decoration-current/40 transition-colors hover:text-accent-foreground hover:decoration-current">Privacy Policy</a>.</p></div></form></div><!-- Last in the DOM so the tab order stays input, Subscribe, Privacy Policy, Close. --><button type="button" data-newsletter-close aria-label="Close" class="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-md text-foreground opacity-70 transition-[opacity,background-color] hover:bg-card-hover hover:opacity-100 focus-visible:border-focus-border focus-visible:shadow-focus focus-visible:outline-none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></dialog><script type="module" src="/blog/_astro/BaseLayout.astro_astro_type_script_index_1_lang.HWh8EUow.js"></script><script data-astro-rerun>
+      (function () {
+        var controller = new AbortController();
+        var signal = controller.signal;
+        document.addEventListener('astro:before-swap', function() { controller.abort(); }, { once: true });
+        function isLightMode() {
+          return document.documentElement.classList.contains('light');
+        }
+        function updateAllToggles() {
+          var light = isLightMode();
+          document.querySelectorAll('.theme-icon-moon').forEach(function (el) {
+            el.classList.toggle('hidden', light);
+          });
+          document.querySelectorAll('.theme-icon-sun').forEach(function (el) {
+            el.classList.toggle('hidden', !light);
+          });
+          document.querySelectorAll('.theme-label-text').forEach(function (el) {
+            el.textContent = light ? 'Dark mode' : 'Light mode';
+          });
+          var footerBtn = document.querySelector('#theme-toggle');
+          if (footerBtn) footerBtn.textContent = light ? 'Dark mode' : 'Light mode';
+        }
+        function toggleTheme() {
+          var light = isLightMode();
+          if (light) {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('blog-theme', 'dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+            localStorage.setItem('blog-theme', 'light');
+          }
+          updateAllToggles();
+        }
+        updateAllToggles();
+        ['theme-toggle', 'theme-toggle-nav', 'theme-toggle-mobile'].forEach(function (id) {
+          var el = document.querySelector(`#${id}`);
+          if (el) el.addEventListener('click', toggleTheme, { signal: signal });
+        });
+      })();
+    </script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a591b05e888072da',t:'MTc5NDQ0NjE2MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a591b05e888072da',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>

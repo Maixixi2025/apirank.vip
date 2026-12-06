@@ -1,0 +1,114 @@
+<h1 id="top">Brave Search API Review 2026: An Independent Index for AI Agents</h1>
+
+<p><strong>November 13, 2026</strong> — Google just handed its most loyal API developers a deadline. The Custom Search JSON API shuts down on <strong>January 1, 2027</strong>, and Google states plainly that "this API is not available for new customers." Pricing for the remaining customers runs 100 free queries per day, then billed usage. Whatever you were using it for, that integration has an end date.</p>
+
+<p>Brave Search API is the most direct replacement in the market, and not only because it exists. Its pricing starts at <strong>$5 per 1,000 queries</strong> with no subscription, it carries its own independent Web index rather than proxying Google or Bing, and it publishes a token-billed <strong>Answers</strong> tier at $4 per 1,000 requests plus $5 per million tokens. This review covers what each plan actually buys, where the cost model breaks down for agent workloads, and what Brave leaves out.</p>
+
+<h2 id="price-card">The price card, plan by plan</h2>
+
+<p>Brave sells three products on one page, and they are priced on completely different axes. The table below is the full public pricing, transcribed from Brave's own API page. The first plan bills by the request. The second bills by the request <em>and</em> by the token. The third is a contract.</p>
+
+<table>
+<thead>
+<tr><th>Plan</th><th>Price</th><th>Rate limit</th><th>What you get</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Search</strong></td><td>$5 / 1,000 requests</td><td>50 queries/second</td><td>URLs, text, news, images; Goggles reranking; extra alternate snippets; schema-enriched results with added metadata</td></tr>
+<tr><td><strong>Answers</strong></td><td>$4 / 1,000 requests + $5 / 1M input/output tokens</td><td>2 queries/second</td><td>Summarized answers grounded on one or multiple searches, with citations, streaming, and OpenAI SDK compatibility</td></tr>
+<tr><td><strong>Enterprise</strong></td><td>Custom terms</td><td>Custom</td><td>Bespoke capacity, custom endpoints, NDAs, invoicing, enterprise support, full-funnel Zero Data Retention</td></tr>
+</tbody>
+</table>
+
+<p>Two things in that table decide most deployments. First, <strong>every paid plan includes $5 in free credits every month, automatically applied to your account</strong>, which is one thousand Search queries before you pay anything — and a credit card is required at signup purely as an anti-fraud identity check, never charged for free usage. Second, Brave sells <strong>prepaid credits rather than a subscription</strong>: you load a balance and draw it down, with no monthly fee and no plan lock-in.</p>
+
+<p>The math works out to $0.005 per Search query. A pipeline making 100,000 queries a month pays $500. An agent loop making 10,000 calls a day pays about $1,500 — and at that volume you are probably already in Enterprise territory, because the Search plan's 50 queries/second ceiling is the real limit, not the price.</p>
+
+<h2 id="why-now">Why the Google shutdown changes the comparison</h2>
+
+<p>Until now, Brave's pitch has been a privacy argument, and privacy arguments lose to habit. The habit here was <code>googleapis.com/customsearch/v1</code>: it was free at 100 queries a day, it returned Google's actual ranking, and it was three lines of code.</p>
+
+<p>Google's own documentation states the pricing "applies only to existing Custom Search JSON API customers until the service discontinuation on January 1, 2027" and that "This API is not available for new customers." The new customers are already past. The existing ones get a date.</p>
+
+<p>That changes the decision from "should I switch for privacy" to "what do I switch <em>to</em>." Brave is not the only independent option — you could build a scraper on top of Serper, or route through a US/EU provider that fronts Bing. But Brave is the one that publishes a per-request price, an independent index, and a token-priced answer endpoint on the same page, with a token-balanced context endpoint designed specifically for agent grounding.</p>
+
+<p>It is also worth being precise about what Brave's index actually is. It is <strong>not</strong> a repackaging of Bing or Google results. Brave runs its own crawler, its own ranking models, and its own index, and the company states there is "no fallback to another search engine for any query." The crawler deliberately does not advertise a differentiated user-agent, so that sites which allow only Google to crawl them still contribute to Brave's index.</p>
+
+<h2 id="llm-context">The LLM Context endpoint is the actual product</h2>
+
+<p>Here is the part that matters if you are building an agent rather than a search box. Brave's argument is that a results page gives you titles and snippets, while an agent needs parsed, pre-formatted, pre-filtered material. The <code>/res/v1/llm/context</code> endpoint returns ranked passages from the best pages in a single call — and it handles content types that plain web search does not: text, tables, code, JSON, forum threads, and video captions.</p>
+
+<pre><code is:raw>curl -s --compressed "https://api.search.brave.com/res/v1/llm/context?q=what+is+tallest+mountain+in+solar+system" \
+  -H "Accept: application/json" \
+  -H "X-Subscription-Token: &lt;YOUR_API_KEY&gt;"
+</code></pre>
+
+<p>You configure the response size from roughly 1,000 to about 33,000 tokens, and pick a relevance threshold — strict, balanced, or lenient. Every source carries a URL and a timestamp, and you can filter to the last 24 hours. That timestamp matters more than it looks: it is what lets a downstream model distinguish a fact from a two-year-old forum post that happens to match the query.</p>
+
+<p>Three details here are worth internalizing. First, the endpoint is at <code>/res/v1/llm/context</code>, not <code>/res/v1/web/search</code> — they are different products with different shapes. Second, authentication uses <code>X-Subscription-Token</code>, not <code>Authorization: Bearer</code>, so a generic OpenAI-compatible client will not work without a header shim. Third, Brave's own framing is blunt about who this is for: "Search results are for people. Brave's LLM Context endpoint is for machines."</p>
+
+<h2 id="goggles">Goggles: the feature no other API has</h2>
+
+<p>Goggles let you define custom domain sets and re-rank results against them. You pick which sites are allowed to ground your model, and Brave reranks within that set. There are also extra snippets — up to five more per result — and schema-enriched results for structured data in any format.</p>
+
+<p>This is the feature that has no direct equivalent at Tavily, Exa, or Serper. If your agent is answering questions about a specific documentation set, a regulatory corpus, or a set of vendor pages you have vetted, Goggles turns "web search with a domain filter" into a controlled grounding source. It is the difference between a model citing whatever indexed and a model citing only what you approved.</p>
+
+<h2 id="answers-cost">Where the Answers tier gets expensive</h2>
+
+<p>The Answers plan looks cheap at $4 per 1,000 requests. The token line is where the budget goes: $5 per million input and output tokens. Because a grounded answer consumes both the retrieved context and the generated response, a single answer can bill meaningfully more than the request fee suggests.</p>
+
+<p>Brave's own published benchmark frames the whole category, and it is worth reading with the usual skepticism about vendor-run benchmarks. On FreshQA, Brave reports 85.3% accuracy at $18 all-in per 1,000 questions, against Parallel Advanced at 79.0% for $49, Exa at 78.0% for $84, and Tavily at 78.0% for $89. Brave publishes the methodology, and it is notably honest about the axis: all-in cost per 1,000 questions including search plus model tokens, not just the API price.</p>
+
+<p>That is the right axis to compare on, and it is also the axis most vendor comparisons avoid. A search API that is cheap per request but returns long, noisy context can cost more per correct answer than a pricier API that returns tight passages. Which is exactly what Brave is claiming its LLM Context endpoint does — it returns only what your model needs.</p>
+
+<p>The honest caveat: 85.3% at $18 is Brave measuring Brave. The gap to the next vendor is real but far smaller than the price gap ($18 vs $49-$89), so if accuracy is your binding constraint rather than cost, the ranking may not move. If cost per correct answer is the constraint, the gap is large enough to matter.</p>
+
+<h2 id="comparison">How Brave compares to the alternatives</h2>
+
+<table>
+<thead>
+<tr><th>API</th><th>Pricing model</th><th>Index</th><th>Agent-shaped features</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Brave Search</strong></td><td>$5/1k requests; Answers $4/1k + $5/M tokens</td><td>Own independent index</td><td>LLM Context (1k-33k tokens, tables/code/JSON/captions), Goggles reranking, MCP server</td></tr>
+<tr><td>Exa</td><td>$7/1k base search + $1/1k extra result + $1/1k summaries; Deep Search $12-15/1k</td><td>Own index, semantic/neural retrieval</td><td>Answer endpoint, Agent endpoint, Monitors</td></tr>
+<tr><td>Tavily</td><td>1 credit/call, $0.008/credit pay-as-you-go; free 1,000 credits/month</td><td>Aggregated web sources</td><td>Extract, Crawl, Map, Research, MCP server</td></tr>
+<tr><td>Google CSE</td><td>100 queries/day free, then billed — <strong>discontinued Jan 1, 2027</strong></td><td>Google's own</td><td>None; being retired</td></tr>
+</tbody>
+</table>
+
+<p>Brave's own FAQ frames the category the way a vendor would: it can replace options with "smaller indexes (Tavily or Exa), higher latencies (SerpAPI or Serper), or more limited access (Google and Bing)," and can complement localized options like Baidu, Naver, Yahoo, and Yandex. That is a sales page making a sales argument — but the independent-index claim underneath it is a structural fact, and the Google CSE retirement is now a dated fact too.</p>
+
+<h2 id="compliance">Privacy that is architectural, not contractual</h2>
+
+<p>Brave makes a distinction that most vendors in this category do not. Most Zero Data Retention promises are contractual: the vendor promises it will not log your queries, and you trust the promise. Brave's version is architectural — "every query ends on infrastructure we operate end to end, so there's no third party to retain it."</p>
+
+<p>The company describes it as "built in, not a contract bolt-on," and adds that "your queries never leave Brave. Queries never shared or trained on." The audit is real: <strong>SOC 2 Type II attested</strong>, independently verified and regularly audited. On the free tier, though, requests <em>are</em> used to improve Google products — Brave's equivalent caveat, and the reason a free tier is not automatically a private tier.</p>
+
+<p>One more constraint catches people out: <strong>storing API results requires a plan that explicitly grants storage rights.</strong> If you plan to train or tune a model on the results, or keep them in your own database for more than a request/response cycle, you need the storage addendum. Plans with storage rights grant permissions that are not covered by the general Terms of Service. Free-text answers also carry a copyright caveat — Brave grants no rights to third-party content, and if your agent fetches the URLs it surfaces, you are responsible for how your access complies with each publisher's terms.</p>
+
+<h2 id="limits">Limits and things to know before you build</h2>
+
+<ul>
+<li><strong>Rate limits differ sharply by plan.</strong> Search allows 50 queries per second; Answers allows 2. If your agent fans out across many sub-queries, the Answers tier is the bottleneck, and no amount of prepaid credit changes it.</li>
+<li><strong>Prepaid credits, not subscriptions.</strong> There is no monthly plan on the self-serve tiers. You top up a balance. That is good for spiky agent workloads and bad for teams that want a predictable line item.</li>
+<li><strong>Auth header is <code>X-Subscription-Token</code>.</strong> Not Bearer. Budget a shim if you are using a generic client.</li>
+<li><strong>Credit card required at signup.</strong> It is an anti-fraud check and is not charged for free usage, but it is a hurdle for the unbanked and for throwaway test accounts.</li>
+<li><strong>Storage rights are a separate purchase.</strong> Plan for it before you need it, not after.</li>
+<li><strong>CN latency is unmeasured.</strong> The API is US-hosted, with no China node. Expect the same cross-border latency as Tavily and route through a Cloudflare Worker or a Tencent Edge Function if it matters.</li>
+</ul>
+
+<h2 id="verdict">Verdict</h2>
+
+<p>Brave Search API is the strongest direct answer to the Google CSE retirement, and the reason is not the price. The price is competitive but not dramatically cheaper than Exa or Tavily. The reason is that Brave is the only vendor in this category selling an <strong>independent index</strong>, an <strong>agent-shaped context endpoint</strong>, and <strong>architected ZDR</strong> together, with a dated competitor about to leave the field.</p>
+
+<p>Pick it if you are grounding agents on a controlled set of vetted domains, if you want to price per correct answer rather than per request, or if you are replacing a Google CSE integration that has a January deadline. Skip it if you need a predictable monthly invoice, if you need more than two answers per second, or if your accuracy bar is set by a benchmark where Brave does not lead.</p>
+
+<p>One thing to watch: Brave publishes no formal end-of-life date for its own API, but it also publishes no rate-change history. The one cliff you can verify today belongs to someone else. If you are moving off Google CSE, take the migration window you have rather than the one you assume.</p>
+
+<h2 id="sources">Sources</h2>
+
+<ul>
+<li>Brave Search API product and pricing page (brave.com/search/api/) — plan prices, rate limits, free credits, JSON-LD offers and FAQ</li>
+<li>Brave Search API documentation (api-dashboard.search.brave.com/app/documentation/web-search/get-started) — endpoint paths, authentication header, LLM Context parameters</li>
+<li>Google Custom Search JSON API overview (developers.google.com/custom-search/v1/overview) — discontinuation date and existing-customer-only pricing</li>
+</ul>

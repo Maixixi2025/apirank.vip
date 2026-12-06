@@ -1,0 +1,103 @@
+
+<p>Anthropic 于 <strong>2026 年 11 月 9 日</strong>发布了 <strong>Claude Fable 5.2</strong> 与 <strong>Claude Mythos 5.2</strong>。这次的重点不是能力跃升，而是一次「<strong>更快、更便宜的前沿模型 + 20% 降价</strong>」：新旗舰定价 <strong>每百万输入 token 8 美元、每百万输出 token 40 美元</strong>，较 Fable 5.1 / Mythos 5.1 的 $10/$50 下调 20%；输出速度提升最高 30%，并新增可选 <strong>fast mode</strong>，以 $16/$80 换取最高 2.5 倍速度。</p>
+
+<p>如果你在 Claude API 上跑长时程 agent 或重度推理负载，这是「前沿档」最便宜的一次——但迁移并非零成本。Fable 5.2 同时对<strong>所有账户</strong>开启了 Anthropic 的 <strong>prefix check</strong>，把常见的「编辑对话历史」写法变成 400 报错。本文覆盖定价、让降价「含金量」更高的 effort-成本曲线、API 变更，以及如何在不破坏生产集成的前提下完成迁移。</p>
+
+<h2>2026 年 11 月 9 日发布了什么</h2>
+<p>Fable 5.2 与 Mythos 5.2 是同一个底层模型。Fable 搭载 Anthropic 标准生产安全护栏，对所有 API 客户开放；Mythos 放宽了网络与生物安全护栏，仅限通过 Anthropic 验证项目（如 Cyber Verification Program、Life Sciences Verification Program）的组织使用。两者共享的规格：</p>
+<table class="w-full text-sm border-collapse mb-6">
+<thead><tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-2 text-left">模型</th><th class="border border-gray-300 px-3 py-2 text-left">API ID</th><th class="border border-gray-300 px-3 py-2 text-left">上下文</th><th class="border border-gray-300 px-3 py-2 text-left">最大输出</th><th class="border border-gray-300 px-3 py-2 text-left">价格 / 百万 token</th><th class="border border-gray-300 px-3 py-2 text-left">可用性</th></tr></thead>
+<tbody>
+<tr><td class="border border-gray-300 px-3 py-2">Claude Fable 5.2</td><td class="border border-gray-300 px-3 py-2"><code>claude-fable-5-2</code></td><td class="border border-gray-300 px-3 py-2">1M</td><td class="border border-gray-300 px-3 py-2">128K</td><td class="border border-gray-300 px-3 py-2">$8 / $40</td><td class="border border-gray-300 px-3 py-2">所有客户</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Claude Mythos 5.2</td><td class="border border-gray-300 px-3 py-2"><code>claude-mythos-5-2</code></td><td class="border border-gray-300 px-3 py-2">1M</td><td class="border border-gray-300 px-3 py-2">128K</td><td class="border border-gray-300 px-3 py-2">$8 / $40</td><td class="border border-gray-300 px-3 py-2">仅验证组织</td></tr>
+</tbody>
+</table>
+<p>两者均为 1M token 上下文（默认即最大）、128K 最大输出、无法关闭的常开 adaptive thinking，并采用随 Opus 4.7 引入的新一代分词器。adaptive thinking 由 <code>effort</code> 参数控制；Fable 5.2 默认 effort 为 <code>high</code>，比 Opus 5.5 的 <code>medium</code> 高一档。模型知识截止为 2026 年 6 月。</p>
+
+<h2>定价：每一档价格，以及实际变了什么</h2>
+<p>标价降了 20%，所有派生费率同步下调。以下是 Fable 5.2 相对 Fable 5.1 与 Opus 5.5 的完整价格栈：</p>
+<table class="w-full text-sm border-collapse mb-6">
+<thead><tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-2 text-left">费率</th><th class="border border-gray-300 px-3 py-2 text-left">Fable 5.2</th><th class="border border-gray-300 px-3 py-2 text-left">Fable 5.1</th><th class="border border-gray-300 px-3 py-2 text-left">Opus 5.5</th></tr></thead>
+<tbody>
+<tr><td class="border border-gray-300 px-3 py-2">基础输入</td><td class="border border-gray-300 px-3 py-2">$8 / MTok</td><td class="border border-gray-300 px-3 py-2">$10 / MTok</td><td class="border border-gray-300 px-3 py-2">$4 / MTok</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">基础输出</td><td class="border border-gray-300 px-3 py-2">$40 / MTok</td><td class="border border-gray-300 px-3 py-2">$50 / MTok</td><td class="border border-gray-300 px-3 py-2">$20 / MTok</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">5 分钟缓存写入</td><td class="border border-gray-300 px-3 py-2">$10 / MTok</td><td class="border border-gray-300 px-3 py-2">$12.50 / MTok</td><td class="border border-gray-300 px-3 py-2">$5 / MTok</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">1 小时缓存写入</td><td class="border border-gray-300 px-3 py-2">$16 / MTok</td><td class="border border-gray-300 px-3 py-2">$20 / MTok</td><td class="border border-gray-300 px-3 py-2">$8 / MTok</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">缓存命中 / 刷新</td><td class="border border-gray-300 px-3 py-2">$0.20 / MTok</td><td class="border border-gray-300 px-3 py-2">$0.25 / MTok</td><td class="border border-gray-300 px-3 py-2">$0.20 / MTok</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Fast mode 输入</td><td class="border border-gray-300 px-3 py-2">$16 / MTok</td><td class="border border-gray-300 px-3 py-2">—</td><td class="border border-gray-300 px-3 py-2">—</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Fast mode 输出</td><td class="border border-gray-300 px-3 py-2">$80 / MTok</td><td class="border border-gray-300 px-3 py-2">—</td><td class="border border-gray-300 px-3 py-2">—</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Batch（5 折）</td><td class="border border-gray-300 px-3 py-2">$4 / $20</td><td class="border border-gray-300 px-3 py-2">$5 / $25</td><td class="border border-gray-300 px-3 py-2">$2 / $10</td></tr>
+</tbody>
+</table>
+<p>两点值得注意。其一，缓存读取费率从 $0.25 降至 $0.20 / MTok，延续了 5.1 带来的 75% 下调——缓存的多轮 agent 如今几乎为上下文免费。其二，fast mode 将 token 价格翻倍，但它是按请求的开关，而非独立模型：你在单次 Messages API 请求上设置 <code>speed</code>，只为需要的调用付溢价。</p>
+
+<h2>effort-成本曲线：为什么实际降幅大于 20%</h2>
+<p>标价只讲了一半故事。Anthropic 公布了按 effort 划分的任务成本曲线，Fable 5.2 的曲线远比上代平缓。在 FrontierCode 2.0（衡量模型代码改动能否被开源维护者合并的基准）上：</p>
+<table class="w-full text-sm border-collapse mb-6">
+<thead><tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-2 text-left">模型</th><th class="border border-gray-300 px-3 py-2 text-left">Effort</th><th class="border border-gray-300 px-3 py-2 text-left">FrontierCode 得分</th><th class="border border-gray-300 px-3 py-2 text-left">单任务成本</th></tr></thead>
+<tbody>
+<tr><td class="border border-gray-300 px-3 py-2">Fable 5.2</td><td class="border border-gray-300 px-3 py-2">High</td><td class="border border-gray-300 px-3 py-2">45.3%</td><td class="border border-gray-300 px-3 py-2">$6.72</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Opus 5.5</td><td class="border border-gray-300 px-3 py-2">High</td><td class="border border-gray-300 px-3 py-2">34.5%</td><td class="border border-gray-300 px-3 py-2">$2.42</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">GPT-6 Astra</td><td class="border border-gray-300 px-3 py-2">High</td><td class="border border-gray-300 px-3 py-2">38.3%</td><td class="border border-gray-300 px-3 py-2">$4.28</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Fable 5.2</td><td class="border border-gray-300 px-3 py-2">Xhigh</td><td class="border border-gray-300 px-3 py-2">49.1%</td><td class="border border-gray-300 px-3 py-2">$14.19</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Opus 5.5</td><td class="border border-gray-300 px-3 py-2">Xhigh</td><td class="border border-gray-300 px-3 py-2">43.4%</td><td class="border border-gray-300 px-3 py-2">$5.18</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">GPT-6 Astra</td><td class="border border-gray-300 px-3 py-2">Xhigh</td><td class="border border-gray-300 px-3 py-2">41.4%</td><td class="border border-gray-300 px-3 py-2">$4.54</td></tr>
+</tbody>
+</table>
+<p>先看 High 档：Fable 5.2 与 Opus 5.5 的最佳得分打平（45.3% vs. 45.5%），单任务成本约为后者<strong>一半</strong>；同时以与 GPT-6 Astra 最佳（42.8%）相近的成本完成超越。Xhigh 档 Fable 5.2 达 49.1%，为 Anthropic 测过的所有已发布模型中最高。Anthropic 的总结：High effort 下 Fable 5.2 与 Opus 5.5 的 Max 档打平、成本约一半；与 GPT-6 Astra 最佳相比成本相近、得分更高。</p>
+<p>同样的模式在其他评测中重复出现。Perplexity WANDR agent 基准 Medium effort：Fable 5.2 以 Opus 5.5 顶部得分约 40% 的成本打平。Humanity's Last Exam Low effort：以不到 Opus 5.5 顶部得分十分之一的价格打平。Chartography Medium effort：66.4%，高于 Opus 5.5 的 Max 档（64.4%），成本不到十分之一。BenchCAD 2.1 硬件设计 Max effort：83.5，高于 Opus 5.5 的 65.3 与 Fable 5.1 的 44.4。换言之，按「同能力对齐」的工作负载计算，20% 的标价降幅被低估了。</p>
+
+<h2>API 与开发者体验</h2>
+<p>Fable 5.2 跑在标准 Messages API 上，SDK 不变。最小调用与其他 Claude 模型一致：</p>
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm mb-6"><code class="language-python">import anthropic
+
+client = anthropic.Anthropic()
+
+message = client.messages.create(
+    model="claude-fable-5-2",
+    max_tokens=4096,
+    thinking={"type": "enabled", "budget_tokens": 10000},
+    messages=[{"role": "user", "content": "把这个函数重构为异步。"}],
+)
+print(message.content)</code></pre>
+<p>fast mode 只需在请求上加一个字段——无需 beta header：</p>
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm mb-6"><code class="language-python">response = client.messages.create(
+    model="claude-fable-5-2",
+    max_tokens=4096,
+    speed="fast",          # 输出 token 速度最高提升 2.5 倍
+    messages=[{"role": "user", "content": "总结这个 1M token 的代码库。"}],
+)</code></pre>
+<p>几条参数规则需要内化。adaptive thinking 常开，控制深度用 <code>effort</code> 而非 <code>temperature</code>。Anthropic 建议省略 <code>temperature</code>、<code>top_p</code>、<code>top_k</code>；设为非常规值可能返回 400。强制工具调用（<code>tool_choice</code> 类型 <code>any</code> 与 <code>tool</code>）在该模型上也返回 400。注意数据策略：Fable 5.2 要求 30 天数据保留，除非 Anthropic 明确授权，否则无法在零数据保留（ZDR）下使用。</p>
+
+<h2>破坏性变更：prefix check 现已对所有人强制</h2>
+<p>最大的迁移风险既不是价格也不是参数，而是 Anthropic preserved-thinking 的 <strong>prefix check</strong>。API 会检测 Fable 5.2 / Mythos 5.2 的 thinking block 之前的内容自模型产出以来是否被改动：<code>system</code> 提示、<code>tools</code> 定义或任何更早的 message。在 Fable 5.2 与 Mythos 5.2 上，该检测对<strong>所有账户</strong>返回 400 报错，与账户年龄无关。（在 Fable 5.1 上，同样错误仅对 2026 年 8 月 31 日及之后创建的账户触发——这意味着静默编辑历史的代码在老账户上能跑，一切换到 5.2 就崩。）</p>
+<p>报错特征很明确：请求返回 400，消息为 <code>The block is bound to a different conversation</code>。如果你的代码改了 system prompt、改了工具、或重写了更早的 turn，又把后续 turn 的 5.2 thinking block 发回去，调用就会失败。两条逃生通道：发送 <code>thinking-binding-controls-2026-08-01</code> beta header 并把 <code>thinking.block_binding.prefix_mismatch_behavior</code> 设为 <code>drop_block</code>（丢弃不匹配 block 并继续，在顶层 <code>input_transformations</code> 数组中列出）；或彻底停止编辑前缀。Anthropic 明确 <code>drop_block</code> 只是过渡方案——丢弃 block 可能推高输出 token。</p>
+<p>如果你用 Claude Code、claude.ai、Claude Managed Agents 或 Claude Agent SDK 构建请求，则无需改动——这些工具本就把每个 assistant turn 原样回传。风险集中在手工拼装 message 数组并改动历史的集成上。</p>
+<p>还有两个相邻变更。旧的 <code>computer_20251124</code> 工具在除 Amazon Bedrock 外的所有平台返回 400；改用 <code>computer_toolset_20260801</code> toolset。beta 的 advisor 工具中，Fable 5.2 / Mythos 5.2 executor 只接受另一个 Fable 5.2 / Mythos 5.2 作为 advisor——任何其他 advisor 模型都返回 400。</p>
+
+<h2>对话中切换模型与 thinking 可移植性</h2>
+<p>Fable 5.2 还改变了推理在模型间的流转方式。在 Claude API 与 Claude Models on Google Cloud（Google managed）上，把对话<strong>迁移到</strong> Fable 5.2 / Mythos 5.2（来自 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.1、Mythos 5.1、Opus 5、Fable 5 或更早的 Opus/Sonnet/Haiku）会保留既有推理——这些 thinking block 仍可读取。从 Fable 5.2 <strong>迁走</strong>到任何其他模型（包括 Opus 5.5 与 Fable 5.1）则会丢弃 5.2 产出的 thinking block，请求本身仍成功；丢弃的 block 不计费。配合 binding-controls beta header，API 会在 <code>input_transformations</code> 中报告每次丢弃。thinking block 亦按账户隔离：一个账户产出的 block 仅该账户或与其关联的账户可读。</p>
+
+<h2>基准：Fable 5.2 在哪里赢，在哪里不赢</h2>
+<p>能力故事在长时程、重判断的工作上最强。Anthropic 报告称，其核心代码库中超过 90% 的合并改动现由 Claude 在人工指导下完成；一个运行早期 Fable 5.2 的 agent 把关键生产服务从 Python 迁移到 Rust——该服务现在启动速度提升约 26 倍。在一次实验中，一名工程师给 Fable 5.2 一个空文件夹和「设计一个原型操作系统」的任务；模型协调了 1,000 多个 subagent 连续工作八天，产出一个能在笔记本上启动的可用操作系统。网络安全方面，Mythos 5.2 在 Anthropic 针对 1,829 个 CVE 的 CVE Rediscovery 评测中，比 Opus 5.5 多发现 10.2% 的漏洞、比 Mythos 5.1 多发现 14.4%，并在某合作伙伴的加固战役中把 Mythos 5.1 的漏洞发现指标约翻了一倍。</p>
+<p>它在哪里不赢？诚实的约束是：Fable 与 Mythos 定位为最具雄心、最开放式的工作，Anthropic 自己也建议大多数编码与知识任务从 Opus 5.5 起步，再按范围与复杂度上探到 Fable、或下探到 Sonnet 5.5 / Haiku 5.5。Fable 5.2 的 Max effort 档也很贵：一次 FrontierCode Max 任务约 $44.70，若干长时程基准的 Max 档单任务 $50 以上。Fable 5.2 更应被理解为「当 Opus 5.5 的天花板不够时再伸手去够的高天花板」，而非 Opus 的默认替代。</p>
+
+<h2>Fable 5.2 vs Opus 5.5 vs GPT-6 Astra</h2>
+<table class="w-full text-sm border-collapse mb-6">
+<thead><tr class="bg-gray-100"><th class="border border-gray-300 px-3 py-2 text-left">维度</th><th class="border border-gray-300 px-3 py-2 text-left">Fable 5.2</th><th class="border border-gray-300 px-3 py-2 text-left">Opus 5.5</th><th class="border border-gray-300 px-3 py-2 text-left">GPT-6 Astra</th></tr></thead>
+<tbody>
+<tr><td class="border border-gray-300 px-3 py-2">价格 / 百万 token</td><td class="border border-gray-300 px-3 py-2">$8 / $40</td><td class="border border-gray-300 px-3 py-2">$4 / $20</td><td class="border border-gray-300 px-3 py-2">~$2 / ~$10</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">FrontierCode 最佳</td><td class="border border-gray-300 px-3 py-2">49.1%</td><td class="border border-gray-300 px-3 py-2">45.5%</td><td class="border border-gray-300 px-3 py-2">42.8%</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">定位</td><td class="border border-gray-300 px-3 py-2">前沿、长时程</td><td class="border border-gray-300 px-3 py-2">日常主力</td><td class="border border-gray-300 px-3 py-2">通用 agentic</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">默认 effort</td><td class="border border-gray-300 px-3 py-2">high</td><td class="border border-gray-300 px-3 py-2">medium</td><td class="border border-gray-300 px-3 py-2">—</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">Fast mode</td><td class="border border-gray-300 px-3 py-2">2.5x，$16/$80</td><td class="border border-gray-300 px-3 py-2">—</td><td class="border border-gray-300 px-3 py-2">—</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">适用场景</td><td class="border border-gray-300 px-3 py-2">雄心勃勃的开放式工作</td><td class="border border-gray-300 px-3 py-2">多数编码 + 知识任务</td><td class="border border-gray-300 px-3 py-2">成本敏感的 agent</td></tr>
+</tbody>
+</table>
+<p>多供应商路由方面，前沿模型也可通过聚合器获得——<a href="https://openrouter.ai" class="text-blue-600 hover:underline">OpenRouter</a> 上的 <code>anthropic/claude-fable-5.2</code> 为 $8/$40 / 1M，缓存读取 $0.20，与 Anthropic 官方一致，另有半价的 <code>:batch</code> 变体。如果你用一把钥匙编排多个前沿 API，<a href="https://portkey.ai/?ref=apirank" class="text-blue-600 hover:underline">Portkey</a> 之类的网关或 <a href="https://freemodel.dev/invite/FRE-7a3b6220" class="text-blue-600 hover:underline">FreeModel</a> 之类的聚合器可以把路由、缓存和按请求的 <code>speed</code> 开关集中到一处。</p>
+
+<h2>谁该迁移到 Fable 5.2</h2>
+<p>从 prefix check 开始，而不是从价格开始。如果你的集成严格按 API 原样回传 assistant turn、从不改动 system prompt、工具或更早的 message，那么迁移就是改一行模型 ID，立刻省下 20% 并获得更快输出。如果你的代码会改动对话历史——重写旧 turn 的记忆层、替换早前消息的摘要器、或在对话中途编辑 system 字符串的 prompt 管理系统——在切换 ID 前对照 prefix 规则做审计，或先设 binding-controls header，把丢弃的 block 当作该重构的信号。Mythos 5.1 用户还有第二重检查：prefix 错误早已对 Mythos 的所有账户触发，因此 5.2 的行为并不陌生。对多数团队，建议未变：Opus 5.5 继续当日常主力，遇到真正长时程、或 Opus 5.5 天花板不够的任务再伸手去够 Fable 5.2。</p>
+
+<h2>结论</h2>
+<p>Claude Fable 5.2 是 Anthropic 2026 产品线上最清晰的一次价值升级：降价 20%、输出最高提速 30%、2.5 倍 fast-mode 开关，并且在 FrontierCode 上以同档 effort 约一半的单任务成本击败 Opus 5.5 与 GPT-6 Astra。能力是真的，成本曲线也异常友好。代价集中且可知——严格执行的 prefix check 会惩罚编辑自身历史的集成、强制的 30 天数据保留姿态、以及昂贵的 Max effort 档。如果你的对话管线干净，就迁移；如果不干净，先修管线——因为 prefix check 现已对所有账户强制。</p>

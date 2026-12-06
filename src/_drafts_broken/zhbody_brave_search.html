@@ -1,0 +1,114 @@
+<h1 id="top">Brave Search API 测评：给 AI Agent 用的一套独立索引</h1>
+
+<p><strong>2026 年 11 月 13 日</strong>——Google 刚给最忠实的那批 API 开发者划了一条截止线。Custom Search JSON API 将于 <strong>2027 年 1 月 1 日</strong>停用，Google 自己的文档写得很直白："This API is not available for new customers."剩下的老客户还有 100 次/天的免费额度，之后按量计费。你之前拿它做的任何集成，都有了终点。</p>
+
+<p>Brave Search API 是目前最直接的替代方案，而且理由不只是"它存在"。它的起步价是<strong>每 1,000 次查询 5 美元</strong>、无订阅制，自带独立 Web 索引而不是转包 Google 或 Bing，另外提供按 token 计费的 <strong>Answers</strong> 档位——每 1,000 次请求 4 美元，外加每百万 token 5 美元。这篇测评拆开每一档到底买到什么、agent 负载的成本会在哪里塌掉，以及 Brave 没有讲的部分。</p>
+
+<h2 id="price-card">逐档价格卡</h2>
+
+<p>Brave 在同一个页面上卖三个产品，而它们的价格轴完全不同。下表是完整的公开定价，转录自 Brave 官方 API 页。第一档按请求计费，第二档请求和 token 双重计费，第三档是合同。</p>
+
+<table>
+<thead>
+<tr><th>档位</th><th>价格</th><th>速率上限</th><th>你拿到什么</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Search</strong></td><td>$5 / 1,000 次请求</td><td>50 次/秒</td><td>URL、文本、新闻、图片；Goggles 重排序；额外备选摘要；schema 增强结果与附加元数据</td></tr>
+<tr><td><strong>Answers</strong></td><td>$4 / 1,000 次请求 + $5 / 1M 输入输出 token</td><td>2 次/秒</td><td>基于单次或多次检索的总结式答案，带引用、流式输出、OpenAI SDK 兼容</td></tr>
+<tr><td><strong>Enterprise</strong></td><td>自定义条款</td><td>自定义</td><td>定制容量、自定义端点、NDA、发票结算、企业级支持、全链路 Zero Data Retention</td></tr>
+</tbody>
+</table>
+
+<p>表里有两件事决定了大部分部署。第一，<strong>每个付费档位都自带每月 5 美元免费额度，自动抵扣到账户里</strong>，也就是先有一千次 Search 查询不用掏钱——而注册时要求的信用卡纯粹是反滥用身份核验，免费用量下不会被扣费。第二，Brave 卖的是<strong>预付额度而不是订阅</strong>：充值、消耗，没有月费，也没有档位锁定。</p>
+
+<p>换算下来是每次 Search 查询 5 美分。每月 10 万次查询的流水线花 500 美元。每天 1 万次调用的 agent 循环约每月 1,500 美元——而到这个量级，你多半已经进入 Enterprise 区间了，因为 Search 档 50 次/秒的上限才是真正的瓶颈，不是价格。</p>
+
+<h2 id="why-now">Google 停服如何改变了这场比赛</h2>
+
+<p>在这之前，Brave 的卖点是一套隐私论证，而隐私论证打不赢习惯。这里的习惯是 <code>googleapis.com/customsearch/v1</code>：每天 100 次免费，返回 Google 真实排序，三行代码就能接上。</p>
+
+<p>Google 官方文档写明，该定价"applies only to existing Custom Search JSON API customers until the service discontinuation on January 1, 2027"，并且"This API is not available for new customers."新客户这条路已经关了，老客户拿到了一个日期。</p>
+
+<p>于是决策从"要不要为了隐私换过去"变成了"换到<em>什么</em>上去"。Brave 不是唯一的独立选项——你可以在 Serper 上自己抓，或走一个前置 Bing 的美欧 provider。但 Brave 是唯一一家在同一个页面上同时公开单次请求价、独立索引和按 token 计价答案端点的厂商，并且它还提供了一个专供 agent 做 grounding 的、按 token 预算平衡的上下文端点。</p>
+
+<p>也要说清楚 Brave 的索引到底是什么。它<strong>不是</strong> Bing 或 Google 结果的重新打包。Brave 跑自己的爬虫、自己的排序模型、自己的索引，公司明确表示"no fallback to another search engine for any query"。它的爬虫刻意不暴露差异化 user-agent，这样只允许 Google 爬取的站点同样会进入 Brave 的索引。</p>
+
+<h2 id="llm-context">真正有用的其实是 LLM Context 端点</h2>
+
+<p>如果你在搭 agent 而不是做搜索框，这一段才是重点。Brave 的论点是：结果页给你的是标题和摘要，而 agent 需要的是解析好、预格式化、预过滤过的材料。<code>/res/v1/llm/context</code> 端点一次调用就返回排名后的最佳页面片段——而且覆盖普通网页搜索不处理的多种内容类型：文本、表格、代码、JSON、论坛帖和视频字幕。</p>
+
+<pre><code is:raw>curl -s --compressed "https://api.search.brave.com/res/v1/llm/context?q=what+is+tallest+mountain+in+solar+system" \
+  -H "Accept: application/json" \
+  -H "X-Subscription-Token: &lt;YOUR_API_KEY&gt;"
+</code></pre>
+
+<p>响应大小可以从大约 1,000 调到约 33,000 token，并可选严格、均衡或宽松三档相关性阈值。每个来源都带 URL 和时间戳，你还可以只取最近 24 小时。时间戳这一项比看上去重要：正是它让下游模型能把"事实"和"碰巧命中关键词的两年前论坛帖"区分开。</p>
+
+<p>这里有三个细节值得记住。第一，端点是 <code>/res/v1/llm/context</code>，不是 <code>/res/v1/web/search</code>——它们是两个不同的产品，形态也不同。第二，鉴权头是 <code>X-Subscription-Token</code>，不是 <code>Authorization: Bearer</code>，所以通用 OpenAI 兼容客户端不做改写是接不上的。第三，Brave 自己的定位说法毫不客气："Search results are for people. Brave's LLM Context endpoint is for machines."</p>
+
+<h2 id="goggles">Goggles：别家 API 都没有的功能</h2>
+
+<p>Goggles 让你定义自定义域名集合，并按这个集合重新排序结果。你指定哪些站点有资格给你的模型做 grounding，Brave 在其中重排。此外还有额外摘要——每条结果最多再多五条——以及任意格式的 schema 增强结果。</p>
+
+<p>这个功能在 Tavily、Exa、Serper 上都没有直接对应物。如果你的 agent 只回答某一组文档、某套法规语料、或某批你审核过的厂商页面的问题，Goggles 把"带域名过滤的网页搜索"变成了受控的 grounding 来源。它是"模型引用到什么"和"模型只引用你批准过什么"之间的差别。</p>
+
+<h2 id="answers-cost">Answers 档位在哪里变贵</h2>
+
+<p>Answers 看起来很便宜，每 1,000 次请求 4 美元。真正吃预算的是 token 那行：每百万输入输出 token 5 美元。由于带 grounding 的答案同时消耗检索到的上下文和生成的回复，单次答案的实际计费会明显高于请求费给人的直觉。</p>
+
+<p>Brave 自己发布的基准框定了整个品类，这段值得读，但要对厂商自跑基准保持惯常的怀疑。在 FreshQA 上，Brave 报告 85.3% 准确率、每 1,000 题全含成本 18 美元；对照 Parallel Advanced 79.0% / 49 美元、Exa 78.0% / 84 美元、Tavily 78.0% / 89 美元。Brave 公开了方法论，而且坦诚地写明了口径：每 1,000 题的全含成本，包含检索加模型 token，而不只是 API 价格。</p>
+
+<p>这正是该比对的轴，也是多数厂商对比会绕开的轴。一个单次请求便宜、但返回冗长噪声上下文的搜索 API，每个正确答案的成本可能高于一个更贵但返回紧凑片段的 API。而这恰恰是 Brave 声称 LLM Context 端点做到的事——只返回你的模型真正需要的内容。</p>
+
+<p>诚实的补充是：85.3% 配 18 美元，是 Brave 在测 Brave。准确率差距确实存在，但比价格差距小得多（18 对 49–89），所以如果约束是准确率而不是成本，排名未必会动。如果约束是每个正确答案的成本，这个差距就大到足以影响决策。</p>
+
+<h2 id="comparison">横向对比</h2>
+
+<table>
+<thead>
+<tr><th>API</th><th>计费模式</th><th>索引</th><th>面向 agent 的能力</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Brave Search</strong></td><td>$5/1k 请求；Answers $4/1k + $5/M token</td><td>自有独立索引</td><td>LLM Context（1k–33k token，表格/代码/JSON/字幕）、Goggles 重排、MCP server</td></tr>
+<tr><td>Exa</td><td>$7/1k 基础检索 + 每超 10 条结果 $1/1k + $1/1k 摘要；Deep Search $12–15/1k</td><td>自有索引，语义/神经检索</td><td>Answer 端点、Agent 端点、Monitors</td></tr>
+<tr><td>Tavily</td><td>1 credit/次，$0.008/credit 按量；免费 1,000 credits/月</td><td>聚合网页来源</td><td>Extract、Crawl、Map、Research、MCP server</td></tr>
+<tr><td>Google CSE</td><td>每天 100 次免费，之后计费——<strong>2027 年 1 月 1 日停用</strong></td><td>Google 自有</td><td>无；正在退役</td></tr>
+</tbody>
+</table>
+
+<p>Brave 自己的 FAQ 用销售口径描述这个品类：它可以替代那些"索引更小（Tavily 或 Exa）、延迟更高（SerpAPI 或 Serper）、访问更受限（Google 和 Bing）"的选项，也可以与百度、Naver、雅虎、Yandex 这类本地化选项互补。这是销售页在说销售话——但底下的独立索引是结构事实，而 Google CSE 退役现在也是有日期的事实。</p>
+
+<h2 id="compliance">架构级的隐私，而不是合同承诺</h2>
+
+<p>Brave 做了这个品类里多数厂商不做的一个区分。多数 Zero Data Retention 是合同式的：厂商承诺不记录你的查询，你选择相信这个承诺。Brave 的版本是架构式的——"every query ends on infrastructure we operate end to end, so there's no third party to retain it"。</p>
+
+<p>公司的说法是"built in, not a contract bolt-on"，并补充"your queries never leave Brave. Queries never shared or trained on"。审计也是真的：<strong>通过 SOC 2 Type II 认证</strong>，由第三方独立核验并定期复审。但要留意免费层——免费层的请求<em>会</em>被用于改进产品，免费不等于私密。</p>
+
+<p>还有一条容易踩的约束：<strong>存储 API 结果需要明确授予存储权的档位。</strong>如果你打算用结果训练或微调模型，或者把它们在自己的数据库里存超过一个请求/响应周期，就需要存储附录。带存储权的档位授予的是通用服务条款不包含的特殊权限。免费文本答案还带版权限制——Brave 不授予第三方内容的任何权利，如果你的 agent 去抓取它给出的 URL，合规责任在你。</p>
+
+<h2 id="limits">动手之前需要知道的限制</h2>
+
+<ul>
+<li><strong>两档速率上限差距很大。</strong>Search 允许每秒 50 次查询，Answers 只允许 2 次。如果你的 agent 会扇出成大量子查询，Answers 就是瓶颈，充多少额度都改变不了。</li>
+<li><strong>预付额度，不是订阅。</strong>自助档位没有月付方案，你充值、扣余额。对尖峰型 agent 负载是好事，对想要固定账单项的团队是坏事。</li>
+<li><strong>鉴权头是 <code>X-Subscription-Token</code>。</strong>不是 Bearer。用通用客户端就得自己写一层改写。</li>
+<li><strong>注册需要信用卡。</strong>它是反滥用核验，免费用量不扣费，但对无卡用户和一次性测试账号是一道门槛。</li>
+<li><strong>存储权是单独买的。</strong>提前规划，别等到需要时才补。</li>
+<li><strong>CN 延迟未实测。</strong>API 托管在美国，没有中国节点，跨境延迟与 Tavily 同量级；在意的话走 Cloudflare Worker 或腾讯云 Edge Function 中转。</li>
+</ul>
+
+<h2 id="verdict">结论</h2>
+
+<p>Brave Search API 是对 Google CSE 停服最有力的直接答案，而理由不在价格。价格是有竞争力的，但并没有比 Exa 或 Tavily 便宜到夸张。真正的理由是：在这一品类里，Brave 是唯一把<strong>独立索引</strong>、<strong>面向 agent 的上下文端点</strong>和<strong>架构级 ZDR</strong>放在一起卖的厂商，而它身边还有一个即将离场的、带日期的竞品。</p>
+
+<p>如果你要把 agent grounding 在一批审核过的域名上，如果你想按每个正确答案而不是按每次请求来算钱，或者你正在替换一个 1 月就要到期�� Google CSE 集成——选它。如果你需要可预测的月度账单、需要超过每秒两次的答案，或者你的准确率门槛卡在某个 Brave 并不领先的基准上——跳过它。</p>
+
+<p>有一点值得盯着：Brave 没有为自己的 API 发布任何正式的生命周期终止日期，但也没有发布任何调价历史。今天你能验证到期的那个悬崖，属于别人。如果你正在迁离 Google CSE，就用你手上确实有的那个迁移窗口，而不是你以为的那个。</p>
+
+<h2 id="sources">来源</h2>
+
+<ul>
+<li>Brave Search API 产品与定价页（brave.com/search/api/）——档位价格、速率上限、免费额度、JSON-LD offers 与 FAQ</li>
+<li>Brave Search API 文档（api-dashboard.search.brave.com/app/documentation/web-search/get-started）——端点路径、鉴权头、LLM Context 参数</li>
+<li>Google Custom Search JSON API 概览（developers.google.com/custom-search/v1/overview）——停服日期与仅限存量客户的定价</li>
+</ul>

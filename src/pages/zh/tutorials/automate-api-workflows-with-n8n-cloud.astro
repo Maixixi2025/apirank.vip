@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'automate-api-workflows-with-n8n-cloud';
+const zhTitle = "用 n8n Cloud 自动化 LLM API 工作流：从 Webhook 到定时 Agent";
+const zhDescription = "把 LLM API 接进 n8n Cloud：Webhook 触发、定时简报、AI Agent 三条工作流，节点名、套餐限额与 token 账单均按 n8n 官方文档与定价页核实。";
+const date = '2026-12-01';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/automate-api-workflows-with-n8n-cloud/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/automate-api-workflows-with-n8n-cloud/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "用 n8n Cloud 自动化 LLM API 工作流：从 Webhook 到定时 Agent",
+  "description": "把 LLM API 接进 n8n Cloud：Webhook 触发、定时简报、AI Agent 三条工作流，节点名、套餐限额与 token 账单均按 n8n 官方文档与定价页核实。",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/automate-api-workflows-with-n8n-cloud/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "教程",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "用 n8n Cloud 自动化 LLM API 工作流：从 Webhook 到定时 Agent",
+      "item": "https://apirank.vip/zh/tutorials/automate-api-workflows-with-n8n-cloud/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "在 n8n Cloud 上用 OpenAI 节点，一定要自己的 OpenAI API key 吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不一定。Cloud 上可以在节点的 credential 字段选 Use Gateway credits，用 n8n 的网关额度代替自己的 key。用自己的 key 时，同一个节点在任何 n8n 实例（包括自托管）上都能跑。两种方式 token 用量都要结算：Gateway credits 是 n8n 替你结算模型用量，不是免费的模型访问。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "n8n Cloud 怎么算一次工作流运行？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "一次执行就是一次完整的工作流运行，不管它有多少步骤或 API 调用。n8n 定价页写得很明白：\"If it doesn't run, you don't pay.\" 20 个节点的工作流与 3 个节点的工作流各跑一次，价格一样。Starter 每月含 2,500 次执行，Pro 10,000 次，Business 40,000 次。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "n8n Cloud 能免费试用吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以——14 天免费试用，无需信用卡。试用含 Pro 档功能，上限 1,000 次执行，算力与 Starter 档相同。14 天后自动过期，n8n 删除实例；试用结束后 90 天内可以下载工作流。Cloud 没有永久免费档；持久的免费选项是 GitHub 上的自托管 Community Edition。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "OpenAI 节点与 HTTP Request 节点有什么区别？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenAI 节点是专用的：Text 操作包括 Generate a Chat Completion、Generate a Model Response、Classify Text for Violations，并替你管理 OpenAI credential。HTTP Request 节点是通用的：调用任何 REST API，包括别家服务商的 LLM API，还能直接导入 curl 命令。如果 OpenAI 节点不支持你需要的操作，文档指引你改用 HTTP Request 节点——同一个 credential 可以复用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "生产环境的工作流失败了会怎样？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "建一个以 Error Trigger 为首节点的错误工作流，然后在每个生产工作流的 Settings 里把它设为 Error workflow。生产运行失败时，Error Trigger 会收到失败工作流的名字与 ID、错误信息、最后执行的节点与失败执行的链接。注意：错误工作流无法手动测试——触发只发生在自动运行上。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "按 GPT-6.2 Sol 的价格，LLM 部分要多少钱？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按本文的分类例子——每天 200 张工单，每张约 500 输入 token、150 输出 token——每月 token 账单约 $15：300 万输入 token 按每百万 $2 计是 $6，90 万输出 token 按每百万 $10 计是 $9。同样负载用 GPT-6.2 Astra 约 $60。n8n 一侧是每月 6,000 次执行，Pro 套餐的 10,000 额度够用，Starter 的 2,500 不够。"
+      }
+    }
+  ]
+};
+
+const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">用 n8n Cloud 自动化 LLM API 工作流：从 Webhook 到定时 Agent</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">大多数 LLM API 教程停在 curl 命令那一步，那是最容易的部分。真正花钱、又会在凌晨 3 点出故障的，是调用之外的所有事：得有人注意到事件、调用模型、处理失败，明天再来一遍，还不用人盯着。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">这就是 n8n Cloud 的用途。n8n 是一个可视化工作流自动化工具——在画布上连节点，而不是写胶水代码；Cloud 是它的托管版：n8n 负责跑实例，你只管建工作流。本文用三种方式把 LLM API 接进 n8n Cloud，按 API 团队实际最常用的顺序：实时响应的 Webhook、定时产出的简报、自己决定调用哪个工具的 AI Agent。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">本文不做两件事：不假装 n8n 能替代你的 API 代码——模型调用仍然是一次 API 调用，本文的价格账算的也是 API 的价格账；也不藏计费方式：n8n Cloud 按工作流执行次数收费，所以下面每个模式都附了执行次数。知道执行次数和 token 数，建之前就知道整张账单。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">下面的节点名、套餐限额与价格均于 2026 年 12 月 1 日按 n8n 官方文档与定价页核实。定价页表格在抓取时丢失了行标签，执行量档位以 5 个独立来源交叉核对同一页面后确认。无法核实的，一律不写、不猜。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">n8n Cloud 有三个付费档位，均以欧元标价、按年计费。Starter 为每月 €20（按年计费），Pro 为每月 €50（按年计费），Business 为每月 €667（按年计费）——Business 仅限自托管。Enterprise 按需报价，走销售团队。按年计费比按月便宜 17%。另外还有 Community Edition：GitHub 上的免费自托管版本，服务器由你自己提供与维护。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对 LLM 工作来说最重要的数字是每月执行次数：Starter 每月含 2,500 次工作流执行，Pro 含 10,000 次，Business 含 40,000 次。一次执行就是一次完整的工作流运行，不管它有多少步骤或 API 调用。n8n 定价页把这条规则写得很明白："If it doesn't run, you don't pay." 与按步骤或按用户收费的工具不同，20 个节点的工作流与 3 个节点的工作流跑一次的价格一样。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">执行次数之外还有两项额度。Assistant credits（助手额度）驱动 n8n 内置的 AI 助手：Starter 每月 1,600，Pro 最高 9,600。并发——同时能跑多少次执行——Starter 是 5，Pro 最高 50。共享项目 Starter 是 1 个，Pro 是 3 个。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">LLM 的费用是另外算的，这里用 APIRank 自己的数据。本文默认使用的模型是 GPT-6.2 Sol：每百万 token 输入 $2、输出 $10，缓存输入 $0.10，上下文 1.05M token，2026 年 11 月 17 日发布。它的旗舰兄弟 GPT-6.2 Astra 是 $8/$40，缓存读取 $0.40。下面所有算例都按 Sol 的价格算，再给出 Astra 的对照，让你看到旗舰溢价买的是什么。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">把两张表拼起来，算本文主例子的账——一个 Webhook 每天分类 200 张工单，每张约 500 输入 token、150 输出 token：</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left"></th><th class="px-4 py-3 text-left">GPT-6.2 Sol</th><th class="px-4 py-3 text-left">GPT-6.2 Astra</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">输入：6,000 次 × 500 token = 300 万 token</td><td class="px-4 py-3">$6.00</td><td class="px-4 py-3">$24.00</td></tr>
+<tr><td class="px-4 py-3">输出：6,000 次 × 150 token = 90 万 token</td><td class="px-4 py-3">$9.00</td><td class="px-4 py-3">$36.00</td></tr>
+<tr><td class="px-4 py-3"><strong>每月 LLM 总费用</strong></td><td class="px-4 py-3"><strong>$15.00</strong></td><td class="px-4 py-3"><strong>$60.00</strong></td></tr>
+<tr><td class="px-4 py-3">n8n 执行次数：6,000 次/月</td><td class="px-4 py-3">Pro 套餐（€50/月）</td><td class="px-4 py-3">Pro 套餐（€50/月）</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">这张表有两个结论。第一，模型选择是 4 倍的成本决策：分类这种活，Sol 每月 $15 就够，Astra 要 $60，廉价模型通常就是正确的选择。第二，n8n 套餐由量决定，不由模型决定：每月 6,000 次跑在 Pro 的 10,000 额度内，但超出 Starter 的 2,500。同一个工作流如果改成每 5 分钟定时跑一次，每月就是 8,640 次——仍在 Pro 内，但已接近 Starter 额度的 4 倍；改成每 30 分钟一次，每月 1,440 次，Starter 绰绰有余。选套餐之前先数执行次数。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">n8n Cloud 没有永久免费档。它有的是 14 天免费试用，无需信用卡：试用期内享受 Pro 档功能，上限 1,000 次执行，算力与 Starter 档相同。试用到期自动过期，n8n 会删除实例——不收费、不用取消。试用结束后 90 天内可以下载你的工作流，之后再用。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">试用的 1,000 次执行是要规划的数字。按本文每天 200 张工单的量，试用 5 天就用完了。这足够证明工作流能跑、测出真实的每票 token 用量，但不是生产跑道：先用小样本建起来、测出每跑一次的 token 成本，再决定 Starter 还是 Pro。想要永不过期的免费档，只有自托管的 Community Edition——从 GitHub 免费下载，服务器、更新与可用性都归你自己管。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">没有可引用的 n8n 自身基准，因为这些工作流里慢的部分几乎从来不是 n8n，而是模型调用；模型调用的延迟由服务商决定，不由自动化层决定。n8n 控制的是任务多快到达模型、答案多快回到调用方，三点值得注意。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第一，并发。Starter 允许 5 个并发执行，Pro 最高 50，所以一波 Webhook 涌进来时不会排在一次运行后面串行等。如果你的 Webhook 一分钟内收到一百次表单提交，队列深度由这个数字决定，不由模型决定。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第二，流式响应。Webhook 节点支持流式响应模式，模型边生成边把输出发回调用方，而不是等最后一个节点跑完才返回。需要工作流里有支持流式的节点——文档给的例子就是 AI Agent 节点。对用 n8n 搭的对话式接口来说，这是用户看空白屏幕与看着答案出现的区别。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第三，执行模型本身。因为一次执行覆盖整个工作流、不管步骤多少，加一个校验节点、日志节点或降级分支都不会产生按步骤的延迟税。保护工作流的步骤——检查输入、捕获错误、记录结果——在执行次数上是免费的，只花它们自己运行的时间。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">要记住的诚实速度上限是 Webhook 的 payload：最大 16MB。如果你的工作流通过 Webhook 收大文件，这个上限是首先要核对的。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">本文用到的四个节点几乎覆盖了所有 LLM 自动化模式，每个都值得按它自己的方式理解。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Webhook</strong> 是触发节点：外部服务调用它时启动工作流。它有两套 URL：测试与生产。建的时候用测试 URL 的 <strong>Listen for test event</strong>，发布工作流后生产 URL 才注册。支持 DELETE、GET、HEAD、PATCH、POST、PUT，认证可以是 Basic、Header、JWT、n8n User Auth (OAuth2) 或无。响应行为可配：立即返回 "Workflow got started"、等最后一个节点跑完返回它的数据、交给 <strong>Respond to Webhook</strong> 节点、或流式返回。后面两种选项决定了 Webhook 工作流表现得像一个真正的 API 端点，而不是一个发完就忘的任务。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Schedule Trigger</strong> 按固定时间跑工作流，像 cron。触发间隔有 Seconds、Minutes、Hours、Days、Weeks、Months 与 Custom (Cron)——cron 形式接受 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 6 * * *</code>（每天 6 点）、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 9 * * 1-5</code>（工作日 9 点）这类表达式。一个节点可以加多条 Trigger Rules。时区取工作流设置（若设了），否则取实例设置；n8n Cloud 在注册时尝试检测实例所有者的时区，检测不到则默认 GMT。一个实际细节：用 Schedule Trigger 的工作流必须保存并发布，否则不会跑。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>HTTP Request</strong> 是通用节点：调用任何 REST API。支持 DELETE、GET、HEAD、OPTIONS、PATCH、POST、PUT，认证用预定义 credential 类型或通用 credential（Basic、Custom、Digest、Header、OAuth1、OAuth2、Query），还能直接导入 curl 命令——把 curl 调用粘贴进去，n8n 会把方法、URL、请求头与 body 都填好。这是从终端把一个能跑的 API 调用搬进工作流最快的方式。它的 Response 选项里有 <strong>Never Error</strong>：默认只有 2xx 才算成功，打开 Never Error 后工作流可以自己检查状态码。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>OpenAI</strong> 是 OpenAI API 的专用节点。V2 自 n8n 1.117.0 起提供，支持 Responses API。Text 操作包括 <strong>Generate a Chat Completion</strong>、<strong>Generate a Model Response</strong> 与 <strong>Classify Text for Violations</strong>，另有图片、音频、文件、视频与对话操作。n8n Cloud 上可以用 <strong>Gateway credits</strong> 代替自己的 OpenAI API key 运行——n8n 通过自己的网关结算模型用量。如果节点不支持你需要的操作，文档指引你改用 HTTP Request 节点，同一个 credential 可以复用。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>AI Agent</strong> 是把工作流变成 agent 的集群节点。接一个 chat model 子节点与一个以上 tool 子节点，由 agent 决定调用哪个工具完成任务。至少要接一个工具。自 n8n 1.82.0 起所有 AI Agent 节点都是 Tools Agent——旧的 agent 类型设置已废弃。MCP 服务器可以一键接为工具，这是把你没做成节点的工具交给 agent 的方式。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">开工之前，四条限制值得直说。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第一，<strong>执行次数的计量对轮询毫不留情。</strong> 每 5 分钟跑一次的定时任务，一个月就是 8,640 次执行，不管有没有新数据要处理。优先用 Webhook 与事件触发，别用过密的轮询；并在昂贵的模型调用之前放一个廉价过滤——payload 上的 If 节点，或 Webhook 节点的 <strong>Only Run If</strong> 选项——让空跑永远到不了模型。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第二，<strong>Cloud 没有永久免费档。</strong> 14 天试用到期实例就删了。如果你搭的东西想留着，试用结束前导出工作流——有 90 天时间——或直接上每月 €20 的 Starter。唯一持久的免费选项是自托管 Community Edition，代价是一台服务器。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第三，<strong>OpenAI 节点需要 key 或 Gateway credits。</strong> Cloud 上可以用 Gateway credits、不用自己的 key，但那是 n8n 替你结算模型用量，不是免费的模型访问。自托管实例没有网关，只能带自己的 key。无论哪种方式，token 账单都是真实存在的、由你付的；Pricing 一节里 $15/月的数字是按示例负载的 Sol 价算的，不是承诺你的负载也是这个价。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第四，<strong>错误工作流无法手动测试。</strong> Error Trigger 只在自动运行——定时、Webhook 或事件触发——的生产失败时触发。在编辑器里点 Execute Workflow、看着某个节点失败，不会调用它。这是刻意的设计，意味着你第一次看到错误处理器工作，应该是真实故障发生时，而不是在编辑器里跑的演习。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>1. Webhook 分类：把收到的工单变成已分类、已路由的工作。</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">模式：<strong>Webhook</strong> 节点（POST，Header 认证）收到一张客服工单，<strong>OpenAI</strong> 节点用 GPT-6.2 Sol 分类，<strong>Respond to Webhook</strong> 节点把分类结果返回给调用方。OpenAI 节点跑 <strong>Generate a Chat Completion</strong> 操作，模型设为 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">gpt-6.2-sol</code>，系统提示强制输出固定标签——billing、bug、feature request 或 account——加一句话摘要。调用方在模型时间的 1 秒内拿到 JSON 答案，而这次工作流的执行次数正好是每张工单一次。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">如果你更想要原始 API 调用而不是专用节点——比如你想固定精确的请求形态，或以后要换服务商——<strong>HTTP Request</strong> 节点接同样的调用。先用 curl 在 n8n 之外测通：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://api.openai.com/v1/chat/completions \\
+  -H "Authorization: Bearer $OPENAI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-6.2-sol",
+    "messages": [
+      {"role": "system", "content": "Classify this support ticket as billing, bug, feature request, or account. Reply with JSON: {\\"label\\": \\"...\\", \\"summary\\": \\"...\\"}."},
+      {"role": "user", "content": "I was charged twice for the same invoice this month."}
+    ],
+    "max_tokens": 200
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">把这段 curl 粘贴进 HTTP Request 节点的导入，n8n 会把方法、URL、请求头与 body 都填好。credential——你的 OpenAI API key——在 n8n 里只存一次，HTTP Request 节点与 OpenAI 节点都能复用，不用把 key 粘贴进工作流步骤里。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">同样的逻辑用几行 Python 在 n8n 之外也能跑，既是备用测试，也是先测出每张工单的 token 成本、再决定上哪个套餐的办法：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import json
+import os
+import urllib.request
+
+API_URL = "https://api.openai.com/v1/chat/completions"
+
+def classify(ticket: str) -&gt; dict:
+    body = json.dumps({
+        "model": "gpt-6.2-sol",
+        "messages": [
+            {"role": "system", "content": (
+                "Classify this support ticket as billing, bug, feature "
+                "request, or account. Reply with JSON: "
+                "{\\"label\\": \\"...\\", \\"summary\\": \\"...\\"}."
+            )},
+            {"role": "user", "content": ticket},
+        ],
+        "max_tokens": 200,
+    }).encode()
+
+    req = urllib.request.Request(
+        API_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.load(resp)
+
+    usage = data["usage"]
+    print(f"tokens in={usage['prompt_tokens']} out={usage['completion_tokens']}")
+    return json.loads(data["choices"][0]["message"]["content"])
+
+if __name__ == "__main__":
+    print(classify("I was charged twice for the same invoice this month."))</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">拿一百张真实工单跑一遍，你就知道每张工单真实的平均输入与输出 token 数——Pricing 一节那张表正是按这两个数字算的。如果你的工单平均 500 输入 token，每天 200 张的 Sol token 费用约每月 $15，执行次数 6,000 次，对应 Pro 套餐。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>2. 定时简报：每天早上自己写好的工作简报。</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">模式：<strong>Schedule Trigger</strong> 节点用 Custom (Cron) 表达式 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 7 * * 1-5</code>——工作日早上 7 点——启动工作流。<strong>HTTP Request</strong> 节点从你自己的 API 或第三方服务拉当天数据（新增注册、支付失败、客服量），<strong>OpenAI</strong> 节点把数字写成三条简报，Slack 或邮件节点发到团队频道。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">这个模式的成本几乎为零：每月 22 次执行，任何套餐的额度里都是零头；每天几千 token，按 Sol 的价格也是几分钱。价值在于简报每天早上都在，不用任何人记得写。两个设置要注意：工作流时区要显式设好——n8n Cloud 检测不到所有者时区时会回落到 GMT；以及定时工作流必须发布，否则根本不会跑。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>3. 定时 Agent：让 agent 自己决定做什么。</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">模式：<strong>Schedule Trigger</strong> 节点（每天，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 6 * * *</code>）启动工作流，<strong>AI Agent</strong> 节点干活。接一个 chat model 子节点——OpenAI chat model，设为 GPT-6.2 Sol——与至少一个 tool 子节点：一个能查你 API 的 <strong>HTTP Request</strong> 工具，和一个能把结果写到某处的工具（文档、数据库行、消息）。给 agent 一个提示，写明目标、可用的工具与输出格式，再接一个 memory 子节点，让它在多次运行之间记住上下文。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">这是 agent 类型细节真正重要的模式：自 n8n 1.82.0 起所有 AI Agent 节点都是 Tools Agent，agent 的工作就是选工具、调用、综合结果。这也是护栏最重要的模式：agent 只能做它的工具允许的事，所以只读的 HTTP 工具无论模型输出什么都改不了生产数据。如果 agent 需要写，给它一个范围很窄的工具——一个端点、一个动作——而不是一把权限全开的通用 API key。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>三个模式共用的错误处理。</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">建一个错误工作流，让所有生产工作流都指向它。新建一个工作流，第一个节点放 <strong>Error Trigger</strong>，后面接一个通知节点——Slack、邮件，或一个发到告警通道的 HTTP Request。在每个生产工作流里打开 Settings，把 <strong>Error workflow</strong> 设为刚建好的处理器。生产运行失败时，Error Trigger 会收到失败工作流的名字与 ID、错误信息、最后执行的节点与失败执行的链接，通知就带着这些详情发出去。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">文档里有两个细节值得提前知道。含 Error Trigger 的工作流默认以自身为错误工作流，所以处理器工作流也能捕获自己的失败。以及错误工作流无法手动测试——触发只发生在自动运行上。搭好、发布，等第一次真实运行失败时验证它。节点层面，<strong>HTTP Request</strong> 节点的默认行为是非 2xx 即报错；在它的 Response 选项里打开 <strong>Never Error</strong>，工作流就能自己检查状态码，决定重试、降级到更便宜的模型，还是大声报错。每个节点在 Settings 标签里还有 <strong>Retry on fail</strong> 设置，可设最大重试次数与重试间隔——对付偶发的 API 错误与轻度限流，第一道防线就是它。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">当模型调用之外的流程是难点时，n8n Cloud 就是正确的工具：得有人注意到事件、调用模型、处理失败，明天再来一遍。本文的三种模式覆盖了这个范围——实时响应的 Webhook、产出简报的定时任务、自己选工具的 Agent。节点名稳定且有文档，套餐限额公开，整张账单就是两次乘法：执行次数乘套餐、token 数乘模型价。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">先上 14 天试用，用 Webhook 模式跑一百张真实工单。测出每张工单的 token 数，乘以每天的量，套餐自己就选出来了：每月 2,500 次以内是每月 €20 的 Starter，10,000 次以内是每月 €50 的 Pro，再往上就是谈 Business 或自托管。模型方面，GPT-6.2 Sol 的 $2/$10 是这类工作的默认选择——每天 200 张工单每月 $15；GPT-6.2 Astra 的 $8/$40 是升级选项，留给廉价模型分错类的那些运行。整个决策就一句话：数执行次数，数 token 数，选能同时装下两者的套餐。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><a href="https://docs.n8n.io/deploy/use-n8n-cloud/start-your-free-trial/" class="text-blue-600 hover:underline">开始使用 n8n Cloud</a></p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">在 n8n Cloud 上用 OpenAI 节点，一定要自己的 OpenAI API key 吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">不一定。Cloud 上可以在节点的 credential 字段选 <strong>Use Gateway credits</strong>，用 n8n 的网关额度代替自己的 key。用自己的 key 时，同一个节点在任何 n8n 实例（包括自托管）上都能跑。两种方式 token 用量都要结算：Gateway credits 是 n8n 替你结算模型用量，不是免费的模型访问。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">n8n Cloud 怎么算一次工作流运行？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">一次执行就是一次完整的工作流运行，不管它有多少步骤或 API 调用。n8n 定价页写得很明白："If it doesn't run, you don't pay." 20 个节点的工作流与 3 个节点的工作流各跑一次，价格一样。Starter 每月含 2,500 次执行，Pro 10,000 次，Business 40,000 次。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">n8n Cloud 能免费试用吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">可以——14 天免费试用，无需信用卡。试用含 Pro 档功能，上限 1,000 次执行，算力与 Starter 档相同。14 天后自动过期，n8n 删除实例；试用结束后 90 天内可以下载工作流。Cloud 没有永久免费档；持久的免费选项是 GitHub 上的自托管 Community Edition。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">OpenAI 节点与 HTTP Request 节点有什么区别？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">OpenAI 节点是专用的：Text 操作包括 Generate a Chat Completion、Generate a Model Response、Classify Text for Violations，并替你管理 OpenAI credential。HTTP Request 节点是通用的：调用任何 REST API，包括别家服务商的 LLM API，还能直接导入 curl 命令。如果 OpenAI 节点不支持你需要的操作，文档指引你改用 HTTP Request 节点——同一个 credential 可以复用。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">生产环境的工作流失败了会怎样？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">建一个以 <strong>Error Trigger</strong> 为首节点的错误工作流，然后在每个生产工作流的 Settings 里把它设为 <strong>Error workflow</strong>。生产运行失败时，Error Trigger 会收到失败工作流的名字与 ID、错误信息、最后执行的节点与失败执行的链接。注意：错误工作流无法手动测试——触发只发生在自动运行上。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">按 GPT-6.2 Sol 的价格，LLM 部分要多少钱？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">按本文的分类例子——每天 200 张工单，每张约 500 输入 token、150 输出 token——每月 token 账单约 $15：300 万输入 token 按每百万 $2 计是 $6，90 万输出 token 按每百万 $10 计是 $9。同样负载用 GPT-6.2 Astra 约 $60。n8n 一侧是每月 6,000 次执行，Pro 套餐的 10,000 额度够用，Starter 的 2,500 不够。</p>`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>

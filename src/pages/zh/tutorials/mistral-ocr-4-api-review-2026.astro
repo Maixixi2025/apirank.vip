@@ -53,7 +53,7 @@ const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Mistral O
 <li><strong>块类型分类</strong>——标题、副标题、文本、图像、表格、公式、签名、"思考"块——让表格单元格路由到表格解析器、签名区域路由到 KYC 检查，无需启发式规则。</li>
 <li><strong>逐块置信度分数</strong>，驱动可溯源引用、脱敏与人工复核。</li>
 </ul>
-<p class="text-gray-700 leading-relaxed my-4">对检索管线团队而言，这区别在于"找到了表格附近的文本"还是"知道这是置信度 0.98 的签名块"。这与现代视觉 <a href="/zh/tutorials/openai-compatible-api-2026" class="text-blue-600 hover:underline">OpenAI 兼容 API</a> 中涌现的结构化输出是同一思路。</p>
+<p class="text-gray-700 leading-relaxed my-4">对检索管线团队而言，这区别在于"找到了表格附近的文本"还是"知道这是置信度 0.98 的签名块"。这与现代视觉 <a href="/zh/tutorials/openai-compatible-api-2026/" class="text-blue-600 hover:underline">OpenAI 兼容 API</a> 中涌现的结构化输出是同一思路。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-3">🧠 基准：OCR 4 胜在哪里</h2>
 <p class="text-gray-700 leading-relaxed my-4">Mistral 引用了三类基准，均来自官方发布说明：</p>
@@ -84,7 +84,7 @@ const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Mistral O
 <tr><td class="px-4 py-2">语言</td><td class="px-4 py-2">10 语系 170 种</td><td class="px-4 py-2">因厂商而异，主流文字较强</td><td class="px-4 py-2">广但 token 成本高</td></tr>
 <tr><td class="px-4 py-2">欧盟驻留</td><td class="px-4 py-2">欧盟数据中心（原生）</td><td class="px-4 py-2">依区域而定</td><td class="px-4 py-2">依区域而定</td></tr>
 </tbody></table></div>
-<p class="text-gray-700 leading-relaxed my-4">OCR 4 最明显的优势是：(1) 可预测的按页定价且对量有真实折扣；(2) 一流的自托管能力。如果你已在 <a href="/zh/tutorials/openai-compatible-api-2026" class="text-blue-600 hover:underline">OpenAI 兼容技术栈</a>上做对话，请注意 OCR 4 是专用 OCR 模型而非 chat-completions 模型——文档任务请预留单独的端点调用。</p>
+<p class="text-gray-700 leading-relaxed my-4">OCR 4 最明显的优势是：(1) 可预测的按页定价且对量有真实折扣；(2) 一流的自托管能力。如果你已在 <a href="/zh/tutorials/openai-compatible-api-2026/" class="text-blue-600 hover:underline">OpenAI 兼容技术栈</a>上做对话，请注意 OCR 4 是专用 OCR 模型而非 chat-completions 模型——文档任务请预留单独的端点调用。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-3">🛠️ 快速上手（Python SDK）</h2>
 <p class="text-gray-700 leading-relaxed my-4">调用 OCR 4 只需一次请求，走标准 Mistral Python SDK。最小示例：</p>
@@ -100,10 +100,10 @@ for page in resp.pages:
     print(page.index, page.markdown[:120])   # 抽取文本
     for block in page.blocks:
         print(block['type'], block.get('confidence'))  # 块类型 + 分数</code></pre>
-<p class="text-gray-700 leading-relaxed my-4">高吞吐任务优先走批量 API：一次提交文档清单、轮询结果，并享受每 1000 页 $2 而不是 $4 的价格。批量路径也适合对延迟不敏感的回填——年报扫描、档案数字化、发票重处理——这类任务要的是吞吐与成本而非单次延迟。关于 Mistral 更广的模型线，可看我们此前的 <a href="/zh/tutorials/mistral-ai-api-review" class="text-blue-600 hover:underline">Mistral AI API 测评</a>。</p>
+<p class="text-gray-700 leading-relaxed my-4">高吞吐任务优先走批量 API：一次提交文档清单、轮询结果，并享受每 1000 页 $2 而不是 $4 的价格。批量路径也适合对延迟不敏感的回填——年报扫描、档案数字化、发票重处理——这类任务要的是吞吐与成本而非单次延迟。关于 Mistral 更广的模型线，可看我们此前的 <a href="/zh/tutorials/mistral-ai-api-review/" class="text-blue-600 hover:underline">Mistral AI API 测评</a>。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-3">🔐 安全与数据隐私</h2>
-<p class="text-gray-700 leading-relaxed my-4">数据驻留是 OCR 4 与按 token 计费的前沿视觉 API 拉开差距的地方。因为 Mistral 从欧盟数据中心运行，经托管 API 处理的文档默认处于欧盟数据保护规则之下；而且因为模型以<strong>单容器</strong>交付，合规行业的团队可以整条管线都跑在本地或自有 VPC 内——文档永不离开网络。逐块置信度分数还支持策略化脱敏：低置信度的 PII 或签名区域可在人工复核前被自动标记，符合金融、法律与医疗审计要求。如果你已在用 <a href="/zh/tutorials/anyscale-api-review-2026" class="text-blue-600 hover:underline">托管的文档 AI</a>，投入前请对比双方的驻留承诺。</p>
+<p class="text-gray-700 leading-relaxed my-4">数据驻留是 OCR 4 与按 token 计费的前沿视觉 API 拉开差距的地方。因为 Mistral 从欧盟数据中心运行，经托管 API 处理的文档默认处于欧盟数据保护规则之下；而且因为模型以<strong>单容器</strong>交付，合规行业的团队可以整条管线都跑在本地或自有 VPC 内——文档永不离开网络。逐块置信度分数还支持策略化脱敏：低置信度的 PII 或签名区域可在人工复核前被自动标记，符合金融、法律与医疗审计要求。如果你已在用 <a href="/zh/tutorials/anyscale-api-review-2026/" class="text-blue-600 hover:underline">托管的文档 AI</a>，投入前请对比双方的驻留承诺。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-3">⚠️ 已知局限</h2>
 <ul class="list-disc list-inside text-gray-700 leading-relaxed my-4 space-y-2">
@@ -128,11 +128,11 @@ for page in resp.pages:
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-3">相关阅读</h2>
 <ul class="list-disc list-inside text-gray-700 leading-relaxed my-4 space-y-2">
-<li><a href="/zh/tutorials/mistral-ai-api-review" class="text-blue-600 hover:underline">Mistral AI API 测评——模型、定价与中国访问</a></li>
-<li><a href="/zh/tutorials/openai-compatible-api-2026" class="text-blue-600 hover:underline">OpenAI 兼容 API 生态</a></li>
-<li><a href="/zh/tutorials/anyscale-api-review-2026" class="text-blue-600 hover:underline">Anyscale API 测评——Ray 与 Endpoints</a></li>
-<li><a href="/zh/tutorials/deepseek-api-review" class="text-blue-600 hover:underline">DeepSeek API 测评</a></li>
-<li><a href="/zh/tutorials/qwen-image-3-0-api-pricing-2026" class="text-blue-600 hover:underline">Qwen Image 3.0 API 定价</a></li>
+<li><a href="/zh/tutorials/mistral-ai-api-review/" class="text-blue-600 hover:underline">Mistral AI API 测评——模型、定价与中国访问</a></li>
+<li><a href="/zh/tutorials/openai-compatible-api-2026/" class="text-blue-600 hover:underline">OpenAI 兼容 API 生态</a></li>
+<li><a href="/zh/tutorials/anyscale-api-review-2026/" class="text-blue-600 hover:underline">Anyscale API 测评——Ray 与 Endpoints</a></li>
+<li><a href="/zh/tutorials/deepseek-api-review/" class="text-blue-600 hover:underline">DeepSeek API 测评</a></li>
+<li><a href="/zh/tutorials/qwen-image-3-0-api-pricing-2026/" class="text-blue-600 hover:underline">Qwen Image 3.0 API 定价</a></li>
 </ul>
 <p class="text-gray-700 leading-relaxed my-4"><em>来源：<a href="https://mistral.ai/news/ocr-4/" rel="nofollow" class="text-blue-600 hover:underline">Mistral OCR 4 官方公告</a>、<a href="https://docs.mistral.ai" rel="nofollow" class="text-blue-600 hover:underline">Mistral 文档</a>。定价与基准数据已于 2026-08-09 核实。</em></p>`;
 ---
@@ -144,7 +144,7 @@ for page in resp.pages:
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="lg:grid lg:grid-cols-[1fr_300px] lg:gap-8">
       <div class="lg:col-span-2 space-y-8">
-        <nav class="text-sm text-gray-500 mb-2"><a href="/zh" class="hover:underline">首页</a> &rsaquo; <a href="/zh/tutorials" class="hover:underline">教程</a> &rsaquo; <span class="text-gray-700">{zhTitle}</span></nav>
+        <nav class="text-sm text-gray-500 mb-2"><a href="/zh/" class="hover:underline">首页</a> &rsaquo; <a href="/zh/tutorials/" class="hover:underline">教程</a> &rsaquo; <span class="text-gray-700">{zhTitle}</span></nav>
         <div set:html={zhBody} />
       </div>
       <aside class="space-y-6 mt-8 lg:mt-0"><div class="bg-gray-50 border border-gray-200 rounded-lg p-4"><h3 class="font-semibold text-gray-900 mb-2">快速参考</h3><ul class="text-sm text-gray-700 space-y-1"><li><strong>模型:</strong> mistral-ocr-4-0</li><li><strong>价格:</strong> $4 / 1000 页（批量 $2）</li><li><strong>语言:</strong> 170（10 语系）</li><li><strong>基准:</strong> OlmOCRBench 85.20</li><li><strong>自托管:</strong> 单容器</li><li><strong>区域:</strong> 欧盟，无大陆端点 ❌</li></ul></div><div class="bg-blue-50 border border-blue-200 rounded-lg p-4"><h3 class="font-semibold text-gray-900 mb-2">{affiliateSidebar.title}</h3><p class="text-sm text-gray-700 mb-2">{affiliateSidebar.description}</p><a href={affiliateSidebar.url} class="inline-block bg-blue-600 text-white text-sm px-3 py-1.5 rounded hover:bg-blue-700">{affiliateSidebar.cta}</a></div></aside>

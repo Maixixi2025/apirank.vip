@@ -53,7 +53,7 @@ const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Grok 4.6 
 <p class="text-gray-700 leading-relaxed my-4">画面是微妙的：Grok 4.6 在 CursorBench 与 FrontierCode 上超过 GPT-5.6 Sol，而 GPT-5.6 Sol 在 DeepSWE 的完整软件工程任务上仍领先。总体而言，Grok 4.6 稳稳落在 Agent 与编程工作的前沿区间——而这正是该模型被针对优化的负载。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">API 与开发者体验</h2>
-<p class="text-gray-700 leading-relaxed my-4">Grok 4.6 今天即可在 <strong>Cursor</strong> 与 <strong>Grok Build</strong> 使用，也可直接走 <strong>xAI API</strong>，以及 <strong>OpenRouter、Vercel、Cloudflare</strong> 等合作伙伴。API 接口与 OpenAI 兼容（chat completions、流式、函数调用），因此 OpenAI SDK 与 xAI SDK 都能用，从 OpenAI 迁移几乎零成本——与我们的 <a href="/zh/providers/grok" class="text-blue-600 hover:underline">xAI Grok 厂商页</a> 描述一致。</p>
+<p class="text-gray-700 leading-relaxed my-4">Grok 4.6 今天即可在 <strong>Cursor</strong> 与 <strong>Grok Build</strong> 使用，也可直接走 <strong>xAI API</strong>，以及 <strong>OpenRouter、Vercel、Cloudflare</strong> 等合作伙伴。API 接口与 OpenAI 兼容（chat completions、流式、函数调用），因此 OpenAI SDK 与 xAI SDK 都能用，从 OpenAI 迁移几乎零成本——与我们的 <a href="/zh/providers/grok/" class="text-blue-600 hover:underline">xAI Grok 厂商页</a> 描述一致。</p>
 <p class="text-gray-700 leading-relaxed my-4">每一代开发者有两个模型选择：标准 Grok 4.6 用于前沿推理，Grok 4.6 Fast 以 2 倍价格换取更快的首 token 时间，适合交互式 Agent 循环。模型支持长上下文 Agent 运行，xAI 的工具链包括 CLI 安装脚本（<code>curl -fsSL https://x.ai/cli/install.sh | bash</code>）与完整的 REST 文档（<a href="https://x.ai/news/grok-4-6" class="text-blue-600 hover:underline" rel="noopener">x.ai/news/grok-4-6</a>）。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">接入 Grok 4.6 API</h2>
@@ -69,19 +69,19 @@ resp = client.chat.completions.create(
 )
 for chunk in resp:
     print(chunk.choices[0].delta.content or "", end="")</code></pre>
-<p class="text-gray-700 leading-relaxed my-4">模型标识是代数名（例如 <code>grok-4-6</code>），需要更低首 token 延迟时选择 Fast 档模型 id。流式、函数调用与工具使用都走同一接口，因此为 OpenAI 构建的 Agent 框架只需改 base URL 与模型名即可迁移，无需重写。对 Agent 密集栈，同一 Key 也可经由 OpenRouter、Vercel、Cloudflare 等聚合商路由，这正是许多团队做多厂商故障转移的方式——完整模型列表见 <a href="/zh/providers/grok" class="text-blue-600 hover:underline">Grok 厂商页</a>。</p>
+<p class="text-gray-700 leading-relaxed my-4">模型标识是代数名（例如 <code>grok-4-6</code>），需要更低首 token 延迟时选择 Fast 档模型 id。流式、函数调用与工具使用都走同一接口，因此为 OpenAI 构建的 Agent 框架只需改 base URL 与模型名即可迁移，无需重写。对 Agent 密集栈，同一 Key 也可经由 OpenRouter、Vercel、Cloudflare 等聚合商路由，这正是许多团队做多厂商故障转移的方式——完整模型列表见 <a href="/zh/providers/grok/" class="text-blue-600 hover:underline">Grok 厂商页</a>。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Fast 档：2 倍价格何时值得</h2>
 <p class="text-gray-700 leading-relaxed my-4">Grok 4.6 Fast 的单 token 价格恰好是标准档的 2 倍（每百万输入 $4 / 输出 $12）。这份溢价买来的是更低的首 token 延迟与更高吞吐，面向交互式 Agent 循环——人类或下游服务每一轮都在等模型返回。对于批量负载——夜间代码审查扫描、大批量文档分类、离线条目嵌入——标准档几乎总是更优选择，因为吞吐差距很少能在大规模下为 2 倍开销买单。</p>
-<p class="text-gray-700 leading-relaxed my-4">务实的做法是混合路由：把对延迟敏感的低延迟轮次（交互对话、快速修正、工具调用确认）交给 <code>grok-4-6-fast</code>，把长程、多步的 Agent 轨迹交给标准 <code>grok-4-6</code>。由于两者共享同一 OpenAI 兼容接口与限速池，多数 SDK 里运行时切换模型只是一行改动。这正对应团队跨厂商混用 <a href="/tutorials/gpt-5-6-sol-vs-claude-opus-4-8-production-migration" class="text-blue-600 hover:underline">前沿与成本优化档位</a> 以控制 Agent 支出的模式。</p>
+<p class="text-gray-700 leading-relaxed my-4">务实的做法是混合路由：把对延迟敏感的低延迟轮次（交互对话、快速修正、工具调用确认）交给 <code>grok-4-6-fast</code>，把长程、多步的 Agent 轨迹交给标准 <code>grok-4-6</code>。由于两者共享同一 OpenAI 兼容接口与限速池，多数 SDK 里运行时切换模型只是一行改动。这正对应团队跨厂商混用 <a href="/tutorials/gpt-5-6-sol-vs-claude-opus-4-8-production-migration/" class="text-blue-600 hover:underline">前沿与成本优化档位</a> 以控制 Agent 支出的模式。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Grok 4.6 与 2026 前沿，放在一起看</h2>
-<p class="text-gray-700 leading-relaxed my-4">前沿趋同是 2026 年 API 市场的核心主题：OpenAI 的 GPT-5.6 系列、Anthropic 的 Claude Fable 5 与 xAI 的 Grok 4.6 在综合智能指标上彼此只差几分，差异化因此转向价格、延迟与负载适配。Grok 4.6 的 $2/$6 价目表低于 GPT-5.6 Sol（其首发价更高，后来通过 <a href="/tutorials/openai-price-cut-analysis-2026" class="text-blue-600 hover:underline">激进降价守份额</a>），并在单 token 价格上压制 Claude Fable 5 的旗舰档。在 CursorBench（69.9%）与 FrontierCode（61.3%）等纯 Agent 编码基准上，Grok 4.6 甚至略超 GPT-5.6 Sol Max。</p>
-<p class="text-gray-700 leading-relaxed my-4">GPT-5.6 Sol 的领先之处在于 DeepSWE 的完整软件工程任务（73% vs 65.9%）以及庞大生态——OpenAI 的函数调用工具、评测与合作伙伴集成领先数年。<a href="/tutorials/google-gemini-api-review" class="text-blue-600 hover:underline">Google Gemini</a> 仍是视觉与多模态负载的性价比之选，<a href="/tutorials/anthropic-claude-api-review" class="text-blue-600 hover:underline">Anthropic Claude</a> 则继续把持开发者工具叙事。Grok 4.6 的赛道清晰：面向不需要视觉的长程代码与研究 Agent，提供最佳性价比。</p>
+<p class="text-gray-700 leading-relaxed my-4">前沿趋同是 2026 年 API 市场的核心主题：OpenAI 的 GPT-5.6 系列、Anthropic 的 Claude Fable 5 与 xAI 的 Grok 4.6 在综合智能指标上彼此只差几分，差异化因此转向价格、延迟与负载适配。Grok 4.6 的 $2/$6 价目表低于 GPT-5.6 Sol（其首发价更高，后来通过 <a href="/tutorials/openai-price-cut-analysis-2026/" class="text-blue-600 hover:underline">激进降价守份额</a>），并在单 token 价格上压制 Claude Fable 5 的旗舰档。在 CursorBench（69.9%）与 FrontierCode（61.3%）等纯 Agent 编码基准上，Grok 4.6 甚至略超 GPT-5.6 Sol Max。</p>
+<p class="text-gray-700 leading-relaxed my-4">GPT-5.6 Sol 的领先之处在于 DeepSWE 的完整软件工程任务（73% vs 65.9%）以及庞大生态——OpenAI 的函数调用工具、评测与合作伙伴集成领先数年。<a href="/tutorials/google-gemini-api-review/" class="text-blue-600 hover:underline">Google Gemini</a> 仍是视觉与多模态负载的性价比之选，<a href="/tutorials/anthropic-claude-api-review/" class="text-blue-600 hover:underline">Anthropic Claude</a> 则继续把持开发者工具叙事。Grok 4.6 的赛道清晰：面向不需要视觉的长程代码与研究 Agent，提供最佳性价比。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">重 Agent 负载的成本账</h2>
 <p class="text-gray-700 leading-relaxed my-4">在 Agent 系统里单 token 价格会快速复利，因为一次长轨迹在规划、工具调用与校验阶段可能消耗数十万 token。以一个现实的代码库重构 Agent 为例：中型仓库一次完整运行约消耗 25 万输入 token 与 6 万输出 token。按 GPT-5.6 Sol 更高的费率，单次运行接近 $1.10–$1.40；按 Grok 4.6 的 $2/$6 约为单次 $0.86，Fast 档 $1.72。一个团队每周跑数百次这样的轨迹，差价就是每月数千美元——这正是 xAI 主打「$2/$6、价格减半」并吸引成本敏感 Agent 平台快速采用的原因。</p>
-<p class="text-gray-700 leading-relaxed my-4">当然，token 定价只是总拥有成本的一部分。Grok 4.6 没有官方免费档，意味着每次评测与每次预发运行都要付费；而 <a href="/tutorials/deepseek-v4-flash-api-2026" class="text-blue-600 hover:underline">DeepSeek V4 Flash 等预算型开源权重供应商</a> 在非前沿工作上提供更低的单 token 费率。聪明的架构是分层：最难的前沿 Agent 轮次用 Grok 4.6，批量扫描用更便宜的开源权重模型，前面再挂一个聚合商 Key 做故障转移——这与本站一贯记录的多供应商模式一致。</p>
+<p class="text-gray-700 leading-relaxed my-4">当然，token 定价只是总拥有成本的一部分。Grok 4.6 没有官方免费档，意味着每次评测与每次预发运行都要付费；而 <a href="/tutorials/deepseek-v4-flash-api-2026/" class="text-blue-600 hover:underline">DeepSeek V4 Flash 等预算型开源权重供应商</a> 在非前沿工作上提供更低的单 token 费率。聪明的架构是分层：最难的前沿 Agent 轮次用 Grok 4.6，批量扫描用更便宜的开源权重模型，前面再挂一个聚合商 Key 做故障转移——这与本站一贯记录的多供应商模式一致。</p>
 
 <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">区域可用性与延迟</h2>
 <p class="text-gray-700 leading-relaxed my-4">Grok 4.6 由 xAI 在美国与欧盟的多区域推理集群通过 <code>console.x.ai</code> API 提供。没有中国大陆节点，因此国内直连需要稳定的海外代理，或经由前置 xAI API 的 OpenAI 兼容聚合商——与其他美国托管前沿厂商情况相同。延迟方面，标准 Grok 4.6 以少量速度换取前沿推理；交互循环中需要最快首 token 时间的团队应选择 Fast 模型。企业版通过 xAI 销售提供专属容量与更高限速。</p>
@@ -108,7 +108,7 @@ for chunk in resp:
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="lg:grid lg:grid-cols-[1fr_300px] lg:gap-8">
       <div class="lg:col-span-2 space-y-8">
-        <nav class="text-sm text-gray-500 mb-2"><a href="/zh" class="hover:underline">首页</a> &rsaquo; <a href="/zh/tutorials" class="hover:underline">教程</a> &rsaquo; <span class="text-gray-700">{zhTitle}</span></nav>
+        <nav class="text-sm text-gray-500 mb-2"><a href="/zh/" class="hover:underline">首页</a> &rsaquo; <a href="/zh/tutorials/" class="hover:underline">教程</a> &rsaquo; <span class="text-gray-700">{zhTitle}</span></nav>
         <div set:html={zhBody} />
       </div>
       <aside class="space-y-6 mt-8 lg:mt-0"><div class="bg-gray-50 border border-gray-200 rounded-lg p-4"><h3 class="font-semibold text-gray-900 mb-2">快速参考</h3><ul class="text-sm text-gray-700 space-y-1"><li><strong>模型:</strong> Grok 4.6 / Grok 4.6 Fast</li><li><strong>定价:</strong> $2/$6 每百万（Fast $4/$12）</li><li><strong>发布时间:</strong> 2026-08-12</li><li><strong>AA 智能指数:</strong> 61（持平 GPT-5.6 Sol）</li><li><strong>CursorBench v3.2:</strong> 69.9%</li><li><strong>DeepSWE v1.1:</strong> 65.9%</li><li><strong>可用渠道:</strong> Cursor、Grok Build、API、OpenRouter、Vercel、Cloudflare</li><li><strong>国内直连:</strong> ❌ 需代理</li></ul></div><div class="bg-blue-50 border border-blue-200 rounded-lg p-4"><h3 class="font-semibold text-gray-900 mb-2">{affiliateSidebar.title}</h3><p class="text-sm text-gray-700 mb-2">{affiliateSidebar.description}</p><a href={affiliateSidebar.url} class="inline-block bg-blue-600 text-white text-sm px-3 py-1.5 rounded hover:bg-blue-700">{affiliateSidebar.cta}</a></div></aside>

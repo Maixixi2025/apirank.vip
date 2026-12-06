@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const slug = 'automate-api-workflows-with-n8n-cloud';
+const enTitle = "Automate LLM API Workflows with n8n Cloud: From Webhook to Scheduled Agent";
+const enDescription = "Wire an LLM API into n8n Cloud with a webhook, a scheduled digest, and an AI agent — with the node names, the plan limits, and the token math checked against n8n's own docs and pricing.";
+const date = '2026-12-01';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/tutorials/automate-api-workflows-with-n8n-cloud/`;
+const enCanonicalUrl = `https://apirank.vip/zh/tutorials/automate-api-workflows-with-n8n-cloud/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Automate LLM API Workflows with n8n Cloud: From Webhook to Scheduled Agent",
+  "description": "Wire an LLM API into n8n Cloud with a webhook, a scheduled digest, and an AI agent — with the node names, the plan limits, and the token math checked against n8n's own docs and pricing.",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/tutorials/automate-api-workflows-with-n8n-cloud/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Automate LLM API Workflows with n8n Cloud: From Webhook to Scheduled Agent",
+      "item": "https://apirank.vip/tutorials/automate-api-workflows-with-n8n-cloud/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do I need my own OpenAI API key to use the OpenAI node on n8n Cloud?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. On n8n Cloud you can run the OpenAI node on Gateway credits instead of your own API key — select Use Gateway credits in the node's credential field. With your own key, the same node works on any n8n instance, including self-hosted. Either way the token usage is billed: Gateway credits are n8n billing the model usage for you, not free model access."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does n8n Cloud count a workflow run?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One execution is one full run of a workflow, however many steps or API calls it contains. n8n's pricing page states it plainly: \"If it doesn't run, you don't pay.\" A twenty-node workflow costs the same as a three-node workflow when each runs once. Starter includes 2,500 executions a month, Pro 10,000, and Business 40,000."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I try n8n Cloud for free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — a 14-day free trial with no credit card required. The trial includes the Pro plan's features, capped at 1,000 executions, with Starter-level computing power. It expires automatically at the end of the 14 days and n8n deletes the instance; you have 90 days after the trial ends to download your workflows. There is no permanent free Cloud plan; the free option that persists is the self-hosted Community Edition on GitHub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between the OpenAI node and the HTTP Request node?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The OpenAI node is purpose-built: its Text operations include Generate a Chat Completion, Generate a Model Response, and Classify Text for Violations, and it manages the OpenAI credential for you. The HTTP Request node is generic: it calls any REST API, including other providers' LLM APIs, and can import a curl command directly. If the OpenAI node does not support an operation you need, the docs point you to the HTTP Request node — and you can reuse the same credential there."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens when a workflow fails in production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Build an error workflow whose first node is an Error Trigger, then set it as the Error workflow in each production workflow's Settings. When a production run fails, the Error Trigger receives the failed workflow's name and ID, the error message, the last node that executed, and a link to the failed execution. One catch: you cannot test error workflows by running them manually — the trigger only fires on automatic runs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does the LLM part cost at GPT-6.2 Sol prices?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For the tutorial's triage example — 200 tickets a day, about 500 input tokens and 150 output tokens each — the monthly token bill is about $15: 3M input tokens at $2 per million ($6) plus 0.9M output tokens at $10 per million ($9). The same workload on GPT-6.2 Astra costs about $60. The n8n side is 6,000 executions a month, which fits the Pro plan's 10,000 but not Starter's 2,500."
+      }
+    }
+  ]
+};
+
+const enBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Automate LLM API Workflows with n8n Cloud: From Webhook to Scheduled Agent</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Most LLM API tutorials stop at the curl command. That is the easy part. The part that actually costs money and breaks at 3 a.m. is everything around the call: something has to notice the event, call the model, handle the failure, and do it again tomorrow without a human watching.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">That is what n8n Cloud is for. n8n is a visual workflow automation tool — you connect nodes on a canvas instead of writing glue code — and its Cloud plan is the hosted version: n8n runs the instance, you build the workflows. This tutorial wires an LLM API into n8n Cloud three ways, in order of how often API teams actually need them: a webhook that answers in real time, a scheduled job that produces a digest, and an AI agent that decides which tool to call on its own.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two things this tutorial does not do. It does not pretend n8n replaces your API code — the model call is still an API call, and the pricing math in this article is the API pricing math. And it does not hide the meter: n8n Cloud bills by workflow executions, so every pattern below comes with the execution count attached. If you know the execution count and the token count, you know the whole bill before you build anything.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">All node names, plan limits, and prices below were checked against n8n's own documentation and pricing page on December 1, 2026. Where the pricing page's table lost its row labels in extraction, execution limits were cross-checked against five independent readings of the same page. Anything that could not be verified is left out rather than guessed.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">n8n Cloud has three paid tiers, all shown in euros with annual billing. Starter is €20 a month billed annually, Pro is €50 a month billed annually, and Business is €667 a month billed annually — Business is self-hosted only. Enterprise is by quote through the sales team. Annual billing saves 17% against monthly billing. There is also a Community Edition: a free, self-hosted version of n8n available on GitHub, where you provide and manage the server yourself.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The number that matters most for LLM work is the monthly execution allowance: Starter includes 2,500 workflow executions a month, Pro includes 10,000, and Business includes 40,000. An execution is one full run of a workflow, however many steps or API calls it contains. n8n's pricing page states the rule plainly: "If it doesn't run, you don't pay." Unlike tools that charge per step or per user, a workflow with twenty nodes costs the same as a workflow with three, as long as it runs once.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two allowances sit alongside executions. Assistant credits power n8n's built-in AI Assistant: 1,600 a month on Starter, up to 9,600 on Pro. Concurrency — how many executions can run at once — is 5 on Starter and up to 50 on Pro. Shared projects are 1 on Starter and 3 on Pro.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The LLM cost is separate and is where APIRank's own data comes in. The model this tutorial uses as its default is GPT-6.2 Sol: $2 per million input tokens and $10 per million output tokens, with cached input at $0.10. It has a 1.05M-token context window and was released November 17, 2026. Its flagship sibling GPT-6.2 Astra costs $8/$40 with $0.40 cache reads. The worked examples below price everything at Sol rates, then show the Astra equivalent so you can see what the flagship premium buys.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Put the two meters together for the tutorial's main example — a webhook that classifies 200 incoming tickets a day, at roughly 500 input tokens and 150 output tokens per ticket:</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left"></th><th class="px-4 py-3 text-left">GPT-6.2 Sol</th><th class="px-4 py-3 text-left">GPT-6.2 Astra</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">Input: 6,000 runs × 500 tokens = 3M tokens</td><td class="px-4 py-3">$6.00</td><td class="px-4 py-3">$24.00</td></tr>
+<tr><td class="px-4 py-3">Output: 6,000 runs × 150 tokens = 0.9M tokens</td><td class="px-4 py-3">$9.00</td><td class="px-4 py-3">$36.00</td></tr>
+<tr><td class="px-4 py-3"><strong>LLM total per month</strong></td><td class="px-4 py-3"><strong>$15.00</strong></td><td class="px-4 py-3"><strong>$60.00</strong></td></tr>
+<tr><td class="px-4 py-3">n8n executions: 6,000/month</td><td class="px-4 py-3">Pro plan (€50/mo)</td><td class="px-4 py-3">Pro plan (€50/mo)</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">Two things fall out of that table. First, the model choice is a 4× cost decision: Sol does this job for $15 a month, Astra for $60, and for classification work the cheaper model is usually the right one. Second, the n8n plan is decided by volume, not by the model: 6,000 runs a month fits Pro's 10,000 but not Starter's 2,500. If the same workflow ran every 5 minutes on a schedule instead of on demand, it would fire 8,640 times a month — still inside Pro, but nearly four times Starter's allowance. A 30-minute schedule fires 1,440 times a month and fits Starter comfortably. Count the runs before you pick the plan.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">n8n Cloud has no permanent free plan. What it has is a 14-day free trial with no credit card required: you get the Pro plan's features for 14 days, capped at 1,000 executions, with the same computing power as the Starter plan. The trial expires automatically at the end of the 14 days and n8n deletes the instance — there is no charge and nothing to cancel. You have 90 days after the trial ends to download your workflows and reuse them later.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The trial's 1,000 executions are the number to plan around. At the tutorial's 200 tickets a day, the trial lasts five days. That is enough to prove the workflow works and to measure real token usage, but it is not a production runway: build with a small sample, measure the per-run token cost, and only then decide between Starter and Pro. If you want a free tier that never expires, that is the self-hosted Community Edition — free to download from GitHub, with the server, updates, and uptime as your own responsibility.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">There is no benchmark to quote for n8n itself, because the slow part of these workflows is almost never n8n. It is the model call, and the model call's latency is set by the provider, not by the automation layer. What n8n controls is how fast work reaches the model and how fast the answer gets back to the caller, and three features matter there.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">First, concurrency. Starter allows 5 concurrent executions and Pro allows up to 50, so a burst of webhooks does not serialize behind a single run. If your webhook receives a spike — say, a hundred form submissions in a minute — the queue depth is set by this number, not by the model.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Second, streaming responses. The Webhook node supports a streaming response mode, which sends the model's output back to the caller as it is generated instead of waiting for the last node to finish. It requires nodes with streaming support in the workflow — the AI Agent node is the documented example. For a chat-style endpoint built on n8n, this is the difference between a user watching a blank screen and watching an answer appear.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Third, the execution model itself. Because one execution covers the whole workflow regardless of step count, there is no per-step latency tax for adding a validation node, a logging node, or a fallback branch. The steps that protect a workflow — checking the input, catching the error, logging the result — are free in execution terms. They cost only the time they take to run.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The honest speed limit to remember is the webhook payload: 16MB maximum. If your workflow ingests large files through a webhook, that ceiling is the first thing to check.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The four nodes this tutorial uses cover almost every LLM automation pattern, and each one is worth understanding on its own terms.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Webhook</strong> is a trigger node: it starts a workflow when an external service calls it. It has two URLs, test and production. The test URL works with <strong>Listen for test event</strong> while you build, and the production URL registers when you publish the workflow. It supports DELETE, GET, HEAD, PATCH, POST, and PUT, and authentication can be Basic, Header, JWT, n8n User Auth (OAuth2), or none. The response behavior is configurable: respond immediately with "Workflow got started," wait until the last node finishes and return its data, hand the response to a <strong>Respond to Webhook</strong> node, or stream it. That last pair of options is what makes a webhook workflow behave like a real API endpoint rather than a fire-and-forget job.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Schedule Trigger</strong> runs workflows at fixed times, like cron. Its trigger intervals are Seconds, Minutes, Hours, Days, Weeks, Months, and Custom (Cron) — the cron form takes expressions such as <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 6 * * *</code> for 6:00 a.m. daily and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 9 * * 1-5</code> for 9:00 a.m. on weekdays. You can add multiple trigger rules to one node. The timezone comes from the workflow setting if set, otherwise the instance setting; n8n Cloud tries to detect the instance owner's timezone at signup and falls back to GMT. One practical detail: a workflow using the Schedule Trigger must be saved and published, or it will not run.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>HTTP Request</strong> is the universal node: it calls any REST API. It supports DELETE, GET, HEAD, OPTIONS, PATCH, POST, and PUT, takes authentication from a predefined credential type or a generic credential (Basic, Custom, Digest, Header, OAuth1, OAuth2, Query), and can import a curl command directly — paste the curl call and n8n fills in the node. That import feature is the fastest way to move a working API call from your terminal into a workflow. Its Response options include <strong>Never Error</strong>: by default the node only succeeds on a 2xx response, and turning on Never Error lets the workflow inspect the status code itself.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>OpenAI</strong> is the dedicated node for OpenAI's API. Version 2, available since n8n 1.117.0, supports the Responses API. Its Text operations include <strong>Generate a Chat Completion</strong>, <strong>Generate a Model Response</strong>, and <strong>Classify Text for Violations</strong>, alongside image, audio, file, video, and conversation operations. On n8n Cloud you can run it on <strong>Gateway credits</strong> instead of your own OpenAI API key — n8n bills the model usage through its own gateway. If the node does not support an operation you need, the docs point you to the HTTP Request node, and you can reuse the same credential there.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>AI Agent</strong> is the cluster node that turns a workflow into an agent. You connect a chat model sub-node and one or more tool sub-nodes, and the agent decides which tools to call to complete the task. At least one tool must be connected. Since n8n 1.82.0 every AI Agent node works as a Tools Agent — the older agent-type setting is deprecated. An MCP server can be connected as a tool with one click, which is how you give the agent access to tools you did not build as nodes.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Four limits deserve a plain statement before you build.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">First, <strong>the execution meter is unforgiving about polling.</strong> A schedule that fires every 5 minutes runs 8,640 times a month whether or not there is anything new to process. Prefer webhooks and event triggers over tight polling loops, and put a cheap filter — an If node on the payload, or the Webhook node's <strong>Only Run If</strong> option — before the expensive model call so empty runs never reach it.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Second, <strong>Cloud has no permanent free tier.</strong> The 14-day trial ends with the instance deleted. If you build something you want to keep, export the workflows before the trial ends — you have 90 days — or put the €20 Starter plan on it. The self-hosted Community Edition is the only free option that persists, and it costs you a server.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Third, <strong>the OpenAI node needs a key or Gateway credits.</strong> On Cloud you can use Gateway credits and skip the API key entirely, but that is n8n billing the model usage for you — it is not free model access. On a self-hosted instance there is no gateway, so you bring your own key. Either way, the token bill is real and it is yours; the $15-a-month figure in the Pricing section is the Sol rate for the example workload, not a promise that your workload costs the same.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Fourth, <strong>error workflows cannot be tested by hand.</strong> The Error Trigger only fires when an automatic run — scheduled, webhook, or event-triggered — fails in production. Clicking Execute Workflow in the editor and watching a node fail will not invoke it. That is a deliberate design choice, and it means the first time you see your error handler work should be a real failure, not a drill you ran in the editor.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>1. Webhook triage: turn incoming tickets into classified, routed work.</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">The pattern: a <strong>Webhook</strong> node (POST, header auth) receives a support ticket, an <strong>OpenAI</strong> node classifies it with GPT-6.2 Sol, and a <strong>Respond to Webhook</strong> node returns the classification to the caller. The OpenAI node runs the <strong>Generate a Chat Completion</strong> operation with the model set to <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">gpt-6.2-sol</code> and a system prompt that forces a fixed set of labels — billing, bug, feature request, or account — plus a one-line summary. The caller gets a JSON answer in under a second of model time, and the workflow's execution count is exactly one per ticket.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">If you prefer the raw API call instead of the dedicated node — for example because you want to pin the exact request shape, or because you will later swap providers — the <strong>HTTP Request</strong> node takes the same call. You can generate it from curl first and test it outside n8n:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://api.openai.com/v1/chat/completions \\
+  -H "Authorization: Bearer $OPENAI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-6.2-sol",
+    "messages": [
+      {"role": "system", "content": "Classify this support ticket as billing, bug, feature request, or account. Reply with JSON: {\\"label\\": \\"...\\", \\"summary\\": \\"...\\"}."},
+      {"role": "user", "content": "I was charged twice for the same invoice this month."}
+    ],
+    "max_tokens": 200
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Paste that curl command into the HTTP Request node's import and n8n fills in the method, URL, headers, and body. The credential — your OpenAI API key — is stored once in n8n and reused by both the HTTP Request node and the OpenAI node, so you are not pasting keys into workflow steps.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The same logic runs outside n8n in a few lines of Python, which is useful as a fallback test and as a way to measure the per-ticket token cost before you commit the workflow to a plan:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import json
+import os
+import urllib.request
+
+API_URL = "https://api.openai.com/v1/chat/completions"
+
+def classify(ticket: str) -&gt; dict:
+    body = json.dumps({
+        "model": "gpt-6.2-sol",
+        "messages": [
+            {"role": "system", "content": (
+                "Classify this support ticket as billing, bug, feature "
+                "request, or account. Reply with JSON: "
+                "{\\"label\\": \\"...\\", \\"summary\\": \\"...\\"}."
+            )},
+            {"role": "user", "content": ticket},
+        ],
+        "max_tokens": 200,
+    }).encode()
+
+    req = urllib.request.Request(
+        API_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.load(resp)
+
+    usage = data["usage"]
+    print(f"tokens in={usage['prompt_tokens']} out={usage['completion_tokens']}")
+    return json.loads(data["choices"][0]["message"]["content"])
+
+if __name__ == "__main__":
+    print(classify("I was charged twice for the same invoice this month."))</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Run that against a hundred real tickets and you will know the true average input and output tokens per ticket — the two numbers the Pricing table above is built on. If your tickets average 500 input tokens, 200 tickets a day costs about $15 a month in Sol tokens and 6,000 executions, which is a Pro plan.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>2. Scheduled digest: a weekday briefing that writes itself.</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">The pattern: a <strong>Schedule Trigger</strong> node with a Custom (Cron) expression of <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 7 * * 1-5</code> — 7:00 a.m., Monday to Friday — starts the workflow. An <strong>HTTP Request</strong> node pulls the day's data (new signups, failed payments, support volume) from your own API or a third-party service, and an <strong>OpenAI</strong> node turns the numbers into a three-bullet briefing. A Slack or email node sends it to the team channel.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cost of this pattern is almost nothing: 22 runs a month is a rounding error against any plan's execution allowance, and a few thousand tokens a day is pennies at Sol rates. The value is that the briefing exists every morning without anyone remembering to write it. Two settings matter: set the workflow timezone explicitly — n8n Cloud falls back to GMT if it cannot detect the owner's timezone — and remember that a scheduled workflow must be published, or it will not run at all.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>3. Scheduled agent: let the agent decide what to do.</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">The pattern: a <strong>Schedule Trigger</strong> node (daily, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0 6 * * *</code>) starts the workflow, and an <strong>AI Agent</strong> node does the work. Connect a chat model sub-node — the OpenAI chat model set to GPT-6.2 Sol — and at least one tool sub-node: an <strong>HTTP Request</strong> tool that can query your API, and a second tool that can write the result somewhere (a document, a database row, a message). Give the agent a prompt that states the goal, the tools, and the output format, and attach a memory sub-node so it can remember the thread across runs.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">This is the pattern where the agent-type detail matters: since n8n 1.82.0 every AI Agent node is a Tools Agent, so the agent's job is to pick tools, call them, and synthesize the result. It is also the pattern where the guardrails matter most: the agent can only do what its tools allow, so a read-only HTTP tool cannot change production data no matter what the model outputs. If the agent needs to write, give it a narrowly scoped tool — one endpoint, one action — rather than a generic API key with full access.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Error handling for all three patterns.</strong></p>
+
+<p class="text-gray-700 leading-relaxed my-4">Build one error workflow and point every production workflow at it. Create a workflow whose first node is an <strong>Error Trigger</strong>, then connect a notification node — Slack, email, or an HTTP Request to your alerting channel. In each production workflow, open Settings and set <strong>Error workflow</strong> to the handler you just built. When a production run fails, the Error Trigger receives the failed workflow's name and ID, the error message, the last node that executed, and a link to the failed execution, and the notification goes out with those details.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two details from the docs are worth knowing in advance. A workflow that contains an Error Trigger uses itself as its error workflow by default, so a handler workflow also catches its own failures. And you cannot test an error workflow by running it manually — the trigger only fires on automatic runs. Set it up, publish it, and verify it the first time a real run fails. On the node level, the <strong>HTTP Request</strong> node's default behavior is to error on any non-2xx response; turning on <strong>Never Error</strong> in its Response options lets the workflow inspect the status code and decide whether to retry, fall back to a cheaper model, or fail loudly. Each node also has a <strong>Retry on fail</strong> setting in its Settings tab, with a maximum number of tries and a wait between tries — the right first line of defense for transient API errors and mild rate limiting.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">n8n Cloud is the right tool when the workflow around the model call is the hard part: something has to notice an event, call the model, handle the failure, and do it again tomorrow. The three patterns in this tutorial cover that range — a webhook that answers in real time, a schedule that produces a digest, and an agent that decides which tool to use. The node names are stable and documented, the plan limits are public, and the whole bill is two multiplications: executions times plan, tokens times model rate.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Start on the 14-day trial with the webhook pattern and a hundred real tickets. Measure the tokens per ticket, multiply by your daily volume, and the plan picks itself: under 2,500 runs a month is Starter at €20, under 10,000 is Pro at €50, and anything above that is a conversation about Business or self-hosting. For the model, GPT-6.2 Sol at $2/$10 is the default for this kind of work — $15 a month for 200 tickets a day — and GPT-6.2 Astra at $8/$40 is the upgrade for the runs where the cheaper model gets the classification wrong. That is the whole decision, and it fits on one line: count the runs, count the tokens, pick the plan that holds both.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><a href="https://docs.n8n.io/deploy/use-n8n-cloud/start-your-free-trial/" class="text-blue-600 hover:underline">Get started with n8n Cloud</a></p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Do I need my own OpenAI API key to use the OpenAI node on n8n Cloud?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">No. On n8n Cloud you can run the OpenAI node on Gateway credits instead of your own API key — select <strong>Use Gateway credits</strong> in the node's credential field. With your own key, the same node works on any n8n instance, including self-hosted. Either way the token usage is billed: Gateway credits are n8n billing the model usage for you, not free model access.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How does n8n Cloud count a workflow run?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">One execution is one full run of a workflow, however many steps or API calls it contains. n8n's pricing page states it plainly: "If it doesn't run, you don't pay." A twenty-node workflow costs the same as a three-node workflow when each runs once. Starter includes 2,500 executions a month, Pro 10,000, and Business 40,000.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Can I try n8n Cloud for free?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Yes — a 14-day free trial with no credit card required. The trial includes the Pro plan's features, capped at 1,000 executions, with Starter-level computing power. It expires automatically at the end of the 14 days and n8n deletes the instance; you have 90 days after the trial ends to download your workflows. There is no permanent free Cloud plan; the free option that persists is the self-hosted Community Edition on GitHub.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What is the difference between the OpenAI node and the HTTP Request node?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">The OpenAI node is purpose-built: its Text operations include Generate a Chat Completion, Generate a Model Response, and Classify Text for Violations, and it manages the OpenAI credential for you. The HTTP Request node is generic: it calls any REST API, including other providers' LLM APIs, and can import a curl command directly. If the OpenAI node does not support an operation you need, the docs point you to the HTTP Request node — and you can reuse the same credential there.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What happens when a workflow fails in production?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Build an error workflow whose first node is an <strong>Error Trigger</strong>, then set it as the <strong>Error workflow</strong> in each production workflow's Settings. When a production run fails, the Error Trigger receives the failed workflow's name and ID, the error message, the last node that executed, and a link to the failed execution. One catch: you cannot test error workflows by running them manually — the trigger only fires on automatic runs.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How much does the LLM part cost at GPT-6.2 Sol prices?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">For the tutorial's triage example — 200 tickets a day, about 500 input tokens and 150 output tokens each — the monthly token bill is about $15: 3M input tokens at $2 per million ($6) plus 0.9M output tokens at $10 per million ($9). The same workload on GPT-6.2 Astra costs about $60. The n8n side is 6,000 executions a month, which fits the Pro plan's 10,000 but not Starter's 2,500.</p>`;
+
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} enCanonicalUrl={enCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={enBody} />
+  </article>
+</BaseLayout>
