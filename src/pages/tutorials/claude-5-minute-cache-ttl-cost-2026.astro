@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const slug = 'claude-5-minute-cache-ttl-cost-2026';
+const enTitle = "Claude 5-Minute Cache TTL Costs 23% of Your Bill";
+const enDescription = "Claude's 5-minute cache expires while you read a diff. Rebuilding it ate 23.1% of bills in a 30-day study — the TTL cost curves and the fixes that work.";
+const date = '2026-12-04';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/tutorials/claude-5-minute-cache-ttl-cost-2026/`;
+const enCanonicalUrl = `https://apirank.vip/zh/tutorials/claude-5-minute-cache-ttl-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Claude 5-Minute Cache TTL Costs 23% of Your Bill",
+  "description": "Claude's 5-minute cache expires while you read a diff. Rebuilding it ate 23.1% of bills in a 30-day study — the TTL cost curves and the fixes that work.",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/tutorials/claude-5-minute-cache-ttl-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Claude 5-Minute Cache TTL Costs 23% of Your Bill",
+      "item": "https://apirank.vip/tutorials/claude-5-minute-cache-ttl-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How long does Claude's prompt cache last?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The default Claude prompt cache lives 5 minutes, measured from the start of the last request that wrote or read it. Each read restarts the 5 minutes. A 1-hour option exists, with cache writes billed at 2 times the input price instead of 1.25 times."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does GPT's prompt cache last?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On GPT-5.6 and later, the default prompt cache lifetime is a minimum of 30 minutes, with cache writes billed at 1.25 times the input price. A 12-hour option is available in the Responses API at 2.5 times. In Requesty's production data, GPT-6.1 Sol caches held until about 29 minutes and were gone by 31 to 33."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much do Claude coding agents spend rebuilding the cache?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In 30 days of Claude Code, OpenCode, Codex, Pi, and Kilo traffic on Requesty, rebuilding prompt caches after breaks of more than 5 minutes cost 23.1% of the Claude bill and 9.3% of the GPT bill. For breaks of 5 to 30 minutes it was 15.2% against 0.8%."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I switch a Claude conversation to the 1-hour cache halfway through?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On the Anthropic API and Vertex AI, a turn sent with 1-hour cache markers after a warm 5-minute cache read nothing and wrote the whole prompt again at 1-hour price in Requesty's tests. Set the 1-hour TTL from the first request, or switch on the first turn after a pause of more than 5 minutes, when the cache is gone anyway."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a keep-alive ping for prompt caching?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "While the user is idle, you send the last request again with max_tokens set to 0 about every 4.5 minutes. The API reads the cached prefix, returns no output tokens, and restarts the cache timer. In Requesty's replay, keep-alive pings capped by session depth cut a Claude coding bill by about 8% to 9% net."
+      }
+    }
+  ]
+};
+
+const enBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Claude 5-Minute Cache TTL Costs 23% of Your Bill</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Your Claude coding bill has a line item you never agreed to. It is not the model, the output tokens, or the tool calls. It is the five minutes you spend reading a diff.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty analyzed 30 days of production coding traffic — October 24 to November 22, 2026, across Claude Code, OpenCode, Codex, Pi, and Kilo, on the Anthropic API, Bedrock, Vertex, OpenAI, and Azure — and found that rebuilding prompt caches after pauses cost <strong>23.1% of the Claude bill</strong>. On GPT models over the same window, the figure was <strong>9.3%</strong>. The two providers charge identical cache multipliers. The difference is a single default: Claude's prompt cache lives 5 minutes, GPT's lives at least 30.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">One 8-minute break on a 210,000-token Claude Opus 5.5 session turns a $0.04 cache read into a $1.05 cache write — and that happens on 81% of Opus 5.5 pauses in the 5-to-30-minute window. The coffee break is the most expensive line on the invoice, priced by a timer most teams have never looked at.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Both labs charge the same per-token cache multipliers on their current models. The split comes entirely from the default TTL.</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left"></th><th class="px-4 py-3 text-left">Claude Sonnet 5.5 / Opus 5.5</th><th class="px-4 py-3 text-left">GPT-6.1 Sol</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">Input / output (list)</td><td class="px-4 py-3">$2 / $10 (Sonnet), $4 / $20 (Opus) per MTok</td><td class="px-4 py-3">$2 / $10 per MTok</td></tr>
+<tr><td class="px-4 py-3">Cache read</td><td class="px-4 py-3">0.05x input</td><td class="px-4 py-3">0.05x input</td></tr>
+<tr><td class="px-4 py-3">Cache write (default TTL)</td><td class="px-4 py-3">1.25x input</td><td class="px-4 py-3">1.25x input</td></tr>
+<tr><td class="px-4 py-3">Default TTL</td><td class="px-4 py-3">5 minutes</td><td class="px-4 py-3">30 minutes (minimum)</td></tr>
+<tr><td class="px-4 py-3">Longer TTL option</td><td class="px-4 py-3">1 hour at 2.0x write</td><td class="px-4 py-3">12 hours at 2.5x write (Responses API)</td></tr>
+<tr><td class="px-4 py-3">Read refreshes the timer</td><td class="px-4 py-3">Yes</td><td class="px-4 py-3">Yes</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">Anthropic's own documentation confirms the 5-minute default and the pricing: Sonnet 5.5 writes cost $2.50 per MTok at 5 minutes and $4.00 at 1 hour, with reads at $0.10; Opus 5.5 writes cost $5.00 and $8.00, with reads at $0.20. Fable 5.1 and 5.2 read even cheaper, at 0.025x. OpenAI's documentation confirms the other side: on GPT-5.6 and later, cache reads are 0.05x for GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and GPT-6.1 Terra, writes are 1.25x for the 30-minute TTL and 2.5x for the 12-hour option in the Responses API.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A warm read costs 0.05x; a rebuild after expiry costs 1.25x across the entire prefix — <strong>25 times more</strong> for the same tokens. Swap the TTLs and the gap disappears: replaying both families' real sessions at a 5-minute TTL, Claude loses 27.5% and GPT 35.6% (GPT loses more, because input tokens are a bigger share of its coding bills); at 30 minutes, both converge at <strong>8.7%</strong>. The TTL is the whole story.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Prices verified December 4, 2026, from Anthropic's and OpenAI's official documentation and Requesty's published study.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Neither Anthropic nor OpenAI offers a free tier for these frontier models' API usage — both are pay-as-you-go from the first token. So the honest version of this section is: the closest thing to free on either bill is the cache read itself.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A cache read costs 0.05x the input price — $0.10 per million tokens on Sonnet 5.5, $0.20 on Opus 5.5. A 200,000-token conversation prefix costs about two to four cents to re-read warm, and $2.50 to $5.00 to rebuild cold. Keeping a cache alive is the cheapest operation in the API; letting it die is one of the most expensive.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">That asymmetry is what makes the keep-alive ping in Capabilities worth doing: each ping costs one cache read, and the break-even is 4.2% on Sonnet 5.5 and Opus 5.5 — if the developer returns before the next expiry more than about one time in twenty-five, the ping saved money.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">There is no free allowance to fall back on here. The free tier is a warm cache, and you defend it yourself.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Prompt caching is usually sold as a cost feature, but it is also a latency feature — and the TTL cliff shows up in both at once.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty measured how often a continuing turn reads at least 90% of the prior prompt from cache, plotted against minutes since the last request. On the Anthropic API, the full-hit rate sits at <strong>98.4%</strong> between 4:45 and 5:00, then falls off a ledge to <strong>6.5%</strong> at 5:15 to 5:30. Vertex mirrors it (92.2% down to 5.0%). GPT-6.1 Sol on Azure holds 95.8% all the way to 27–29 minutes, hits 52.5% across minutes 29–31, and drops to 1.9% by 31–33 minutes — matching OpenAI's documented 30-minute floor.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A cache miss is not just a price event. The model has to reprocess the entire prefix before it can start generating, so a miss also pushes out time to first token on exactly the turns where the developer is already waiting — the first turn back after a break. A warm read serves the prefix from stored key-value state; a cold rebuild recomputes it. On a 200,000-token session, that is the difference between resuming instantly and re-reading a small novel before the first token appears.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">One timing subtlety, documented by Anthropic: the 5-minute lifetime is measured <strong>from the start of the request</strong>, not the end of its response — a 4-minute streaming response leaves about 1 minute for the follow-up, and turns running past 5 minutes expire their own cache (0.19% of input spend in the study). Bedrock runs the same TTL on a slightly friendlier clock: start-to-start, its hit rate only falls to 54.6% at minute five.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Claude's caching has two modes. <strong>Automatic caching</strong> takes a single top-level <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> field; the system applies the breakpoint to the last cacheable block and moves it forward as the conversation grows. <strong>Explicit breakpoints</strong> place <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> on individual blocks for fine-grained control. Both support the 1-hour TTL at 2.0x write cost. Up to four breakpoints can be active, the lookback window is 20 blocks, and the minimum cacheable prompt is 512 tokens on the 5.5-generation models.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cache covers the full prefix in order — <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">tools</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">system</code>, then <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">messages</code> — up to the breakpoint, and each read refreshes the timer free. In production, caching brings Claude coding bills down to 16.7% of list price, an 83% saving, as long as the prefix stays warm.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The most effective fix Requesty tested is not a TTL change at all. It is an <strong>adaptive keep-alive ping</strong>: after 4.5 minutes idle, re-send the exact last request body with <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> (and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">stream</code> removed) to the same provider, region, and credentials. Live runs on the Anthropic API, Bedrock, and Vertex confirmed 0 output tokens, 100% prefix reads, and warm survival past 13.5 minutes. Capped by turn depth — none early, 2 to 6 pings on deeper threads — it cut the Claude coding bill by <strong>8% to 9% net</strong>. The ping only pays when the developer is likely to return: return probability rises from 2.7% on turns 1–5 to 30.8% past turn 100.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The other fixes, all replayed across 30 days of traffic: two fixed pings on every idle main turn saved 7% to 9% net but wasted pings on short threads; a cold switch to 1 hour on the first turn after a 5-minute pause saved 5% to 7%; a blanket 1-hour TTL from turn 1 saved 1% to 10% depending on the model — and made 87% to 89% of sessions pay more; a mid-session switch to 1 hour on a warm cache saved about 0% on the Anthropic API and Vertex. That last one is a trap — see Limitations.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A curl example — explicit 1-hour cache on the system prompt, Anthropic Messages API:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://api.anthropic.com/v1/messages \\
+  -H "x-api-key: $ANTHROPIC_API_KEY" \\
+  -H "anthropic-version: 2023-06-01" \\
+  -H "content-type: application/json" \\
+  -d '{
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 1024,
+    "system": [
+      {"type": "text", "text": "You are a senior engineer reviewing this repository. Follow the repo conventions in AGENTS.md.", "cache_control": {"type": "ephemeral", "ttl": "1h"}}
+    ],
+    "messages": [{"role": "user", "content": "Fix the failing test in auth_test.py"}]
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">And the keep-alive ping in Python — same body, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> forced to zero, no streaming:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import copy, json, os, time, urllib.request
+
+API_KEY = os.environ["ANTHROPIC_API_KEY"]
+URL = "https://api.anthropic.com/v1/messages"
+
+def keep_alive(last_body, idle_seconds=270):
+    """Re-send the last request with max_tokens=0 after ~4.5 min idle.
+    Costs one cache read; refreshes the 5-minute timer. Returns True if
+    the cache is still warm."""
+    time.sleep(idle_seconds)
+    ping = copy.deepcopy(last_body)
+    ping["max_tokens"] = 0
+    ping.pop("stream", None)
+    req = urllib.request.Request(URL, data=json.dumps(ping).encode(),
+        headers={"x-api-key": API_KEY, "anthropic-version": "2023-06-01",
+                 "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        usage = json.load(resp)["usage"]
+    return usage.get("cache_read_input_tokens", 0) &gt; 0</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">One more snippet worth having in your own tooling: the pause bill is measurable from usage fields alone. Count every continuing turn past 300 seconds where <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_read_input_tokens</code> drops near zero and <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_creation_input_tokens</code> spikes to full prompt size. That number is your pause bill — no prompt text needed.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The 1-hour option has two catches, and the second is a trap. Turning it on from turn 1 charges 2.0x on every write, so 87% to 89% of sessions pay more — 76% of conversations finish inside 5 minutes. Switching a warm 5-minute conversation to 1 hour mid-session backfires harder: in live runs on the Anthropic API and Vertex, a new turn with 1-hour markers against a warm 5-minute cache read 0 tokens and rewrote the entire prompt at 2.0x — on those providers, a 1-hour write can only extend a 1-hour entry. Bedrock was the undocumented exception in 4 of 4 runs, reading the 5-minute prefix and surviving 12 minutes. To use 1-hour caching without the upfront tax, switch cold on the first turn after a 5-minute pause, or put static tools and system prompts on 1 hour and messages on 5 minutes from turn 1 — 1-hour markers must precede 5-minute ones, or the API returns HTTP 400.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The keep-alive ping has limits of its own. Anthropic documents that <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> is rejected with thinking enabled, with structured outputs, with forced <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">tool_choice</code>, and with Message Batches — and altering thinking settings changes the cache key, so those requests need cold-switching or turn-1 1-hour caching instead. Your harness must store the last request body for up to ~30 minutes. And terminal pings after a developer stops working go unused: in the replay, 43% to 52% of long sessions spent more in pings than they saved individually, even while aggregate spend fell 8% to 9% — a portfolio bet, not a per-session guarantee.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Structural limits: the cache only helps if the prefix is identical — a timestamp inside the cached region changes the prefix hash and kills the hit, so put <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> on the last block that stays the same. A turn adding more than 20 blocks since the last write can strand the earlier entry; a second breakpoint fixes that. And the minimum cacheable prompt (512 tokens on Claude 5.5, 1,024 on GPT-5.6 and later) means very short prompts never cache. One caveat on the study itself: its TTL-swap replay assumes every turn past the TTL misses, so its 5-minute Claude estimate (27.5%) sits above the measured 23.1% — treat replay numbers as direction, measured numbers as fact.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Long coding sessions are where the timer compounds.</strong> Conversations past an hour carry about 80% of total spend, and median pause loss rises with session length: 2.4% for 15–60-minute sessions, 17.9% for 1–4 hours, 22.4% for 4–24 hours, 27.7% past 24 hours on Claude. Under 15 minutes, median pause loss is 0% on both families. Multi-hour Claude Code threads make the TTL a budget line; quick questions make it noise.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Team budgeting.</strong> Across a 20-workday month at four 5–30-minute pauses a day: Sonnet 5.5 adds about $23 a month per seat; GPT-6.1 Sol, about $0.66; Opus 5.5, about $69 per developer — roughly $1,380 a month across a 20-person team. Halve the break rate and the Opus team still pays about $690 a month for breaks under half an hour. Same $2/$10 price sheet, billed through different clocks.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Coding-agent builders.</strong> If you build a coding agent, leave short runs and subagents on 5 minutes and add a turn-depth <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> keep-alive schedule on main threads past turn 5. Where <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> is unsupported or state cannot be held, switch cold to 1 hour on the first turn after a 5-minute miss — and never upgrade a warm 5-minute cache mid-session on the Anthropic API or Vertex. If you run a fleet of agents, wire the usage fields into your cost monitoring: a spike in <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_creation_input_tokens</code> on long-running threads is the pause bill announcing itself, and an automation tool like <a href="https://n8n.io/" class="text-blue-600 hover:underline">n8n</a> can watch the export and alert you when it crosses a threshold, so the fix lands before the next invoice instead of after it.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">The cheapest Claude is not the one with the lowest list price. It is the one whose cache is still warm when you come back.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">For most teams, the setup is boring: leave the 5-minute default on short threads, add depth-capped keep-alive pings on main threads past turn 5, and reserve the 1-hour TTL for sessions you know will run long — set from turn 1, never switched mid-session on a warm cache. That recovers most of the 23.1% without paying the 2.0x tax on the 76% of conversations that finish inside 5 minutes.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cleanest fix sits upstream: publish the default cache TTL beside the input and output rates, or allow a 1-hour write to extend a warm 5-minute entry instead of rebuilding it at 2.0x. Until then, treat cache lifetime as a first-class line item in every coding-agent budget — the timer is already billing you as one.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Last verified: December 4, 2026. Prices and TTL behavior from Anthropic's and OpenAI's official documentation; usage data from Requesty's 30-day study, published December 1, 2026.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How long does Claude's prompt cache last?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">The default Claude prompt cache lives 5 minutes, measured from the start of the last request that wrote or read it. Each read restarts the 5 minutes. A 1-hour option exists, with cache writes billed at 2 times the input price instead of 1.25 times.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How long does GPT's prompt cache last?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">On GPT-5.6 and later, the default prompt cache lifetime is a minimum of 30 minutes, with cache writes billed at 1.25 times the input price. A 12-hour option is available in the Responses API at 2.5 times. In Requesty's production data, GPT-6.1 Sol caches held until about 29 minutes and were gone by 31 to 33.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How much do Claude coding agents spend rebuilding the cache?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">In 30 days of Claude Code, OpenCode, Codex, Pi, and Kilo traffic on Requesty, rebuilding prompt caches after breaks of more than 5 minutes cost 23.1% of the Claude bill and 9.3% of the GPT bill. For breaks of 5 to 30 minutes it was 15.2% against 0.8%.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Can I switch a Claude conversation to the 1-hour cache halfway through?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">On the Anthropic API and Vertex AI, a turn sent with 1-hour cache markers after a warm 5-minute cache read nothing and wrote the whole prompt again at 1-hour price in Requesty's tests. Set the 1-hour TTL from the first request, or switch on the first turn after a pause of more than 5 minutes, when the cache is gone anyway.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What is a keep-alive ping for prompt caching?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">While the user is idle, you send the last request again with <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> set to 0 about every 4.5 minutes. The API reads the cached prefix, returns no output tokens, and restarts the cache timer. In Requesty's replay, keep-alive pings capped by session depth cut a Claude coding bill by about 8% to 9% net.</p>
+`;
+
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} enCanonicalUrl={enCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={enBody} />
+  </article>
+</BaseLayout>

@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'claude-5-minute-cache-ttl-cost-2026';
+const zhTitle = "Claude 5 分钟缓存 TTL：读 diff 的功夫吃掉 23% 账单";
+const zhDescription = "Claude 提示词缓存默认只活 5 分钟，你读 diff 的功夫它就过期了。Requesty 30 天实测：重建缓存吃掉 23.1% 的编程账单——两种 TTL 成本曲线与真正省钱的修法。";
+const date = '2026-12-04';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/claude-5-minute-cache-ttl-cost-2026/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/claude-5-minute-cache-ttl-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Claude 5 分钟缓存 TTL：读 diff 的功夫吃掉 23% 账单",
+  "description": "Claude 提示词缓存默认只活 5 分钟，你读 diff 的功夫它就过期了。Requesty 30 天实测：重建缓存吃掉 23.1% 的编程账单——两种 TTL 成本曲线与真正省钱的修法。",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/claude-5-minute-cache-ttl-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "教程",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Claude 5 分钟缓存 TTL：读 diff 的功夫吃掉 23% 账单",
+      "item": "https://apirank.vip/zh/tutorials/claude-5-minute-cache-ttl-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Claude 的提示词缓存能活多久？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "默认 5 分钟，从写入或读取该缓存条目的请求开始时算起，每次读都会重新计时 5 分钟。另有 1 小时选项，缓存写按输入价的 2 倍而不是 1.25 倍收费。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "GPT 的提示词缓存能活多久？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GPT-5.6 及以后默认最低 30 分钟，写按 1.25 倍收费；Responses API 有 12 小时选项，按 2.5 倍。Requesty 数据里 GPT-6.1 Sol 撑到约 29 分钟、31 到 33 分钟消失。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Claude 编程 agent 在重建缓存上花多少钱？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Requesty 30 天的 Claude Code、OpenCode、Codex、Pi、Kilo 流量里，5 分钟以上暂停后的缓存重建占 Claude 账单的 23.1%、GPT 账单的 9.3%。只看 5 到 30 分钟的暂停，是 15.2% 对 0.8%。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Claude 对话中途能切换到 1 小时缓存吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anthropic API 与 Vertex AI 上实测：对热的 5 分钟缓存发带 1 小时标记的新一轮，读到 0 个 token、整个 prompt 按 1 小时价格重写。从第一轮就设定 1 小时 TTL，或在 5 分钟以上暂停后的第一轮切换——那时缓存反正已经没了。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "什么是提示词缓存的 keep-alive 心跳？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用户空闲时，大约每 4.5 分钟把上一轮请求以 max_tokens 设为 0 再发一次。API 读缓存前缀、不返回输出 token、重启缓存计时器。Requesty 的重放里，按会话深度设限的心跳把 Claude 编程账单净省了约 8% 到 9%。"
+      }
+    }
+  ]
+};
+
+const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Claude 5 分钟缓存 TTL：读 diff 的功夫吃掉 23% 账单</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">你的 Claude 编程账单里有一项你从没同意过的支出。它不是模型、不是输出 token、也不是工具调用，而是你读 diff 花掉的那五分钟。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty 分析了 30 天的生产编程流量——2026 年 10 月 24 日至 11 月 22 日，覆盖 Claude Code、OpenCode、Codex、Pi、Kilo，跑在 Anthropic API、Bedrock、Vertex、OpenAI 与 Azure 上——发现开发者暂停后重建提示词缓存的成本占了<strong>整个 Claude 账单的 23.1%</strong>。同一批工具、同一窗口内，GPT 模型这个数字是 <strong>9.3%</strong>。两家收的缓存倍率完全一样，差别只有一个默认值：Claude 提示词缓存默认只活 5 分钟，GPT 至少 30 分钟。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">一次 8 分钟的休息，在一个 21 万 token 的 Claude Opus 5.5 会话上，会把一次 $0.04 的缓存读变成 $1.05 的缓存写。5 到 30 分钟的暂停窗口里，81% 的 Opus 5.5 暂停都会撞上这一下。咖啡时间成了账单上最贵的一行，而定价它的那个计时器，大多数团队从来没看过。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">两家厂商在当前模型上收的缓存倍率完全相同，分歧全部来自默认 TTL。</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left"></th><th class="px-4 py-3 text-left">Claude Sonnet 5.5 / Opus 5.5</th><th class="px-4 py-3 text-left">GPT-6.1 Sol</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">输入 / 输出（标价）</td><td class="px-4 py-3">Sonnet $2 / $10，Opus $4 / $20 每百万 token</td><td class="px-4 py-3">$2 / $10 每百万 token</td></tr>
+<tr><td class="px-4 py-3">缓存读</td><td class="px-4 py-3">输入价的 0.05 倍</td><td class="px-4 py-3">输入价的 0.05 倍</td></tr>
+<tr><td class="px-4 py-3">缓存写（默认 TTL）</td><td class="px-4 py-3">输入价的 1.25 倍</td><td class="px-4 py-3">输入价的 1.25 倍</td></tr>
+<tr><td class="px-4 py-3">默认 TTL</td><td class="px-4 py-3">5 分钟</td><td class="px-4 py-3">30 分钟（最低）</td></tr>
+<tr><td class="px-4 py-3">更长 TTL 选项</td><td class="px-4 py-3">1 小时，写按 2.0 倍</td><td class="px-4 py-3">12 小时，写按 2.5 倍（Responses API）</td></tr>
+<tr><td class="px-4 py-3">读会刷新计时器</td><td class="px-4 py-3">是</td><td class="px-4 py-3">是</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">官方文档确认：Sonnet 5.5 写缓存 5 分钟档 $2.50、1 小时档 $4.00，读 $0.10；Opus 5.5 写 $5.00 与 $8.00，读 $0.20；Fable 5.1/5.2 读只要 0.025 倍。OpenAI 那边：GPT-5.6 及以后，GPT-6.2 Astra/Sol 与 GPT-6.1 Sol/Terra 读 0.05 倍，写 30 分钟档 1.25 倍、12 小时档 2.5 倍。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">热读只要 0.05 倍，过期重建要按整个前缀付 1.25 倍——<strong>贵 25 倍</strong>，读的是同一批 token。把两种 TTL 套到同一批会话上重放，差距就消失了：5 分钟 TTL 下 Claude 损失 27.5%、GPT 损失 35.6%（GPT 反而更多，因为输入 token 在其账单里占比更大）；30 分钟 TTL 下两家收敛到 <strong>8.7%</strong>。TTL 就是全部的故事。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">价格核验于 2026 年 12 月 4 日，来源为 Anthropic 与 OpenAI 官方文档及 Requesty 已发表的研究。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Anthropic 与 OpenAI 对这些前沿模型的 API 用量都不提供免费额度——从第一个 token 起就是按量付费。所以这一节的诚实写法是：两张账单上最接近免费的东西，就是缓存读本身。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">一次缓存读只要输入价的 0.05 倍。Sonnet 5.5 上是每百万 token $0.10，Opus 5.5 上是 $0.20。一个 20 万 token 的对话前缀——规模不小但很普通的编程会话——热读一次大约只要两到四美分。同一前缀冷重建要 $2.50 到 $5.00。让缓存活着是 API 里最便宜的操作，让它死掉是最贵的操作之一。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">这个不对称正是 keep-alive 心跳划算的原因：每次心跳只要一次缓存读的钱，盈亏平衡点在 Sonnet 5.5 与 Opus 5.5 上是 4.2%——二十五次里有一次开发者回来，心跳就赚了。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">这里没有免费额度可以兜底。免费额度就是热缓存，得你自己守着它。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">提示词缓存通常被当成省钱功能卖，它同时也是延迟功能，而 TTL 悬崖在两个维度上同时出现。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty 统计了继续对话的请求能从缓存读到至少 90% 上一轮 prompt 的比例。Anthropic API 上，4 分 45 秒到 5 分 00 秒的完整命中率是 <strong>98.4%</strong>，5 分 15 秒到 5 分 30 秒跌到 <strong>6.5%</strong>；Vertex 同样（92.2% 跌到 5.0%）。Azure 上的 GPT-6.1 Sol 撑到 27 到 29 分钟还有 95.8%，29 到 31 分钟 52.5%，31 到 33 分钟 1.9%——与 OpenAI 文档的 30 分钟下限吻合。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">缓存未命中也不只是价格事件：模型必须先把整个前缀重算一遍才能开始生成，首 token 时间也被推迟——恰恰发生在开发者休息回来后的第一轮。20 万 token 的会话上，这是「立刻恢复」与「先重读一本小小说」的区别。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">一个计时细节，Anthropic 文档写得很明确：5 分钟寿命是<strong>从请求开始时</strong>算起，不是到响应结束时为止——4 分钟的流式响应只给下一轮留大约 1 分钟，跑满 5 分钟的轮次会让自己的缓存过期（占输入支出的 0.19%）。Bedrock 的时钟友好一点：按开始到开始算，第 5 分钟命中率只跌到 54.6%。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Claude 的缓存有两种模式。<strong>自动缓存</strong>只需要在请求顶层加一个 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 字段，系统会把断点放到最后一个可缓存块上，并随对话增长自动前移。<strong>显式断点</strong>是把 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 直接放在单个内容块上，做精细控制——适合不同部分变化频率不同的场景。两种模式都支持 1 小时 TTL（写按 2.0 倍）。最多可同时设 4 个断点，回溯窗口是 20 个块，5.5 代模型的最小可缓存 prompt 是 512 token。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">缓存按顺序覆盖整个前缀——<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">tools</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">system</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">messages</code>，直到断点为止，每次读都免费刷新计时器。生产环境里，缓存能把 Claude 编程账单压到标价的 16.7%，省 83%——前提是前缀一直是热的。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty 实测最有效的修法不是改 TTL，而是<strong>自适应 keep-alive 心跳</strong>：空闲 4.5 分钟后，把上一轮请求体原样再发一次，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> 设为 0（去掉 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">stream</code>），发给同一 provider、区域与凭证。Anthropic API、Bedrock、Vertex 实测确认：0 输出 token、100% 前缀命中、13.5 分钟后依然热。按深度设上限——早期不发、深层发 2 到 6 次——净省 <strong>8% 到 9%</strong>，追回与 GPT 之间 14 个百分点差距的一大半。心跳只在开发者可能回来时划算：回来概率从第 1–5 轮的 2.7% 升到 100 轮以后的 30.8%，早期没用、后期值钱。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">其他修法也都在 30 天流量上重放过：每次空闲发两次固定心跳，净省 7% 到 9%，但短线程上浪费；5 分钟暂停后第一轮冷切 1 小时，净省 5% 到 7%；从第 1 轮全程开 1 小时，省 1% 到 10%，但 87% 到 89% 的会话反而多花钱；热缓存上中途切 1 小时，在 Anthropic API 与 Vertex 上净省约 0%——这是个陷阱，见 Limitations。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">一个 curl 示例——在系统提示词上显式开 1 小时缓存，Anthropic Messages API：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://api.anthropic.com/v1/messages \\
+  -H "x-api-key: $ANTHROPIC_API_KEY" \\
+  -H "anthropic-version: 2023-06-01" \\
+  -H "content-type: application/json" \\
+  -d '{
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 1024,
+    "system": [
+      {"type": "text", "text": "You are a senior engineer reviewing this repository. Follow the repo conventions in AGENTS.md.", "cache_control": {"type": "ephemeral", "ttl": "1h"}}
+    ],
+    "messages": [{"role": "user", "content": "Fix the failing test in auth_test.py"}]
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Python 版 keep-alive 心跳——同一请求体，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> 强制为 0，不走流式：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import copy, json, os, time, urllib.request
+
+API_KEY = os.environ["ANTHROPIC_API_KEY"]
+URL = "https://api.anthropic.com/v1/messages"
+
+def keep_alive(last_body, idle_seconds=270):
+    """空闲约 4.5 分钟后，把上一轮请求以 max_tokens=0 重发一次。
+    花费一次缓存读，刷新 5 分钟计时器。缓存仍热时返回 True。"""
+    time.sleep(idle_seconds)
+    ping = copy.deepcopy(last_body)
+    ping["max_tokens"] = 0
+    ping.pop("stream", None)
+    req = urllib.request.Request(URL, data=json.dumps(ping).encode(),
+        headers={"x-api-key": API_KEY, "anthropic-version": "2023-06-01",
+                 "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        usage = json.load(resp)["usage"]
+    return usage.get("cache_read_input_tokens", 0) &gt; 0</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">工具链里还值得加一小段：暂停账单只用 usage 字段就能算出来。统计所有超过 300 秒的继续对话轮次里，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_read_input_tokens</code> 跌到接近 0、同时 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_creation_input_tokens</code> 飙到整个 prompt 规模的次数。那个数字就是你的暂停账单——不需要读任何 prompt 文本。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">1 小时选项有两个坑，第二个是陷阱。从第 1 轮就开 1 小时，每次写按 2.0 倍收费，87% 到 89% 的会话最终多花钱——76% 的对话在 5 分钟内就结束了。热的 5 分钟缓存上中途切 1 小时更糟：Anthropic API 与 Vertex 实测里，带 1 小时标记的新一轮读到 0 个 token、整个 prompt 按 2.0 倍重写了一遍——这两家上 1 小时写只能延长 1 小时条目。Bedrock 是 4 次实测都成立的未公开例外，读到 5 分钟前缀、撑过 12 分钟。想用 1 小时又不想预付税款，就在 5 分钟暂停后第一轮冷切换，或从第 1 轮起把静态工具与系统提示词放 1 小时、消息放 5 分钟——1 小时标记必须在 5 分钟标记前面，否则返回 HTTP 400。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Keep-alive 心跳也有自己的限制。Anthropic 文档写明，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> 在开启思考、结构化输出、强制 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">tool_choice</code> 与 Message Batches 时会被拒绝——而且改思考设置会改变缓存键，这类请求需要冷切换或从第 1 轮就开 1 小时缓存。你的 harness 必须把上一轮请求体存大约 30 分钟。开发者收工之后的心跳是白发的：Requesty 的重放里，43% 到 52% 的长会话在心跳上花的钱比省下的还多，尽管全量编程支出净降了 8% 到 9%。心跳是组合层面的赌注，不是每会话都赢的保证。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">结构性限制：缓存只在前缀完全相同时命中——缓存区域里放时间戳会改变前缀哈希、杀死命中，所以 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 要放在最后一个不变的块上。一轮新增超过 20 个块可能把早期条目甩出窗口，再加一个断点可修。最小可缓存 prompt（Claude 5.5 是 512 token、GPT-5.6 及以后是 1,024 token）意味着很短的 prompt 根本不进缓存。研究本身的说明：TTL 互换重放假设每次超 TTL 都会未命中，所以 5 分钟 Claude 的估计（27.5%）高于实测（23.1%）——重放数字看方向，实测数字才是事实。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>长编程会话是计时器复利的地方。</strong> 跑满一小时以上的对话占总支出的约 80%。暂停损失的中位数随会话长度上升：15–60 分钟会话 2.4%，1–4 小时 17.9%，4–24 小时 22.4%，24 小时以上 27.7%（Claude）。短会话几乎不受影响——15 分钟以内，两家的暂停损失中位数都是 0%。如果你的团队整天泡在多小时的 Claude Code 线程里，TTL 就是一条预算线；如果用量只是快速问答，它就是噪声。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>团队预算。</strong> 按 20 个工作日、每天 4 次 5–30 分钟暂停摊开：Sonnet 5.5 每人每月多花约 $23，GPT-6.1 Sol 约 $0.66，Opus 5.5 每位开发者每月约 $69——20 人团队每月约 $1,380。休息频率减半，20 人 Opus 5.5 团队每月仍要为半小时以内的休息付约 $690。同一张 $2/$10 价目表，走了不同的时钟。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>编程 agent 开发者。</strong> 如果你在做编程 agent，短任务与子 agent 保持 5 分钟，主线程过 5 轮后加上按深度设限的 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> keep-alive 排程。<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens: 0</code> 不支持或存不住状态的地方，就在 5 分钟未命中后的第一轮冷切换到 1 小时——绝不要在 Anthropic API 或 Vertex 的热 5 分钟缓存上中途升级。如果你跑的是一整支 agent 舰队，把 usage 字段接进成本监控：长线程上 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_creation_input_tokens</code> 一飙升，就是暂停账单在报数；用 <a href="https://n8n.io/" class="text-blue-600 hover:underline">n8n</a> 这类自动化工具盯着用量导出、超阈值就告警，修法就能赶在下一张发票之前落地，而不是之后。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">最便宜的 Claude 不是标价最低的那个，而是你回来时缓存还热着的那个。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对大多数团队，正确的配置很无聊：短线程保持 5 分钟默认，主线程过 5 轮后加上按深度设限的 keep-alive 心跳，1 小时 TTL 只留给已知会跑很久的会话——从第 1 轮就设定，绝不在热缓存上中途切换。这套组合能追回 23.1% 里的大部分，又不用为 76% 的 5 分钟内结束的对话交 2.0 倍的税。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">而最干净的修法在厂商那边：把默认缓存 TTL 和输入输出价格印在同一行，或者允许 1 小时写延长热的 5 分钟条目、而不是按 2.0 倍重建。在那之前，请把缓存寿命当作每个编程 agent 预算里的一级科目——计时器已经在按这个科目向你收费了。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最后核验：2026 年 12 月 4 日。价格与 TTL 行为来自 Anthropic 与 OpenAI 官方文档；用量数据来自 Requesty 2026 年 12 月 1 日发表的 30 天研究。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Claude 的提示词缓存能活多久？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">默认 5 分钟，从写入或读取该缓存条目的请求开始时算起，每次读都会重新计时 5 分钟。另有 1 小时选项，缓存写按输入价的 2 倍而不是 1.25 倍收费。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">GPT 的提示词缓存能活多久？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">GPT-5.6 及以后默认最低 30 分钟，写按 1.25 倍收费；Responses API 有 12 小时选项，按 2.5 倍。Requesty 数据里 GPT-6.1 Sol 撑到约 29 分钟、31 到 33 分钟消失。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Claude 编程 agent 在重建缓存上花多少钱？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Requesty 30 天的 Claude Code、OpenCode、Codex、Pi、Kilo 流量里，5 分钟以上暂停后的缓存重建占 Claude 账单的 23.1%、GPT 账单的 9.3%。只看 5 到 30 分钟的暂停，是 15.2% 对 0.8%。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Claude 对话中途能切换到 1 小时缓存吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Anthropic API 与 Vertex AI 上实测：对热的 5 分钟缓存发带 1 小时标记的新一轮，读到 0 个 token、整个 prompt 按 1 小时价格重写。从第一轮就设定 1 小时 TTL，或在 5 分钟以上暂停后的第一轮切换——那时缓存反正已经没了。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">什么是提示词缓存的 keep-alive 心跳？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">用户空闲时，大约每 4.5 分钟把上一轮请求以 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> 设为 0 再发一次。API 读缓存前缀、不返回输出 token、重启缓存计时器。Requesty 的重放里，按会话深度设限的心跳把 Claude 编程账单净省了约 8% 到 9%。</p>
+`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>
