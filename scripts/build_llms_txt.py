@@ -23,6 +23,7 @@ import re
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from typing import Dict, List, Tuple
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +38,7 @@ SITE = "https://apirank.vip"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 
-def parse_sitemap(path: Path) -> list[str]:
+def parse_sitemap(path: Path) -> List[str]:
     """Return list of all <loc> URLs from sitemap, in source order."""
     tree = ET.parse(path)
     root = tree.getroot()
@@ -45,7 +46,7 @@ def parse_sitemap(path: Path) -> list[str]:
 
 
 # ─── URL classification ────────────────────────────────────────────────────────
-def normalize(url: str) -> tuple[str, str]:
+def normalize(url: str) -> Tuple[str, str]:
     """Strip trailing slash + drop /zh/ prefix → (lang, path).
 
     >>> normalize("https://apirank.vip/zh/tutorials/foo/")
@@ -136,7 +137,7 @@ SUMMARY = {
 
 
 # ─── Build per-language content ───────────────────────────────────────────────
-def build(lang: str, all_urls: list[str]) -> str:
+def build(lang: str, all_urls: List[str]) -> str:
     # Filter URLs for this language
     if lang == "en":
         # English or language-neutral (i.e., /about/, /contact/, etc.)
@@ -146,14 +147,14 @@ def build(lang: str, all_urls: list[str]) -> str:
         urls = [u for u in all_urls if u.replace(SITE, "", 1).startswith("/zh/")]
 
     # Group by category
-    buckets: dict[str, list[tuple[str, str]]] = {}
+    buckets: Dict[str, List[Tuple[str, str]]] = {}
     for url in urls:
         _, path = normalize(url)
         cat = categorize(path)
         buckets.setdefault(cat, []).append((path, url))
 
     # Sort each bucket: index pages first, then alphabetical
-    def sort_key(item: tuple[str, str]) -> tuple[int, str]:
+    def sort_key(item: Tuple[str, str]) -> Tuple[int, str]:
         path, _ = item
         return (1 if is_index(path) else 0, path)
 
@@ -164,7 +165,7 @@ def build(lang: str, all_urls: list[str]) -> str:
     section_order = ["Core", "Tutorials", "Providers", "Comparisons", "Use Cases", "Other"]
     present_sections = [s for s in section_order if buckets.get(s)]
 
-    lines: list[str] = []
+    lines: List[str] = []
     # H1 (required)
     title = "API Rank" if lang == "en" else "APIRank - AI API 价格对比与深度测评"
     lines.append(f"# {title}")
