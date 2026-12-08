@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'databricks-foundation-model-apis-review-2026';
+const zhTitle = "Databricks 基础模型 API 评测 2026";
+const zhDescription = "Databricks 按 token 出租 Llama、GPT-OSS、Kimi K3.1 Pro、GLM 等模型，按 DBU 而非美元计价。本文算清价格、列出模型，并说明湖仓治理值不值得买单。";
+const date = '2026-12-08';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/databricks-foundation-model-apis-review-2026/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/databricks-foundation-model-apis-review-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Databricks 基础模型 API 评测 2026",
+  "description": "Databricks 按 token 出租 Llama、GPT-OSS、Kimi K3.1 Pro、GLM 等模型，按 DBU 而非美元计价。本文算清价格、列出模型，并说明湖仓治理值不值得买单。",
+  "datePublished": "2026-12-08",
+  "dateModified": "2026-12-08",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/databricks-foundation-model-apis-review-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "教程",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Databricks 基础模型 API 评测 2026",
+      "item": "https://apirank.vip/zh/tutorials/databricks-foundation-model-apis-review-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Databricks Foundation Model APIs 怎么计费？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按 DBU，不按美元。每个模型都有公布的每百万 token DBU 费率——例如 Kimi K3.1 Pro 是输入 28.571、输出 142.857 DBU——你的美元价等于费率乘以你合同里的每 DBU 美元价。定价页以 $0.07/DBU（AWS 美国东部）作示例，换算后 Kimi K3.1 Pro 是输入 $2.00、输出 $10.00/百万 token。真实费率取决于云厂商、区域与平台档位。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "有免费额度吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "没有按月返还的免费额度。有一个 14 天试用、最高 $400 免费额度、无需信用卡，Foundation Model Serving 的调用可以从试用额度里扣。试用结束后每个 token 都要计费。Databricks 还有一个带每日上限的 Free Edition（免费版），但那不是 Foundation Model APIs 的免费额度。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能调哪些模型？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "公开按 token 计费表上有 18 个模型，包括 Llama 3.3 70B、Llama 4 Maverick、GPT-OSS-120B 与 20B、Kimi K3.1 Pro 与 K3、GLM-5.2、5.3 与 5.3 Flash、DeepSeek V4.1 Flash、Qwen 3.5 122B、Gemma 3 12B 与三个向量模型。通过 Unity Gateway 与 ADI Services，闭源前沿模型也可以用服务名调用——GPT-6.2 Astra 与 Sol、Gemini 4 Neon 与 Carbon、Claude Fable 5.2、Amazon Ergo 1.0——但它们在 Databricks 的价格不公开，使用需要资格。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能用 OpenAI 客户端吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "能。base_url 指向 https://<workspace-host>/serving-endpoints，model 传端点名，例如 databricks-meta-llama-3-3-70b-instruct。REST 形式是 POST /serving-endpoints/{name}/invocations，带 Databricks bearer token。函数调用与结构化输出均为 OpenAI 兼容。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "中国大陆能用吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不能直接用。Databricks 自家的 Designated Services 表把按 token 计费的 Foundation Model APIs 在中国大陆一栏标为不可用；Asia Geo 的流量在日本、韩国或新加坡处理，服务中国大陆用户的部署要走海外 workspace。APIRank 没有实测跨境延迟。 ---"
+      }
+    }
+  ]
+};
+
+const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Databricks 基础模型 API 评测 2026</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Databricks 不是模型实验室，它是一家数据平台公司——湖仓（lakehouse）公司。而 Foundation Model APIs，就是一家数据平台开始卖推理的样子：按 token 计费、调用别人的模型、从你的 Databricks workspace 里直接访问、用 DBU（Databricks Unit）而不是美元结算。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最后一句就是全文的关键。模型都很眼熟——Llama 3.3 70B、GPT-OSS-120B、Kimi K3.1 Pro、GLM-5.3、DeepSeek V4.1 Flash、Qwen 3.5——换算后的价格也平平无奇。真正特别的是包装：一个账单、一个网关、一套治理，外加每个价格都要再乘一次。你的数据本来就在 Databricks 上，包装就是产品本身；如果不在，包装就是一笔税。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">本文评测的是按 token 计费档，也就是新买家真正会摸到的那一档。Databricks 另外还卖 Priority 按 token 计费、预留吞吐（Provisioned Throughput）与批量推理（Batch Inference）；闭源前沿模型——GPT-6.2、Gemini 4、Claude Fable 5.2——走另一条叫 ADI Services 的通道，价格不公开。下文所有价格均取自 Databricks 自家定价页，2026 年 12 月 8 日读取，按页内示例汇率换算。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Databricks 不用美元定价，用 DBU——Databricks Unit。你的美元价等于 DBU 费率乘以你合同里的每 DBU 美元价。定价页明确用 $0.07/DBU 作示例（AWS 美国东部北弗吉尼亚），本节所有美元数字都按这个示例价换算，请把它当作页内的算术，而不是报价：真实费率随云厂商、区域与平台档位而变。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">定价页自己的算例：Kimi K3 输入 42.857 DBU/百万 token，所以 $0.07 × 42.857 = $3.00/百万输入 token。</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">模型</th><th class="px-4 py-3 text-left">输入（DBU/百万 token）</th><th class="px-4 py-3 text-left">输入 $/百万 token</th><th class="px-4 py-3 text-left">输出（DBU/百万 token）</th><th class="px-4 py-3 text-left">输出 $/百万 token</th><th class="px-4 py-3 text-left">缓存读（$/百万 token）</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">Kimi K3.1 Pro</td><td class="px-4 py-3">28.571</td><td class="px-4 py-3">$2.00</td><td class="px-4 py-3">142.857</td><td class="px-4 py-3">$10.00</td><td class="px-4 py-3">$0.20</td></tr>
+<tr><td class="px-4 py-3">Kimi K3</td><td class="px-4 py-3">42.857</td><td class="px-4 py-3">$3.00</td><td class="px-4 py-3">214.286</td><td class="px-4 py-3">$15.00</td><td class="px-4 py-3">$0.30</td></tr>
+<tr><td class="px-4 py-3">GLM-5.2、5.3</td><td class="px-4 py-3">20.000</td><td class="px-4 py-3">$1.40</td><td class="px-4 py-3">62.857</td><td class="px-4 py-3">$4.40</td><td class="px-4 py-3">$0.26</td></tr>
+<tr><td class="px-4 py-3">GLM-5.3 Flash</td><td class="px-4 py-3">2.143</td><td class="px-4 py-3">$0.15</td><td class="px-4 py-3">7.143</td><td class="px-4 py-3">$0.50</td><td class="px-4 py-3">$0.03</td></tr>
+<tr><td class="px-4 py-3">DeepSeek V4.1 Flash</td><td class="px-4 py-3">4.286</td><td class="px-4 py-3">$0.30</td><td class="px-4 py-3">17.143</td><td class="px-4 py-3">$1.20</td><td class="px-4 py-3">$0.007</td></tr>
+<tr><td class="px-4 py-3">Qwen 3.5 122B</td><td class="px-4 py-3">3.143</td><td class="px-4 py-3">$0.22</td><td class="px-4 py-3">31.429</td><td class="px-4 py-3">$2.20</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">Llama 4 Maverick</td><td class="px-4 py-3">7.143</td><td class="px-4 py-3">$0.50</td><td class="px-4 py-3">21.429</td><td class="px-4 py-3">$1.50</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">Llama 3.3 70B</td><td class="px-4 py-3">7.143</td><td class="px-4 py-3">$0.50</td><td class="px-4 py-3">21.429</td><td class="px-4 py-3">$1.50</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">Qwen 3 80B Instruct</td><td class="px-4 py-3">2.143</td><td class="px-4 py-3">$0.15</td><td class="px-4 py-3">17.143</td><td class="px-4 py-3">$1.20</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">GPT-OSS-120B</td><td class="px-4 py-3">2.143</td><td class="px-4 py-3">$0.15</td><td class="px-4 py-3">8.571</td><td class="px-4 py-3">$0.60</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">Gemma 3 12B</td><td class="px-4 py-3">2.143</td><td class="px-4 py-3">$0.15</td><td class="px-4 py-3">7.143</td><td class="px-4 py-3">$0.50</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">Llama 3.1 8B</td><td class="px-4 py-3">2.143</td><td class="px-4 py-3">$0.15</td><td class="px-4 py-3">6.429</td><td class="px-4 py-3">$0.45</td><td class="px-4 py-3">—</td></tr>
+<tr><td class="px-4 py-3">GPT-OSS-20B</td><td class="px-4 py-3">1.000</td><td class="px-4 py-3">$0.07</td><td class="px-4 py-3">4.286</td><td class="px-4 py-3">$0.30</td><td class="px-4 py-3">—</td></tr>
+</tbody>
+</table>
+
+<div class="my-6 overflow-x-auto">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="How Databricks DBU pricing converts to dollars per million tokens">
+  <rect x="1" y="1" width="638" height="228" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="320" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">From DBUs to dollars: two multiplications</text>
+  <rect x="30" y="60" width="160" height="64" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="110" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">DBU rate</text>
+  <text x="110" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">per 1M tokens</text>
+  <text x="205" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#2563eb">×</text>
+  <rect x="240" y="60" width="160" height="64" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="320" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">$ per DBU</text>
+  <text x="320" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">your contract</text>
+  <text x="415" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#2563eb">=</text>
+  <rect x="450" y="60" width="160" height="64" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="530" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">$ per 1M tokens</text>
+  <text x="530" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">what you actually pay</text>
+  <rect x="30" y="150" width="580" height="52" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="320" y="172" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#0f172a">Worked example from Databricks' own pricing page:</text>
+  <text x="320" y="192" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#0f172a">Kimi K3 input: 42.857 DBU × $0.07 = $3.00 / MTok</text>
+</svg>
+</div>
+
+<p class="text-gray-700 leading-relaxed my-4">两点值得注意。第一，最便宜的几档是真的便宜：GPT-OSS-120B 输入 $0.15、输出 $0.60；GLM-5.3 Flash 输入 $0.15、输出 $0.50。第二，Kimi K3.1 Pro 的价格与 Moonshot 官网完全一致——输入 $2.00、输出 $10.00、缓存读 $0.20——也就是说 Databricks 在旗舰模型上没有加价，它收的是包装的钱。另外注意，缓存读只在表格列出的模型上有价；Llama 与 GPT-OSS 各行根本没有缓存价，是没有缓存还是没有折扣，定价页没有说明。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">按 token 计费之外还有三种计费方式。Priority 按 token 计费是按请求开通的优先通道，价格约为标准价的 1.75 倍——Kimi K3.1 Pro 是输入 50.000、输出 250.000 DBU，对比标准的 28.571 与 142.857——优先请求在标准队列之前准入。预留吞吐（Provisioned Throughput）按小时包专用容量，以 50 个模型单元为步长：Llama 3.3 70B 按需价 85.714 DBU/小时，按示例价约 $6.00/小时；最新伙伴模型有一月预留价 142.857 DBU/小时，定价页自己的算例把 GLM-5.3 定为一月预留 $10.00/小时、三月预留 $9.00/小时。批量推理（Batch Inference）按模型按小时计费、不按 token：Llama 3.3 70B 是 85.714 DBU/小时，GPT-OSS-120B 是 71.429，分别约 $6.00 与 $5.00/小时。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">还有一处附加费要注意：定价页上标 ⌖ 的模型——Kimi K3.1 Pro 与 Kimi K3——开启区域处理（数据驻留）时 DBU 费率上浮 10%。而闭源模型的价格是一片空白：GPT-6.2 Astra 与 Sol、Gemini 4 Neon 与 Carbon、Claude Fable 5.2 等都通过 ADI Services 提供，Databricks 不公布它们的按 token 价格，文档只说请联系客户团队了解资格与定价细节。仅供参考：OpenAI 自家给 GPT-6.2 Astra 的标价是输入 $8、输出 $40/百万 token——那是 OpenAI 的价，不是 Databricks 的价，不能据此推断 Databricks 会收多少。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">价格核验于 2026 年 12 月 8 日。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">没有按月返还的免费额度，只有一个试用：Databricks 宣传 14 天试用、最高 $400 免费额度、无需信用卡，Foundation Model Serving 的调用可以从试用额度里扣。按示例价算，$400 大约能买 4,000 万个 Kimi K3.1 Pro 输出 token，或约 8 亿个 GLM-5.3 Flash 输出 token——够认真评估服务，不够跑一个产品。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">试用结束后每个 token 都要计费。Databricks 还有一个带每日用量上限的 Free Edition（免费版），但那是平台档位，不是 Foundation Model APIs 的免费额度——不要拿它做预算。实际的免费测试办法就是试用：注册，把 OpenAI 客户端指向一个按 token 计费的端点，用自己的真实提示词把额度烧掉，在第 14 天之前做决定。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Databricks 公布的是限额，不是速度。它的 Foundation Model APIs 文档里没有任何首 token 延迟（TTFT）与每秒 token 数的数字——没法跟 Groq 或 Cerebras 比，也没法据此做延迟预算。它公布的、而且异常详细的，是限速阶梯。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">在企业级 workspace 档位，大多数开源模型起步为每分钟 100 万输入 token、10 万输出 token、每小时 36 万次请求。最新的伙伴模型——Kimi K3.1 Pro 与 K3、GLM-5.3 与 5.3 Flash、DeepSeek V4.1 Flash——输入起步更高，为每分钟 200 万，但输出只有每分钟 4 万，每小时 7,200 次请求。老款 GLM 5.2 是 20 万与 2 万。伙伴模型可再申请两档更高的配额：Tier 2 为每分钟输入 1,000 万、输出 100 万；Tier 3 为每分钟输入 2,000 万、输出 200 万。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">实际使用中有两个机制很关键。第一，最严格的那项限额随时生效——输入、输出或每小时请求数，哪项先撞线就返回 429。第二，Databricks 在准入前会预留输出额度：如果你设了 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code>，它会先按这个数占用你的输出限额，生成结束后再把差额返还。<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">max_tokens</code> 设得远高于实际需要，等于自己给自己限流。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对延迟敏感的工作，Databricks 自己的答案是 Priority 按 token 计费——同一共享池、优先于标准流量准入，价格约 1.75 倍——或者预留吞吐，也就是完全不排队的专用容量。如果延迟是决定因素，老实办法是在试用期内自己对按 token 计费的端点跑一次探测、实测首 token 延迟；厂商给的是测量的工具，不是数字本身。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">按 token 计费的名单横跨 17 行定价表、共 18 个模型：上表中的对话模型，加上 TypeSafe AI 托管的 OpenJev（Qwen 3.5 4B），以及三个向量模型——GTE Large、BGE Large、Qwen3-Embedding-0.6B。最新的名字是中国旗舰：Kimi K3.1 Pro、GLM-5.3、DeepSeek V4.1 Flash、Qwen 3.5 122B。限额页列出的模型比定价页还多——Amazon Ergo 1.0、Grok 4.6 与 4.7 都在其中——也就是说目录比 DBU 表更宽，DBU 表是价目表，不是目录。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">然后是第二份名单，在 Unity Gateway 后面。通过 ADI Services，Databricks 也提供闭源前沿模型：OpenAI 的 GPT-6.2 Astra 与 Sol、GPT-6.1 Terra 与 Sol、GPT-6 Sol、Luna、Astra；Google 的 Gemini 4 Neon、Hydrogen、Carbon、Argon；Anthropic 的 Claude Fable 5.2、5.1、5，以及 Sonnet 5.5 与 Opus 5.5。这些模型用服务名调用——<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">system.ai.gpt-6-2-astra</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">system.ai.claude-fable-5-2</code>、<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">system.ai.amazon-ergo-1-0</code>——走 Unity Gateway，不用端点名，且只在你的 workspace 有资格时可用。本周本站刚评测过的 Amazon Ergo 也在这份名单里。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">调用方式刻意做得无聊，这正是卖点。OpenAI 客户端直接可用，把端点名当作 model 传入即可：<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">base_url</code> 指向 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">https://&lt;workspace-host&gt;/serving-endpoints</code>，model 传 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">databricks-meta-llama-3-3-70b-instruct</code>。REST 形式是 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">POST /serving-endpoints/{name}/invocations</code>，带 bearer token。Databricks Python SDK、MLflow Deployments SDK、Serving 界面与 AI Playground 用的都是同一批端点。在 notebook 或集群里，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">pip install databricks-openai</code> 即可得到一个已配好鉴权的 OpenAI 客户端。</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl -X POST https://<workspace-host>/serving-endpoints/databricks-meta-llama-3-3-70b-instruct/invocations \\
+  -H "Authorization: Bearer $DATABRICKS_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"messages": [{"role": "user", "content": "用三点总结本季度。"}], "max_tokens": 200}'</code></pre>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>from openai import OpenAI
+
+client = OpenAI(
+    api_key="dapi...",  # Databricks 个人访问令牌
+    base_url="https://<workspace-host>/serving-endpoints",
+)
+resp = client.chat.completions.create(
+    model="databricks-meta-llama-3-3-70b-instruct",
+    messages=[{"role": "user", "content": "用三点总结本季度。"}],
+    max_tokens=200,
+)
+print(resp.choices[0].message.content)</code></pre>
+
+<div class="my-6 overflow-x-auto">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="210" viewBox="0 0 640 210" role="img" aria-label="Request path from client through Unity Gateway to a Foundation Model APIs endpoint">
+  <rect x="1" y="1" width="638" height="208" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="320" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">One request, one gateway, one bill</text>
+  <rect x="24" y="70" width="120" height="56" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="84" y="94" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Your client</text>
+  <text x="84" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">OpenAI SDK / curl / SQL</text>
+  <text x="156" y="102" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#2563eb">→</text>
+  <rect x="180" y="70" width="150" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="255" y="94" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Unity Gateway</text>
+  <text x="255" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">limits · budgets · guardrails</text>
+  <text x="342" y="102" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#2563eb">→</text>
+  <rect x="366" y="70" width="130" height="56" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="431" y="94" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Foundation</text>
+  <text x="431" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Model APIs endpoint</text>
+  <text x="508" y="102" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#2563eb">→</text>
+  <rect x="520" y="70" width="96" height="56" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="568" y="94" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Model</text>
+  <text x="568" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Llama · Kimi · GLM</text>
+  <text x="320" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Closed frontier models (GPT-6.2, Gemini 4, Claude Fable) join via ADI Services — same gateway, separate eligibility.</text>
+  <text x="320" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Billed in DBUs; audit trail and usage per team included.</text>
+</svg>
+</div>
+
+<p class="text-gray-700 leading-relaxed my-4">函数调用（Function Calling）与结构化输出在 Foundation Model APIs 内均为 OpenAI 兼容；Databricks 托管的 Claude 模型支持用 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">cache_control</code> 做提示缓存。上下文窗口在关键处给得很足：GLM-5.3 最高 1,048,576 token，Qwen 3.5 122B 为 256K，GPT-OSS 模型为 128K。单次回复的最大输出同样参差很大——Kimi K3.1 Pro 最高 1,048,576 输出 token，DeepSeek V4.1 Flash 为 384,000，GPT-OSS 模型为 25,000，Llama 3.3 70B 与 Llama 4 Maverick 为 8,192——做长生成之前先查限额页，别默认都能放得下。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">没有任何一家独立 API 厂商能复制的，是湖仓集成。AI Functions 让你直接在 SQL 里调模型：<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ai_query()</code> 对 Delta 表做推理，于是 RAG 流水线或批量分类任务就是一条查询，不是一个服务。批量推理按表走、按小时计费。而所有请求都经过 Unity Gateway——限额、预算、护栏、按团队统计用量、留审计记录。对一家数据已经跑在 Databricks 上的公司来说，这就是一个厂商、一个账单、一套访问控制，不用再轮换第二把 API 密钥。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">DBU 是第一处限制，也是最耗时间的一处。一个要乘两次才能算出来的价格——DBU 费率乘以你合同里的每 DBU 美元价——一眼看不出贵贱，而本文用的 $0.07 只是定价页的示例价，不是报价。你 workspace 的真实每 DBU 美元价取决于云厂商、区域与平台档位，Databricks 没有公布统一数字。先按定价页做预算，定量之前再去自己的账单控制台确认。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第二处限制是闭源模型的价格空白。大多数团队真正想要的是前沿模型，而它们在 Databricks 的价格不公开、可用性要过 ADI 资格，有的甚至只能走 Unity Gateway、根本没有 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">databricks-*</code> 端点——Gemini 4 Neon 与 Claude Fable 5.2 就不能作为端点调用。如果你的用例就是 GPT-6.2 或 Claude Fable，你买的是一场资格谈话，不是一把 API 密钥。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第三，共享池是尽力而为。按 token 计费的端点在高负载下会返回 429，而 Databricks 给出的解法只有两条：1.75 倍价格的 Priority 通道，或按小时计费的预留吞吐。标准档没有延迟 SLA，也没有公布的速度数字可供追责。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第四，一些事后才咬人的细节。Kimi K3.1 Pro、Kimi K3、GLM-5.3、Qwen 3.5 122B 与 DeepSeek V4.1 Flash 的推理常开——每次请求都要付推理 token，没有关闭开关。Claude Fable 5.2 的提示与回复会保留 30 天用于信任与安全，退出保留就等于不能用这个模型。而 Databricks 自家的开源模型 DBRX，根本没有出现在当前的按 token 计费定价表里。注册还意味着要开 workspace、配令牌、进一个平台——没有那种只拿 API 密钥就能跑的周末项目路径。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最后是中国访问。Databricks 自家的 Designated Services 表把按 token 计费的 Foundation Model APIs 在中国大陆一栏标为不可用；Asia Geo 的流量在日本、韩国或新加坡处理。服务中国大陆用户的部署要走海外 workspace，APIRank 没有实测跨境延迟。预算里要留代理或加速器的位置，不要默认美国的延迟数字在中国大陆同样成立。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">湖仓原生 RAG 是第一个、也是最顺理成章的用例。向量化、向量检索与 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ai_query()</code> 都和数据在同一个平台里，于是对 Delta 表做检索的流水线不需要自己再搭向量库，也不需要 ETL 任务去喂它。GTE Large 每百万 token $0.13、BGE Large $0.10，向量化的成本几乎可以忽略；生成环节用 GPT-OSS-120B，输入 $0.15、输出 $0.60。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">受治理的企业网关是第二个。一个 Unity Gateway、一套预算与护栏、按团队统计用量，开源与闭源模型都在同一套访问控制后面。一家已经通过 Databricks 审计一切的公司，不用再过第二家厂商的评审、签第二份合同、轮换第二把密钥，就能用上模型。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">按表批量推理是第三个。对百万行表做分类、给积压的支持工单写摘要，这类活是 AI Functions 的任务，按小时计费，而不是拿脚本去撞按 token 计费端点、撞上新模型的每小时 7,200 次请求上限。GPT-OSS-120B 或 Llama 3.3 70B 的批量端点每小时约 $5.00 至 $6.00，批量活按小时算通常比按 token 算便宜。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">以及自动化场景，也就是大多数小团队真正第一次碰到 Databricks 的地方：数据落进表里，工作流调一次服务端口，结果发到 Slack、Notion 或 CRM，全程不用打开 notebook。Databricks 的端点就是普通 HTTPS，自动化工具用 HTTP 节点就能调——n8n（<a href="https://n8n.io/" class="text-blue-600 hover:underline">https://n8n.io/</a>）既有 HTTP Request 节点也有 Databricks 节点，正好是这个形状，免费试用就够在两个账单变大之前把流程跑通。（联盟备注：APIRank 的 n8n 合作申请待批，上面是 plain 官方链接，追踪链接下来后再换。）做的时候把花销账记在看得见的地方——Notion（<a href="https://www.notion.com/" class="text-blue-600 hover:underline">https://www.notion.com/</a>）里每个模型一页，写上 DBU 费率、你合同里的每 DBU 美元价、换算后的每百万 token 美元价，月底就不会被两次乘法吓到。（联盟备注：APIRank 的 Notion 合作申请待批，上面是 plain 官方链接，追踪链接下来后再换。）</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">当你的数据已经在 Databricks 上，或者一个受治理的网关比最便宜的按 token 价格更重要时，Databricks Foundation Model APIs 就是合适的选择。开源模型名单是新的，换算后的价格公道，OpenAI 兼容的 API 意味着不用写新客户端代码，Unity Gateway 与 AI Functions 是独立厂商很难复制的东西。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">当你想要美元标价、想要前沿模型的公开价格，或者想要一把不带 workspace 的 API 密钥时，选直接厂商或聚合器。OpenRouter 按厂商自己的价格卖 GPT-6.2 Astra，中间没有 DBU；Moonshot 卖 Kimi K3.1 Pro 就是 $2.00 与 $10.00，和 Databricks 收的一样，还不用先加入一个平台。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">不要为了模型选 Databricks。它按 token 计费名单上的每个模型，在别处都有，而且通常同价或更便宜。为了包装选它——治理、湖仓、单一账单——而且只有当包装值得在每个价格上再乘一次时才选。跑一遍试用，把 $400 烧在自己的提示词上，让自己的账单做决定。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Databricks Foundation Model APIs 怎么计费？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">按 DBU，不按美元。每个模型都有公布的每百万 token DBU 费率——例如 Kimi K3.1 Pro 是输入 28.571、输出 142.857 DBU——你的美元价等于费率乘以你合同里的每 DBU 美元价。定价页以 $0.07/DBU（AWS 美国东部）作示例，换算后 Kimi K3.1 Pro 是输入 $2.00、输出 $10.00/百万 token。真实费率取决于云厂商、区域与平台档位。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">有免费额度吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">没有按月返还的免费额度。有一个 14 天试用、最高 $400 免费额度、无需信用卡，Foundation Model Serving 的调用可以从试用额度里扣。试用结束后每个 token 都要计费。Databricks 还有一个带每日上限的 Free Edition（免费版），但那不是 Foundation Model APIs 的免费额度。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">能调哪些模型？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">公开按 token 计费表上有 18 个模型，包括 Llama 3.3 70B、Llama 4 Maverick、GPT-OSS-120B 与 20B、Kimi K3.1 Pro 与 K3、GLM-5.2、5.3 与 5.3 Flash、DeepSeek V4.1 Flash、Qwen 3.5 122B、Gemma 3 12B 与三个向量模型。通过 Unity Gateway 与 ADI Services，闭源前沿模型也可以用服务名调用——GPT-6.2 Astra 与 Sol、Gemini 4 Neon 与 Carbon、Claude Fable 5.2、Amazon Ergo 1.0——但它们在 Databricks 的价格不公开，使用需要资格。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">能用 OpenAI 客户端吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">能。<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">base_url</code> 指向 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">https://&lt;workspace-host&gt;/serving-endpoints</code>，model 传端点名，例如 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">databricks-meta-llama-3-3-70b-instruct</code>。REST 形式是 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">POST /serving-endpoints/{name}/invocations</code>，带 Databricks bearer token。函数调用与结构化输出均为 OpenAI 兼容。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">中国大陆能用吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">不能直接用。Databricks 自家的 Designated Services 表把按 token 计费的 Foundation Model APIs 在中国大陆一栏标为不可用；Asia Geo 的流量在日本、韩国或新加坡处理，服务中国大陆用户的部署要走海外 workspace。APIRank 没有实测跨境延迟。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">---</p>`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>
