@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'amazon-ergo-self-host-vs-bedrock-cost-2026';
+const zhTitle = "亚马逊 Ergo 1.1T：自部署还是走 Bedrock？";
+const zhDescription = "亚马逊首个开源权重模型，Bedrock 上每百万 token 输入 $1、输出 $3，权重免费下载。盈亏点在每天约 2.2 万次 agent 会话——账算给你看。";
+const date = '2026-12-08';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "亚马逊 Ergo 1.1T：自部署还是走 Bedrock？",
+  "description": "亚马逊首个开源权重模型，Bedrock 上每百万 token 输入 $1、输出 $3，权重免费下载。盈亏点在每天约 2.2 万次 agent 会话——账算给你看。",
+  "datePublished": "2026-12-08",
+  "dateModified": "2026-12-08",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "教程",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "亚马逊 Ergo 1.1T：自部署还是走 Bedrock？",
+      "item": "https://apirank.vip/zh/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Amazon Ergo 在 Bedrock 上多少钱？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Global 跨区域配置每百万输入 token $1、每百万输出 token $3，缓存输入 $0.03、缓存写 $1.25。US Geo 配置贵 10%。Flex 与 Batch 与 Standard 同价。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ergo 能免费跑吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "权重免费下载——Hugging Face 上的 MXFP4 是 626 GB，许可证允许商业使用。没有免费托管档；serving 要付 GPU 的钱，Bedrock 从第一个 token 就计费。AWS 新账户最高 $200（6 个月）的抵扣金可用于 Bedrock。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ergo 有多快？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bedrock 上 Trainium3 每秒输出 400 个以上 token，Turbo 模式最高每秒 2,200 token（限量预览，价格未公布）。自部署 SGLang 时，单流在 GB300 上每秒 378 token、Vera Rubin 上 655 token；峰值聚合吞吐每 GPU 每秒分別是 43,874 与 76,115 token。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ergo 比 Claude Opus 5.5 强吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "能力上不是——亚马逊自己的表也这么说。亚马逊内部软件工程基准上 Ergo 65.4 分，Opus 5.5 是 85.3；DeepSWE 上 Kimi K3.1 Pro 77.9%，Ergo 74.2%。Ergo 赢在每任务的成本与速度：亚马逊称平均 14.3 分钟、$1.41 一个任务，比 Opus 5.5 快 3.5 倍、成本十分之一。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "自部署 Ergo 要什么硬件？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "参考配置最少 4 块 GB300 单节点（完整布局 16 块），或 2 台 NVIDIA DGX Station（host-backed 专家权重）。MXFP4 检查点 626 GB，完整 BF16 是 2.22 TB。SGLang 首日支持，已发布 Docker 镜像与 cookbook recipe。"
+      }
+    }
+  ]
+};
+
+const zhBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">亚马逊 Ergo 1.1T：自部署还是走 Bedrock？</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">亚马逊以前从未发布过开源权重的前沿模型。2026 年 12 月 1 日，在 AWS re:Invent 上，它发布了第一个：Ergo，一个 1.1 万亿参数的混合专家模型，由亚马逊前沿模型研究团队（Amazon Frontier Model Research）打造，面向 agent 编程与长流程专业工作。权重可下载，同一天在 Bedrock 上线。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">同一个模型有两种跑法。付钱给亚马逊：Bedrock 上每百万输入 token $1、每百万输出 token $3。或者免费下载权重，只付自己跑模型用的 GPU 钱。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">两种都是首日可用的真选项——SGLang 首日即支持，模型能装进一个 8 卡节点。问题不在哪个能跑，而在哪个在你的量级下更便宜。答案取决于一个数字：每天约 2.2 万次 agent 会话。低于这个数，Bedrock 大胜；高于这个数，自己的 GPU 开始划算。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">本文用亚马逊公布的价格、SGLang 公布的 serving 数据和 2026 年 12 月的 GPU 租赁价算这笔账，并标出每一处数字是亚马逊自己的说法、而非独立实测。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo 在 Amazon Bedrock 上的模型 ID 是 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">amazon.ergo-1.0</code>，通过跨区域推理配置提供服务。有两种配置，美国专属的那种每项都贵 10%：</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">推理选项</th><th class="px-4 py-3 text-left">输入</th><th class="px-4 py-3 text-left">输出</th><th class="px-4 py-3 text-left">缓存读</th><th class="px-4 py-3 text-left">缓存写（30 分钟）</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">Global 跨区域，Standard</td><td class="px-4 py-3">$1.00 / MTok</td><td class="px-4 py-3">$3.00 / MTok</td><td class="px-4 py-3">$0.03 / MTok</td><td class="px-4 py-3">$1.25 / MTok</td></tr>
+<tr><td class="px-4 py-3">US 跨区域，Standard</td><td class="px-4 py-3">$1.10 / MTok</td><td class="px-4 py-3">$3.30 / MTok</td><td class="px-4 py-3">$0.033 / MTok</td><td class="px-4 py-3">$1.375 / MTok</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">Flex 与 Batch 档的 Ergo 价格与 Standard 相同——至少在发布时，用批量推理没有折扣。价格核实于 2026 年 12 月 8 日，以亚马逊 12 月 1 日公告为准，经三处独立来源转录交叉核对；AWS 定价页本身能打开，但价格表是动态渲染的。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对 agent 来说，关键数字是缓存读的价格：每百万 token $0.03，读缓存前缀比冷读便宜 97%。一个 agent 每步都重发 10 万 token 的仓库上下文，冷读要 $0.10，热读只要 $0.003。把这段前缀写进缓存一次要 $0.125，复用第二次就回本。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">$1 / $3 是什么水平？Claude Opus 5.5 在 Anthropic API 上是 $4 输入、$20 输出——输入贵 4 倍，输出贵近 7 倍。Claude Sonnet 5.5 是 $2 / $10，Kimi K3.1 Pro 也是 $2 / $10。Ergo 是发布时主流云上最便宜的前沿级编程模型，差距明显。这就是它的全部卖点：不是最聪明的模型，而是能把活干完的最便宜的那个。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">算一次具体会话就清楚了。一次编程 agent 会话：10 万输入 token——其中 80% 是已缓存的仓库前缀——加 2 万输出 token，走 Global 配置：</p>
+
+<ul class="list-disc pl-6 my-4 text-gray-700 leading-relaxed space-y-2"><li>缓存输入：80,000 x $0.03 / MTok = $0.0024</li>
+<li>新输入：20,000 x $1.00 / MTok = $0.02</li>
+<li>输出：20,000 x $3.00 / MTok = $0.06</li>
+<li><strong>合计：每次会话 $0.0824</strong>（首次把前缀写进缓存另加 $0.125 一次性费用，复用 10 次摊下来每次 $0.0125）</li></ul>
+
+<p class="text-gray-700 leading-relaxed my-4">每天 1,000 次会话，Bedrock 上是每天 $82.40；每天 1 万次，$824；每天 2.5 万次，$2,060。记住这三个数，自部署那节会回来对照。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">价格核实于 2026 年 12 月 8 日。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo 没有托管免费档。没有注册赠金，没有每天免费请求数，Bedrock 上也没有免费模型。免费的是权重本身：MXFP4 检查点可以从 Hugging Face 免费下载，遵循 Amazon Ergo Open-Weights License，允许商业使用、微调、修改与再分发，但须遵守可接受使用政策。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">最接近免费额度的，是 AWS 新账户赠金：AWS Free Tier 给新用户最高 $200 抵扣金，6 个月有效，可用于 Bedrock。按每次会话 $0.0824 算，$200 能买约 2,400 次会话——够认真评估模型，不够跑一个产品。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">实话实说：免费档就是下载本身。下载之后的一切——GPU、存储、serving——都得自己付。光 MXFP4 检查点就 626 GB，MXFP8 是 1.17 TB，完整 BF16 是 2.22 TB，连 DSpark 推测解码用的 draft 模型都有 6.48 GB。先给下载与硬盘做预算，再算别的。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Bedrock 上，亚马逊称标准版 Ergo 在 Trainium3 上每秒输出 400 个以上 token。Turbo 模式跑在 Trainium3SR（Trainium3 加 SRAM 解码芯片）上，最高每秒 2,200 token，约 5 倍于标准版。Turbo 处于限量预览阶段，价格尚未公布，所以 2,200 这个数字是只有速度、没有价格的说法。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">自部署的速度有真实的第三方数字。SGLang 首日支持，LMArena 在 SemiAnalysis AgentX 编程 agent 轨迹上用 MXFP4 权重公布了 serving 实测：</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">硬件</th><th class="px-4 py-3 text-left">峰值吞吐</th><th class="px-4 py-3 text-left">单流速度</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">NVIDIA Vera Rubin NVL72</td><td class="px-4 py-3">76,115 tok/s/GPU</td><td class="px-4 py-3">655 tok/s</td></tr>
+<tr><td class="px-4 py-3">NVIDIA GB300 NVL72</td><td class="px-4 py-3">43,874 tok/s/GPU</td><td class="px-4 py-3">378 tok/s</td></tr>
+<tr><td class="px-4 py-3">NVIDIA B200</td><td class="px-4 py-3">29,539 tok/s/GPU</td><td class="px-4 py-3">292 tok/s</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">GB300 上，8 并发时测得最短 p90 首 token 延迟 0.374 秒，每用户每秒 221.5 token。这些是聚合吞吐数字，统计了处理过的全部 token（含缓存输入），描述的是一台多人繁忙的服务器，不是单个 prompt。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">对 agent 工作负载，有两个 serving 细节很关键。第一是前缀缓存：8 块 GB300 上四次 DeepSWE 运行的 39,553 次请求里，SGLang 前缀缓存命中率 99.04% 至 99.08%——多轮 agent 会话复用系统提示词、工具定义与仓库上下文，不用重复计算。第二是推测解码：已发布的 DSpark draft 模型平均每步接受约 2.9 个 token，单请求吞吐提升约 2 倍，延迟从每 token 8.70 毫秒降到 3.78 毫秒（已发布的 draft 检查点）。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">亚马逊自己的任务级说法：在取自亚马逊真实业务问题的留出评测里，Ergo 平均 14.3 分钟、$1.41 完成一个任务——亚马逊称这比 Kimi K3.1 Pro 快 50%、便宜约 10%，比 Claude Opus 5.5 快 3.5 倍、成本只有十分之一。这是亚马逊测自己的模型，不是独立基准，请按厂商说法看待。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo 是纯文本模型：1.1 万亿总参数，每 token 激活 550 亿，256 个路由专家（top-8）加 1 个共享专家，100 万 token 上下文（1,048,576），最长输出 128,000 token。为 agent 编程与专业工作而生，serving 栈也是按这个目标做的。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">工具调用是原生的。SGLang 自动选用 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ergo</code> 工具解析器，把工具调用解析进 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">message.tool_calls</code>。严格模式会把每次调用约束在已声明的工具与既定格式内，请求里设置 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">strict</code> 为 true 时还会强制校验 JSON-schema 参数。结构化输出走 xgrammar 的语法约束解码。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">推理始终开启。Ergo 每次都会推理，推理强度固定，用专用分隔符标注推理内容。推理返回在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning_content</code> 里，回复在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">content</code> 里。推理关不掉——每次请求都要付推理 token 的钱，这一点会进 Verdict 的成本账。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">100 万上下文是真实的 serving 能力，不是纸面数字：SGLang 用混合注意力设计服务完整窗口——48 层滑动窗口层加 16 层全局层——FP8 KV 缓存下 100 万 token 的序列约需 32 GiB KV，比全全局结构少四分之三。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">想改造模型的团队，RL 训练首日即通。Miles 首日支持 Ergo 的同地 LoRA RL；LMArena 在 16 块 GB300 上的验证里，DAPO-Math-17k 上 80 步 GRPO 把 rollout 奖励从 0.45 提升到 0.63，AIME 2024 pass@1 从 23.3% 提升到 33.3%。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">API 侧，Ergo 接入开发者已经在用的 agent 工具——Claude Code、Codex、Kiro、OpenCode——推理走 Bedrock，发布当天已进 Kiro。权重可以在 SageMaker AI 上用现成 recipe 定制。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">上手试只要两条命令。自部署时，SGLang 在 30000 端口提供 OpenAI 兼容接口（启动命令引自 LMArena 的 cookbook recipe）：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>SGLANG_DEEPEP_V2_NUM_MAX_DISPATCH_TOKENS_PER_RANK=4096 \\
+sglang serve \\
+  --model-path Amazon-FMR/Ergo \\
+  --tp-size 4 --ep-size 4 \\
+  --enable-shared-experts-attn-tp \\
+  --enable-fp32-lm-head \\
+  --mem-fraction-static 0.85 \\
+  --swa-full-tokens-ratio 0.03 \\
+  --max-running-requests 128 \\
+  --host 0.0.0.0 --port 30000</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">起来之后，同一个请求可以直接打本地接口：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl http://localhost:30000/v1/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "Amazon-FMR/Ergo",
+    "messages": [{"role": "user", "content": "Write a Python function that retries a failed HTTP request with exponential backoff."}],
+    "temperature": 1.0,
+    "max_tokens": 4096
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">走 Bedrock 时，同一个 prompt 用 Converse API 与 Global 跨区域配置（region 只是示例——Global 配置会在各区域间路由）：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import boto3
+
+client = boto3.client("bedrock-runtime", region_name="us-east-1")
+response = client.converse(
+    modelId="global.amazon.ergo-1.0",
+    messages=[{"role": "user", "content": [
+        {"text": "Write a Python function that retries a failed HTTP request with exponential backoff."}
+    ]}],
+    inferenceConfig={"maxTokens": 4096, "temperature": 1.0},
+)
+print(response["output"]["message"]["content"][0]["text"])</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">两条路都一样：自部署侧推理在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning_content</code>、回复在 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">content</code>；Bedrock 侧推理以内容块形式出现在响应里。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo 的短板与长处一样具体，其中三条会改变成本账。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第一，纯文本。Ergo 不能读图片、截图或图表。任何需要视觉的工作流——看截图做 UI 评审、读图表、多模态文档——都得再接一个模型。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第二，推理关不掉。推理强度固定，短而简单的问题也要付推理 token 的钱。一次性的问题与短补全，用更便宜的小模型反而更划算，哪怕 Ergo 的单价已经很低。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">第三，Turbo 没有价格。2,200 token/秒的模式处于限量预览，价格待公布。在亚马逊公布价格之前，别按 Turbo 做预算——唯一有价格的速度是标准版的每秒 400+ token。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">除此之外：US Geo 配置每项贵 10%，量大了很可观。权重很大——最少 626 GB，完整精度 2.22 TB——参考 serving 配置最少要 4 块 GB300 级别的节点，完整布局要 16 块。基准故事是亚马逊自己的：Ergo 在亚马逊报告的 7 项编程基准上均居美国开源权重模型第一，在全部开源权重模型中排第一或第二——但 Kimi K3.1 Pro 在 DeepSWE 上仍领先（77.9% 对 74.2% pass@1），亚马逊自己的内部软件工程基准上 Ergo 是 65.4 分，对手 Claude Opus 5.5 是 85.3、GPT-6 Astra 是 80.8。最后，知识截止日期有点模糊：Bedrock 模型卡写 2026 年 5 月，Hugging Face 模型卡写 2026 年 6 月。无论哪个，模型都不知道 2026 年下半年的事。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>长流程编程 agent。</strong> 这是 Ergo 为之而生的负载：多步功能开发、调试与现代化改造，上下文大、基本已缓存、每步都要重发。缓存 token 每百万 $0.03，10 万 token 的仓库前缀重读一次只要三分之一美分。上面那个 $0.0824 的会话就是典型。如果你的 agent 瓶颈是上下文成本而非峰值能力，Ergo 是主流云上最便宜的可信选项。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>过了盈亏点的高并发 agent 集群。</strong> 盈亏账在 Verdict 里，形态很简单：固定 GPU 成本对每次会话的 API 成本。每天跑几万次会话的团队就进了自部署的区间。如果你要把 Ergo 接进自动化流水线，n8n 这类编排工具就是天然的落点——每个 agent 任务一条工作流，每步都记用量与缓存命中率。（n8n 官网是 <a href="https://n8n.io/" class="text-blue-600 hover:underline">https://n8n.io/</a> ——我们的 PartnerStack 追踪链接还在等批，先链 plain 地址；工作流本身是一样的。）</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>受监管、隔离内网或要微调的部署。</strong> 开源权重是唯一能把前沿级编程模型跑进自己网络、用自己的数据、做自己的微调的办法。Ergo 的许可证允许商业使用与再分发，首日 RL 支持意味着微调路径是验证过的、不是理论上的。这种场景里，100 万上下文与 626 GB 下载是优点，不是成本。</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>把记成本账当成习惯，而不是事后补救。</strong> 无论走哪条路，从第一天就按会话记成本——同样的 $0.0824 会话，每天 1,000 次是 $82.40，每天 2.5 万次是 $2,060，没人会在实时里注意到越线。用 Notion（<a href="https://www.notion.com/）记一张简单的按会话账本——日期、会话数、输入" class="text-blue-600 hover:underline">https://www.notion.com/）记一张简单的按会话账本——日期、会话数、输入</a> token、缓存占比、输出 token、成本——能在账单到来前一个月发现越线。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">盈亏点如下，每个假设都写明。取参考 serving 配置：一台 8x GB300 节点跑 SGLang。2026 年 12 月 B300 级 GPU 的按需租赁价是每小时每卡 $7.40 至 $10.49；按 $9.50 算，节点每小时 $76、每天 $1,824、每月 $55,480。Pricing 那节的同一个 $0.0824 会话——10 万输入 token、80% 缓存、2 万输出——在 Bedrock Global 上就是 $0.0824。</p>
+
+<ul class="list-disc pl-6 my-4 text-gray-700 leading-relaxed space-y-2"><li>盈亏点：$1,824 / $0.0824 = <strong>每天约 22,100 次会话</strong>（每天 26.6 亿 token）。</li>
+<li>这个量级下节点持续约每秒 30,700 token——约为 SGLang 在 8x GB300 上测得的每秒 350,992 token 峰值聚合的 9%。余量是真实的；盈亏点处的节点远未饱和。</li>
+<li>每天 1,000 次会话，Bedrock 每天 $82.40，对节点 $1,824——<strong>Bedrock 便宜 22 倍</strong>。</li>
+<li>每天 1 万次会话，Bedrock $824，对 $1,824——Bedrock 仍然赢。</li>
+<li>每天 2.5 万次会话，Bedrock $2,060，对 $1,824——<strong>自部署赢约 11%</strong>，往上差距继续拉大。</li></ul>
+
+<p class="text-gray-700 leading-relaxed my-4">更小的 4x GB300 单节点 recipe 把固定成本减半：每小时 $38、每月 $27,740，盈亏点也大致减半到每天约 1.1 万次会话——前提是吞吐随卡数线性扩展，这只是估算，不是实测。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">经验法则就是：<strong>每天约 2 万次 agent 会话以下，用 Bedrock，把工程时间花在缓存上而不是 GPU 上</strong>。过了这条线，再去询节点的价格——并且用你自己的缓存命中率重算一遍，因为缓存是 Bedrock 占优的主要原因。缓存命中率 95% 的团队会把盈亏点推得更远；命中率 0% 的团队会把它拉得近得多。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">三件事会改变这个结论。Turbo 如果带着接近标准价的价格上线，Bedrock 的速度优势会变大。GB300 租赁价如果下跌——12 月 1 日几家云厂商刚涨过价——盈亏点会下移。而如果你的负载大多是短的、未缓存的 prompt，Ergo 始终开启的推理会让每次会话的账比 $0.0824 这个典型值更差；无论选哪条路，先测自己的用量构成再定。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo 不是你能买到的最聪明的编程模型。按亚马逊自己的数字，它的能力落后于最新的闭源模型，但胜过上一代。它的定位是：最便宜的前沿级编程模型，带开源权重、100 万上下文和首日即通的自部署故事。对大多数团队来说，这意味着 Bedrock 上的 $1 / $3。对每天超过 2.2 万次会话的少数团队来说，这意味着一台节点。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Amazon Ergo 在 Bedrock 上多少钱？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Global 跨区域配置每百万输入 token $1、每百万输出 token $3，缓存输入 $0.03、缓存写 $1.25。US Geo 配置贵 10%。Flex 与 Batch 与 Standard 同价。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Ergo 能免费跑吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">权重免费下载——Hugging Face 上的 MXFP4 是 626 GB，许可证允许商业使用。没有免费托管档；serving 要付 GPU 的钱，Bedrock 从第一个 token 就计费。AWS 新账户最高 $200（6 个月）的抵扣金可用于 Bedrock。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Ergo 有多快？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">Bedrock 上 Trainium3 每秒输出 400 个以上 token，Turbo 模式最高每秒 2,200 token（限量预览，价格未公布）。自部署 SGLang 时，单流在 GB300 上每秒 378 token、Vera Rubin 上 655 token；峰值聚合吞吐每 GPU 每秒分别是 43,874 与 76,115 token。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Ergo 比 Claude Opus 5.5 强吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">能力上不是——亚马逊自己的表也这么说。亚马逊内部软件工程基准上 Ergo 65.4 分，Opus 5.5 是 85.3；DeepSWE 上 Kimi K3.1 Pro 77.9%，Ergo 74.2%。Ergo 赢在每任务的成本与速度：亚马逊称平均 14.3 分钟、$1.41 一个任务，比 Opus 5.5 快 3.5 倍、成本十分之一。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">自部署 Ergo 要什么硬件？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">参考配置最少 4 块 GB300 单节点（完整布局 16 块），或 2 台 NVIDIA DGX Station（host-backed 专家权重）。MXFP4 检查点 626 GB，完整 BF16 是 2.22 TB。SGLang 首日支持，已发布 Docker 镜像与 cookbook recipe。</p>`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>

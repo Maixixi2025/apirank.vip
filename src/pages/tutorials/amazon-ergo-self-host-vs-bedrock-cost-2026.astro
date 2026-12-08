@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const slug = 'amazon-ergo-self-host-vs-bedrock-cost-2026';
+const enTitle = "Amazon Ergo 1.1T: Self-Host or Pay Bedrock?";
+const enDescription = "Amazon's first open-weights model costs $1/$3 per million tokens on Bedrock, or nothing to download. Break-even is about 22,000 agent sessions a day.";
+const date = '2026-12-08';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/`;
+const enCanonicalUrl = `https://apirank.vip/zh/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Amazon Ergo 1.1T: Self-Host or Pay Bedrock?",
+  "description": "Amazon's first open-weights model costs $1/$3 per million tokens on Bedrock, or nothing to download. Break-even is about 22,000 agent sessions a day.",
+  "datePublished": "2026-12-08",
+  "dateModified": "2026-12-08",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Amazon Ergo 1.1T: Self-Host or Pay Bedrock?",
+      "item": "https://apirank.vip/tutorials/amazon-ergo-self-host-vs-bedrock-cost-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much does Amazon Ergo cost on Bedrock?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "$1 per million input tokens and $3 per million output tokens on the Global cross-Region profile, with cached input at $0.03 and cache writes at $1.25 per million. The US Geo profile costs 10% more. Flex and Batch list the same rates as Standard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I run Ergo for free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The weights are free to download — MXFP4 is 626 GB on Hugging Face under an open-weights license that allows commercial use. There is no free hosted tier; serving costs GPU time, and Bedrock bills from the first token. AWS new-account credit of up to $200 (six months) can be applied to Bedrock."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How fast is Ergo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On Bedrock, over 400 output tokens per second on Trainium3, with Turbo up to 2,200 in limited preview (pricing not announced). Self-hosted with SGLang, a single stream reaches 378 tokens per second on GB300 and 655 on Vera Rubin; peak aggregate throughput is 43,874 and 76,115 tokens per second per GPU respectively."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Ergo better than Claude Opus 5.5?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, on capability — and Amazon's own table says so: on its internal benchmark Ergo scores 65.4 against 85.3 for Opus 5.5, and Kimi K3.1 Pro beats Ergo on DeepSWE (77.9% vs 74.2%). Ergo wins on cost and speed per task: Amazon claims 14.3 minutes and $1.41 per task, 3.5 times as fast at one-tenth the cost of Opus 5.5."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What hardware do I need to self-host Ergo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The reference recipe is a 4x GB300 single node at minimum (16x GB300 for the full layout), or 2x NVIDIA DGX Station with host-backed expert weights. The MXFP4 checkpoint is 626 GB; full BF16 is 2.22 TB. SGLang ships day-0 support with a Docker image and cookbook recipes."
+      }
+    }
+  ]
+};
+
+const enBody = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Amazon Ergo 1.1T: Self-Host or Pay Bedrock?</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Amazon has never shipped an open-weights frontier model before. On December 1, 2026, at AWS re:Invent, it did: Ergo, a 1.1-trillion-parameter mixture-of-experts model for agentic coding, from Amazon Frontier Model Research, with downloadable weights and Bedrock availability on the same day.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">That gives developers two ways to run the same model: pay Amazon $1 per million input tokens and $3 per million output on Bedrock, or download the weights for free and pay only for the GPUs.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Both are real options from day one — SGLang shipped day-0 support, and the model fits on a single 8-GPU node. The question is which one is cheaper at your volume: the break-even is about 22,000 agent sessions a day. Below it, Bedrock wins by a wide margin; above it, your own GPUs start to pay.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">This article does the math with Amazon's published prices, SGLang's serving numbers, and December 2026 GPU rental rates — flagging vendor claims as such.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo is available on Amazon Bedrock as <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">amazon.ergo-1.0</code>, through cross-Region inference profiles. The US-only profile costs 10% more on every line:</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">Inference option</th><th class="px-4 py-3 text-left">Input</th><th class="px-4 py-3 text-left">Output</th><th class="px-4 py-3 text-left">Cache read</th><th class="px-4 py-3 text-left">Cache write (30 min)</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">Global cross-Region, Standard</td><td class="px-4 py-3">$1.00 / MTok</td><td class="px-4 py-3">$3.00 / MTok</td><td class="px-4 py-3">$0.03 / MTok</td><td class="px-4 py-3">$1.25 / MTok</td></tr>
+<tr><td class="px-4 py-3">US cross-Region, Standard</td><td class="px-4 py-3">$1.10 / MTok</td><td class="px-4 py-3">$3.30 / MTok</td><td class="px-4 py-3">$0.033 / MTok</td><td class="px-4 py-3">$1.375 / MTok</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">Flex and Batch list the same rates as Standard — no batch discount, at least at launch. Prices verified December 8, 2026, against Amazon's December 1 announcement as transcribed by three independent sources.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The cache read price is the number that matters for agents. At $0.03 per million tokens, re-reading a cached prefix costs 97% less than reading it cold: a 100,000-token repository context costs $0.10 fresh, $0.003 warm. Writing it to cache once costs $0.125, so the cache pays for itself after the second reuse.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">For comparison: Claude Opus 5.5 costs $4 input and $20 output per million tokens — four times the input price and nearly seven times the output. Claude Sonnet 5.5 and Kimi K3.1 Pro are both $2 / $10. Ergo is the cheapest frontier-class coding model on a major cloud at launch. That is the whole pitch: not the smartest model, the cheapest one that can finish the job.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">A concrete session: 100,000 input tokens — 80% a cached repository prefix — and 20,000 output tokens, on the Global profile:</p>
+
+<ul class="list-disc pl-6 my-4 text-gray-700 leading-relaxed space-y-2"><li>Cached input: 80,000 x $0.03 / MTok = $0.0024</li>
+<li>Fresh input: 20,000 x $1.00 / MTok = $0.02</li>
+<li>Output: 20,000 x $3.00 / MTok = $0.06</li>
+<li><strong>Total: $0.0824 per session</strong> (plus a one-off $0.125 cache write the first time the prefix is stored, $0.0125 per session if reused ten times)</li></ul>
+
+<p class="text-gray-700 leading-relaxed my-4">At 1,000 sessions a day, that is $82.40 a day on Bedrock. At 10,000 sessions, $824 a day. At 25,000 sessions, $2,060 a day. Keep those three numbers in mind — the self-hosting section comes back to them.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Prices verified December 8, 2026.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo has no hosted free tier. No signup credit, no free requests per day, no free model on Bedrock. The free part is the weights: the MXFP4 checkpoint is a free download from Hugging Face, under the Amazon Ergo Open-Weights License, which allows commercial use, fine-tuning, modification, and redistribution, subject to an acceptable use policy.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The closest thing to a free allowance is AWS's new-account credit: up to $200, valid six months, applicable to Bedrock. At $0.0824 a session, $200 buys about 2,400 sessions — enough to evaluate the model, not to run a product on.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The honest version: the free tier is the download. Everything after it — GPUs, storage, serving — is on you. The MXFP4 checkpoint alone is 626 GB; MXFP8 is 1.17 TB and full BF16 is 2.22 TB. Even the DSpark speculative-decoding draft model is 6.48 GB. Budget the download and the disk before anything else.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">On Bedrock, Amazon quotes more than 400 output tokens per second for standard Ergo on Trainium3. A Turbo mode on Trainium3SR — Trainium3 paired with SRAM decode silicon — reaches up to 2,200 output tokens per second, about five times faster. Turbo is in limited preview with pricing unannounced.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Self-hosted speed has real third-party numbers. SGLang shipped day-0 support, and LMArena published measurements on SemiAnalysis AgentX coding-agent traces with MXFP4 weights:</p>
+
+<table class="table-token my-4">
+<thead><tr><th class="px-4 py-3 text-left">Hardware</th><th class="px-4 py-3 text-left">Peak throughput</th><th class="px-4 py-3 text-left">Single-stream speed</th></tr></thead>
+<tbody>
+<tr><td class="px-4 py-3">NVIDIA Vera Rubin NVL72</td><td class="px-4 py-3">76,115 tok/s/GPU</td><td class="px-4 py-3">655 tok/s</td></tr>
+<tr><td class="px-4 py-3">NVIDIA GB300 NVL72</td><td class="px-4 py-3">43,874 tok/s/GPU</td><td class="px-4 py-3">378 tok/s</td></tr>
+<tr><td class="px-4 py-3">NVIDIA B200</td><td class="px-4 py-3">29,539 tok/s/GPU</td><td class="px-4 py-3">292 tok/s</td></tr>
+</tbody>
+</table>
+
+<p class="text-gray-700 leading-relaxed my-4">On GB300, the shortest measured p90 time to first token was 0.374 seconds at eight concurrent requests, with each user receiving 221.5 tokens per second. These are aggregate figures counting every token processed, including cached input — a busy multi-user server, not a single prompt.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two serving details matter for agents. First, prefix caching: across 39,553 requests from four DeepSWE runs on 8 GB300 GPUs, SGLang's prefix cache hit rate was 99.04% to 99.08% — multi-turn sessions reuse the prompt, tool definitions, and repository context instead of recomputing them. Second, speculative decoding with the published DSpark draft model averages about 2.9 accepted tokens per step, roughly doubling single-request throughput and cutting latency from 8.70 to 3.78 milliseconds per token.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Amazon's own task-level claim: on held-out evaluations from real Amazon business problems, Ergo finished tasks in 14.3 minutes at $1.41 per task — 50% faster and about 10% cheaper than Kimi K3.1 Pro, and 3.5 times as fast at one-tenth the cost of Claude Opus 5.5, by Amazon's measure. That is Amazon's measurement of its own model, not an independent benchmark.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo is text-only: 1.1 trillion total parameters, 55 billion active per token, 256 routed experts with top-8 routing plus one shared expert, a 1-million-token context window (1,048,576 tokens), and up to 128,000 output tokens. It was built for agentic coding and professional work.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Tool calling is native. SGLang selects an <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ergo</code> tool parser automatically, parsing tool calls into <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">message.tool_calls</code>. A strict mode constrains every call to the declared tools and format, and JSON-schema parameters are enforced when the request sets <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">strict</code> to true. Structured output uses grammar-constrained decoding through xgrammar.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Reasoning is always on. Ergo always reasons, with a fixed reasoning effort, and marks reasoning with dedicated delimiters. Reasoning comes back in <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning_content</code>, the reply in <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">content</code>. You cannot switch reasoning off — every request pays the reasoning tokens, which matters for the Verdict.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">The 1M context is real serving capacity: SGLang serves the full window with a hybrid attention design — 48 sliding-window layers and 16 global layers — so a 1M-token sequence needs about 32 GiB of KV cache with an FP8 cache, a quarter of an all-global stack.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">RL post-training worked from day one. Miles supports colocated LoRA RL on Ergo; in LMArena's validation on 16 GB300 GPUs, 80 GRPO steps lifted the rollout reward from 0.45 to 0.63 and AIME 2024 pass@1 from 23.3% to 33.3%.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo plugs into the agent tools developers already use — Claude Code, Codex, Kiro, and OpenCode — with inference on Bedrock, and it was available in Kiro on launch day. Weights can be customized on SageMaker AI.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Trying it takes two commands. Self-hosted, SGLang serves an OpenAI-compatible endpoint on port 30000 (the serve command is from LMArena's cookbook recipe):</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>SGLANG_DEEPEP_V2_NUM_MAX_DISPATCH_TOKENS_PER_RANK=4096 \\
+sglang serve \\
+  --model-path Amazon-FMR/Ergo \\
+  --tp-size 4 --ep-size 4 \\
+  --enable-shared-experts-attn-tp \\
+  --enable-fp32-lm-head \\
+  --mem-fraction-static 0.85 \\
+  --swa-full-tokens-ratio 0.03 \\
+  --max-running-requests 128 \\
+  --host 0.0.0.0 --port 30000</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Once it is up, the same request works against the local endpoint:</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl http://localhost:30000/v1/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "Amazon-FMR/Ergo",
+    "messages": [{"role": "user", "content": "Write a Python function that retries a failed HTTP request with exponential backoff."}],
+    "temperature": 1.0,
+    "max_tokens": 4096
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">On Bedrock, the same prompt goes through the Converse API with the Global cross-Region profile (region is an example — the Global profile routes across regions):</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import boto3
+
+client = boto3.client("bedrock-runtime", region_name="us-east-1")
+response = client.converse(
+    modelId="global.amazon.ergo-1.0",
+    messages=[{"role": "user", "content": [
+        {"text": "Write a Python function that retries a failed HTTP request with exponential backoff."}
+    ]}],
+    inferenceConfig={"maxTokens": 4096, "temperature": 1.0},
+)
+print(response["output"]["message"]["content"][0]["text"])</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Both paths return reasoning in a separate field from the reply on the self-hosted side (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">reasoning_content</code> vs <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">content</code>); on Bedrock, reasoning blocks arrive in the response's content blocks.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Three limits change the cost math; the rest are worth knowing.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">First, Ergo is text-only. It cannot read images, screenshots, or diagrams. Any workflow that needs vision — UI review from a screenshot, chart reading, multimodal documents — needs a second model.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Second, reasoning cannot be disabled. The fixed reasoning effort means short, simple requests still pay for a reasoning trace. For one-shot questions and short completions, a cheaper small model beats Ergo on cost even though Ergo's per-token price is low.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Third, Turbo has no price. The 2,200 tokens-per-second mode is in limited preview with pricing to be announced. Do not build a budget on Turbo until Amazon publishes a rate — the standard 400+ tokens per second is the only priced speed.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Beyond those: the US Geo profile costs 10% more than Global on every line. The weights are large — 626 GB minimum, 2.22 TB for full precision — and the reference recipe is a 4x GB300 single node at minimum, 16x GB300 for the full layout. The benchmark story is Amazon's own: Ergo ranks first among U.S. open-weights models on all seven coding benchmarks Amazon reports — but Kimi K3.1 Pro still beats it on DeepSWE (77.9% vs 74.2% pass@1), and on Amazon's internal software-engineering benchmark Ergo scores 65.4 against 85.3 for Claude Opus 5.5 and 80.8 for GPT-6 Astra. Finally, the knowledge cutoff is fuzzy: the Bedrock card lists May 2026, the Hugging Face card June 2026 — either way, nothing from the second half of 2026.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Long-running coding agents.</strong> This is the workload Ergo was built for: multi-step feature work, debugging, and modernization, where the context is large, mostly cached, and resent on every step. At $0.03 per million cached tokens, a 100,000-token repository prefix costs a third of a cent to re-read. If your agent's bottleneck is context cost rather than peak capability, Ergo is the cheapest credible option on a major cloud.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>High-volume agent fleets past the break-even.</strong> The break-even math is in the Verdict; the shape is simple: fixed GPU cost versus per-session API cost. Teams running tens of thousands of sessions a day cross into self-hosting territory. If you are wiring Ergo into an automated pipeline, an orchestration tool like n8n is the natural place to run it — one workflow per agent job, with usage and cache-hit logging on every step. (n8n's official site is <a href="https://n8n.io/" class="text-blue-600 hover:underline">https://n8n.io/</a> — we link the plain address because our PartnerStack tracking link is still pending approval; the workflow itself is the same either way.)</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Regulated, air-gapped, or fine-tuned deployments.</strong> Open weights are the only way to run a frontier-class coding model inside your own network, on your own data, with your own fine-tuning. Ergo's license allows commercial use and redistribution, and day-0 RL support means the fine-tuning path is proven, not theoretical.</p>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>Cost tracking as a habit.</strong> Whichever route you take, log per-session cost from day one — the same $0.0824 session becomes $82.40 a day at 1,000 sessions and $2,060 at 25,000, and nobody notices the crossing in real time. A simple per-session ledger in Notion (<a href="https://www.notion.com/" class="text-blue-600 hover:underline">https://www.notion.com/</a>) catches the crossing a month before the invoice does.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">Here is the break-even, with every assumption stated. Take the reference setup: an 8x GB300 node running SGLang. December 2026 on-demand rental for B300-class GPUs is $7.40 to $10.49 per GPU-hour; at $9.50 per GPU-hour the node costs $76 an hour, $1,824 a day, $55,480 a month. The same $0.0824 session from the Pricing section — 100,000 input tokens, 80% cached, 20,000 output — costs $0.0824 on Bedrock Global.</p>
+
+<ul class="list-disc pl-6 my-4 text-gray-700 leading-relaxed space-y-2"><li>Break-even: $1,824 / $0.0824 = <strong>about 22,100 sessions a day</strong> (2.66 billion tokens a day).</li>
+<li>At that volume the node sustains about 30,700 tokens a second — roughly 9% of the 350,992 tokens-per-second peak aggregate SGLang measured on 8x GB300. The node is nowhere near saturated at break-even.</li>
+<li>At 1,000 sessions a day, Bedrock costs $82.40 a day against the node's $1,824 — <strong>Bedrock is 22 times cheaper</strong>.</li>
+<li>At 10,000 sessions a day, Bedrock costs $824 against $1,824 — Bedrock still wins.</li>
+<li>At 25,000 sessions a day, Bedrock costs $2,060 against $1,824 — <strong>self-hosting wins by about 11%</strong>, and the gap widens from there.</li></ul>
+
+<p class="text-gray-700 leading-relaxed my-4">The smaller 4x GB300 single-node recipe halves the fixed cost to $38 an hour, $27,740 a month, and roughly halves the break-even to about 11,000 sessions a day — assuming throughput scales linearly with GPU count, an estimate, not a measurement.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">So the rule of thumb: <strong>under ~20,000 agent sessions a day, use Bedrock and spend the engineering time on caching, not on GPUs</strong>. Over that line, price out a node — and re-run the math with your own cache-hit rate.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Three things would change this verdict: a Turbo launch priced near the standard rate grows Bedrock's speed advantage. If GB300 rental rates fall — they rose on December 1 at several clouds — the break-even moves down. And if your workload is mostly short, uncached prompts, Ergo's always-on reasoning makes the per-session math worse than the $0.0824 archetype.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Ergo is not the smartest coding model you can buy. On Amazon's own numbers it trails the newest closed models on capability while beating their previous generation. What it is: the cheapest frontier-class coding model with open weights, a 1M context, and a real self-hosting story. For most teams that means Bedrock at $1 / $3; for the few teams past 22,000 sessions a day, it means a node.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How much does Amazon Ergo cost on Bedrock?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">$1 per million input tokens and $3 per million output tokens on the Global cross-Region profile, with cached input at $0.03 and cache writes at $1.25 per million. The US Geo profile costs 10% more. Flex and Batch list the same rates as Standard.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Can I run Ergo for free?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">The weights are free to download — MXFP4 is 626 GB on Hugging Face under an open-weights license that allows commercial use. There is no free hosted tier; serving costs GPU time, and Bedrock bills from the first token. AWS new-account credit of up to $200 (six months) can be applied to Bedrock.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">How fast is Ergo?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">On Bedrock, over 400 output tokens per second on Trainium3, with Turbo up to 2,200 in limited preview (pricing not announced). Self-hosted with SGLang, a single stream reaches 378 tokens per second on GB300 and 655 on Vera Rubin; peak aggregate throughput is 43,874 and 76,115 tokens per second per GPU respectively.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Is Ergo better than Claude Opus 5.5?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">No, on capability — and Amazon's own table says so: on its internal benchmark Ergo scores 65.4 against 85.3 for Opus 5.5, and Kimi K3.1 Pro beats Ergo on DeepSWE (77.9% vs 74.2%). Ergo wins on cost and speed per task: Amazon claims 14.3 minutes and $1.41 per task, 3.5 times as fast at one-tenth the cost of Opus 5.5.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What hardware do I need to self-host Ergo?</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">The reference recipe is a 4x GB300 single node at minimum (16x GB300 for the full layout), or 2x NVIDIA DGX Station with host-backed expert weights. The MXFP4 checkpoint is 626 GB; full BF16 is 2.22 TB. SGLang ships day-0 support with a Docker image and cookbook recipes.</p>`;
+
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} enCanonicalUrl={enCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={enBody} />
+  </article>
+</BaseLayout>
