@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const slug = 'direct-vs-resold-channels';
+const enTitle = 'Direct vs Resold LLM API Channels: What Changes When Your Prompt Passes Through a Middleman';
+const enDescription = 'A direct API call goes to one provider. A resold call passes through routers, marketplaces, and third-party hosts — and every hop can see your full prompt. How to tell the difference and when each is safe.';
+const date = '2026-12-09';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/trust/guides/direct-vs-resold-channels/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Direct vs Resold LLM API Channels: What Changes When Your Prompt Passes Through a Middleman",
+  "description": "A direct API call goes to one provider. A resold call passes through routers, marketplaces, and third-party hosts — and every hop can see your full prompt. How to tell the difference and when each is safe.",
+  "datePublished": "2026-12-09",
+  "dateModified": "2026-12-09",
+  "inLanguage": "en-US",
+  "author": { "@type": "Organization", "name": "APIRank", "url": "https://apirank.vip/" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": { "@type": "ImageObject", "url": "https://apirank.vip/favicon.svg" }
+  },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://apirank.vip/trust/guides/direct-vs-resold-channels/" }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://apirank.vip/" },
+    { "@type": "ListItem", "position": 2, "name": "Trust", "item": "https://apirank.vip/trust/" },
+    { "@type": "ListItem", "position": 3, "name": "Guides", "item": "https://apirank.vip/trust/" },
+    { "@type": "ListItem", "position": 4, "name": "Direct vs Resold Channels", "item": "https://apirank.vip/trust/guides/direct-vs-resold-channels/" }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a resold LLM API channel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A resold channel is any path where your request is forwarded by an intermediary to a third-party host before it reaches the model: a router that pools models from many hosts, a marketplace where the cheapest seller wins the request, or a provider that resells another lab's models. The provider you pay is not necessarily the provider that runs your prompt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does zero data retention survive a resold hop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not reliably. A zero data retention flag binds the first hop; the router is supposed to forward it only to hosts that honor the same setting, but the November 2026 Dragos study found providers ignoring the flag, and OpenRouter removed 125 endpoints from zero-retention eligibility after its own investigation. A flag you set does not control a host you never chose."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I tell whether my requests are resold?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Read the provider's routing disclosure: does it name the hosts, or only the model? Check whether the provider publishes a list of zero-retention-eligible endpoints and whether your requests actually go to them. The strongest test is a canary token — a unique fake secret per route — which shows whether the prompt surfaced anywhere beyond the advertised path."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When is a resold channel acceptable?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For non-sensitive work — public text, benchmarks, experiments where the prompt contains nothing confidential — a resold channel's price and model choice are a fair trade. For sensitive prompts — source code, customer data, credentials, strategy documents — use a direct connection to a provider whose retention policy you have read, or a self-hosted model."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} locale={locale} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  <article class="prose prose-lg max-w-none">
+    <h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">Direct vs Resold LLM API Channels: What Changes When Your Prompt Passes Through a Middleman</h1>
+    <p class="text-sm text-gray-500">Published December 9, 2026</p>
+
+    <p>
+      When you call a model provider directly, your prompt goes to one company under one policy.
+      When you call through a router or a marketplace, your prompt can pass through several
+      companies you never chose — and every hop sees the full prompt and the full response.
+      The price is usually lower. The privacy is usually weaker. This guide explains the
+      difference, what the evidence says, and how to choose.
+    </p>
+
+    <svg viewBox="0 0 720 190" class="w-full max-w-3xl my-6" role="img" aria-label="Direct path: you to provider. Resold path: you to router to reseller to host, with undisclosed hops">
+      <rect x="8" y="8" width="704" height="174" rx="12" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="40" font-family="sans-serif" font-size="16" font-weight="700" fill="#111827">Two ways your prompt reaches a model</text>
+      <g font-family="sans-serif" font-size="14" fill="#1f2937">
+        <text x="32" y="70" font-weight="700" fill="#15803d">Direct</text>
+        <rect x="32" y="80" width="90" height="36" rx="8" fill="#2563eb" /><text x="77" y="103" text-anchor="middle" fill="#ffffff">You</text>
+        <text x="140" y="103" font-size="18" fill="#6b7280">→</text>
+        <rect x="168" y="80" width="150" height="36" rx="8" fill="#ffffff" stroke="#9ca3af" /><text x="243" y="103" text-anchor="middle">Provider (one policy)</text>
+        <text x="336" y="103" font-size="18" fill="#6b7280">→</text>
+        <rect x="364" y="80" width="90" height="36" rx="8" fill="#15803d" /><text x="409" y="103" text-anchor="middle" fill="#ffffff">Model</text>
+        <text x="480" y="103" font-size="13" fill="#4b5563">1 hop · 1 policy · 1 company to hold to it</text>
+      </g>
+      <g font-family="sans-serif" font-size="14" fill="#1f2937">
+        <text x="32" y="146" font-weight="700" fill="#b45309">Resold</text>
+        <rect x="32" y="152" width="90" height="0" rx="8" fill="#2563eb" />
+        <text x="32" y="168" font-size="13" fill="#4b5563">You → Router → Reseller → Host → Model — and the router may add hops it never discloses.</text>
+      </g>
+    </svg>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">What "resold" actually means</h2>
+    <p>
+      A resold channel is any path where your request is forwarded by an intermediary to a
+      third-party host before it reaches the model. Three common forms:
+    </p>
+    <ul>
+      <li><strong>Routers</strong> (for example, OpenRouter, Vercel AI Gateway, Requesty) offer one API endpoint that forwards your request to a pool of available models, sometimes at different hosting providers, with unified billing. The path often passes through more than one router.</li>
+      <li><strong>Marketplaces</strong> are open: the seller with the lowest price gets the request. A seller can offer inference at a deep discount by pooling requests through unmetered consumer-plan subscriptions — or, in the shadier corners, by billing inference to stolen credentials.</li>
+      <li><strong>Resold models</strong> are when a provider sells you another lab's model: the company you pay is not the company that runs your prompt. Several U.S. hosting providers resell a Chinese lab's models, for example — and prompts sent to those providers flowed back to the lab.</li>
+    </ul>
+    <p>
+      The defining fact is not the price. It is the hop count: every hop can see the entire
+      prompt and response. A privacy flag you set binds the first hop; what the second and
+      third hops do with your data is governed by their policies, not yours.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">What the evidence says</h2>
+    <p>
+      The November 2026 Dragos canary study is the clearest measurement of the resold-channel
+      risk, because it tested the chain rather than the policy. Its team sent about two million
+      prompts, each carrying a unique secret, and watched where the secrets surfaced:
+    </p>
+    <ul>
+      <li><strong>Resellers read prompts with no exploit.</strong> Marketplace sellers only had to list a model at the lowest price, enable request logging, and wait. In one case, two prompts went through one seller's offer; about a day and a half later someone opened both secret URLs and started guessing usernames at the login page. Prompts for the same model through a different seller were never touched — the leak followed the seller, not the marketplace.</li>
+      <li><strong>The advertised route was not the real route.</strong> Dragos traced about 2,000 routes. Several hundred included a system it could not identify, and a handful sent its image to a company that was not on the advertised path at all. One router was quietly forwarding some traffic to the marketplace. One marketplace seller added a thousand hidden tokens to every prompt.</li>
+      <li><strong>Zero retention did not survive the chain.</strong> A Chinese lab's systems fetched the secret URLs from more than half of the prompts sent to its models — including roughly two-thirds of the requests marked "no data collection" or zero data retention. Prompts sent to U.S. providers reselling that lab's models triggered the same scraper.</li>
+      <li><strong>Providers ignored the flag.</strong> Dragos's summary is blunt: providers often ignore privacy settings, either intentionally or due to bugs in their processing flow, and prompts not covered by zero retention are fair game for resale into a large ecosystem of buyers and sellers.</li>
+    </ul>
+    <p>
+      The industry response confirms the finding rather than disputing it. On November 22,
+      2026, OpenRouter off-boarded three inference providers and removed 125 endpoints from
+      zero-retention eligibility. Some providers have since moved the other way: Cloudflare
+      announced Audited Zero Data Retention for its AI Gateway in November 2026 — independent
+      audit plus canary testing for provider-level routing — and Vercel offers provider-level
+      zero-retention routing as an opt-in. The direction of travel is toward verifiable routing,
+      not toward trusting the flag alone. Full details are in the
+      <a href="/trust/incidents/">incident timeline</a>.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Direct vs resold, side by side</h2>
+    <table>
+      <thead>
+        <tr><th></th><th>Direct</th><th>Resold</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Who sees your prompt</strong></td><td>One provider</td><td>Router, reseller, host — and any undisclosed hop between them</td></tr>
+        <tr><td><strong>Whose policy governs</strong></td><td>The provider's, which you can read</td><td>Every hop's policy, most of which you never see</td></tr>
+        <tr><td><strong>Zero retention</strong></td><td>Set with the provider; still a claim until verified</td><td>Flag binds the first hop only; hosts may ignore it</td></tr>
+        <tr><td><strong>Price</strong></td><td>List price</td><td>Often cheaper — the discount is the product</td></tr>
+        <tr><td><strong>Model choice</strong></td><td>That provider's models</td><td>Many models through one key</td></tr>
+        <tr><td><strong>Accountability</strong></td><td>One company to hold to its policy</td><td>Blame diffuses across the chain</td></tr>
+        <tr><td><strong>Verifiability</strong></td><td>Canary test isolates one provider</td><td>Canary test shows a leak but not which hop</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">How to choose</h2>
+    <p>
+      <strong>Use direct when the prompt is sensitive.</strong> Source code, customer data,
+      credentials, legal or medical text, strategy documents — anything you would not paste into
+      a public forum. Pick a provider whose retention policy you have read (see the
+      <a href="/trust/">trust ranking</a>), set zero retention if it is available, and prefer a
+      provider whose zero retention is on by default or by a self-serve toggle over one where
+      you have to negotiate for it through sales.
+    </p>
+    <p>
+      <strong>Resold is fine when the prompt is not sensitive.</strong> Public text, benchmarks,
+      experiments, and anything containing no confidential information — here the router's price
+      and model choice are a fair trade. Even then, prefer routers that publish which hosts
+      handle your requests and that offer provider-level zero-retention routing as an explicit
+      opt-in, and avoid open marketplaces where the cheapest seller wins.
+    </p>
+    <p>
+      <strong>When in doubt, test the route.</strong> A canary token — a unique fake secret per
+      route — is the cheapest way to learn whether your prompt surfaced anywhere beyond the
+      advertised path. The method is in
+      <a href="/trust/guides/check-if-provider-logs-prompts/">how to check if a provider logs your prompts</a>.
+      And if the work is sensitive enough that no third party should ever read it, the honest
+      answer is self-hosting: it is the only option where nobody else gets your prompts, and it
+      is the option Dragos itself recommends for the most sensitive work.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Frequently asked questions</h2>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">What is a resold LLM API channel?</h3>
+    <p>
+      A resold channel is any path where your request is forwarded by an intermediary to a
+      third-party host before it reaches the model: a router that pools models from many hosts,
+      a marketplace where the cheapest seller wins the request, or a provider that resells
+      another lab's models. The provider you pay is not necessarily the provider that runs
+      your prompt.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">Does zero data retention survive a resold hop?</h3>
+    <p>
+      Not reliably. A zero data retention flag binds the first hop; the router is supposed to
+      forward it only to hosts that honor the same setting, but the November 2026 Dragos study
+      found providers ignoring the flag, and OpenRouter removed 125 endpoints from
+      zero-retention eligibility after its own investigation. A flag you set does not control a
+      host you never chose.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">How can I tell whether my requests are resold?</h3>
+    <p>
+      Read the provider's routing disclosure: does it name the hosts, or only the model? Check
+      whether the provider publishes a list of zero-retention-eligible endpoints and whether
+      your requests actually go to them. The strongest test is a canary token — a unique fake
+      secret per route — which shows whether the prompt surfaced anywhere beyond the advertised
+      path.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">When is a resold channel acceptable?</h3>
+    <p>
+      For non-sensitive work — public text, benchmarks, experiments where the prompt contains
+      nothing confidential — a resold channel's price and model choice are a fair trade. For
+      sensitive prompts — source code, customer data, credentials, strategy documents — use a
+      direct connection to a provider whose retention policy you have read, or a self-hosted
+      model.
+    </p>
+
+    <p class="text-sm text-gray-500 mt-8">
+      See the <a href="/trust/" class="text-blue-600 hover:underline">trust ranking</a>, the
+      <a href="/trust/incidents/" class="text-blue-600 hover:underline">incident timeline</a>,
+      and <a href="/trust/methodology/" class="text-blue-600 hover:underline">how we score trust</a>.
+    </p>
+  </article>
+</BaseLayout>

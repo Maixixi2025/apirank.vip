@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import providers from '../../data/providers.json';
+
+const date = '2026-12-09';
+
+function trustScore(t) {
+  let s = 0;
+  if (t.log_retention_days === 0) s += 2;
+  else if (t.log_retention_days !== null && t.log_retention_days <= 30) s += 1;
+  if (t.zero_retention_mode === 'default' || t.zero_retention_mode === 'self_serve') s += 2;
+  else if (t.zero_retention_mode === 'on_request') s += 1;
+  s += t.incident_count === 0 ? 2 : 1;
+  s += t.reseller_flag ? 1 : 2;
+  let score = (s / 8) * 10;
+  if (t.zero_retention_verified !== 'verified' && score > 9) score = 9;
+  return Math.round(score * 10) / 10;
+}
+
+function tier(score) {
+  return score >= 8 ? 'High' : score >= 6 ? 'Moderate' : 'Low';
+}
+
+function modeLabel(mode) {
+  if (mode === 'default') return 'On by default';
+  if (mode === 'self_serve') return 'Self-serve';
+  if (mode === 'on_request') return 'On request';
+  return 'Not offered';
+}
+
+function retentionLabel(days) {
+  if (days === null) return 'Not published';
+  if (days === 0) return 'Zero';
+  return days + ' days';
+}
+
+const ranked = providers
+  .filter((p) => p.trust)
+  .map((p) => ({ ...p, score: trustScore(p.trust) }))
+  .sort((a, b) => b.score - a.score || a.overallRank - b.overallRank);
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://apirank.vip/" },
+    { "@type": "ListItem", "position": 2, "name": "Trust", "item": "https://apirank.vip/trust/" }
+  ]
+};
+
+const itemListJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "LLM Provider Trust Ranking",
+  "description": "Trust scores for 30 LLM API providers, based on published log retention, zero data retention mode, incident history, and whether requests are routed through resellers.",
+  "itemListElement": ranked.map((p, i) => ({
+    "@type": "ListItem",
+    "position": i + 1,
+    "name": p.name,
+    "url": `https://apirank.vip/providers/${p.id}/`
+  }))
+};
+---
+
+<BaseLayout
+  title="LLM Provider Trust Ranking: Which AI APIs Keep Your Prompts Private? | APIRank"
+  description="Trust scores for 30 LLM API providers: log retention, zero data retention, incident history, and direct vs resold routing. No provider is endorsed as absolutely safe."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(itemListJsonLd)} />
+
+  <div class="bg-gray-50 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <nav class="flex items-center gap-2 text-sm text-gray-500">
+        <a href="/" class="hover:text-blue-600">Home</a>
+        <span>›</span>
+        <span class="text-gray-900 font-medium">Trust</span>
+      </nav>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-10">
+      <h1 class="text-3xl font-bold text-gray-900 mb-4">LLM Provider Trust Ranking</h1>
+      <p class="text-lg text-gray-600 max-w-3xl">
+        Which LLM API providers keep your prompts private? We scored the top 30 providers on four
+        things that actually decide where your prompts end up: how long logs are kept, whether zero
+        data retention is on by default, whether the provider has had a public incident, and whether
+        your requests are routed through resellers. Every fact on this page links to its source.
+      </p>
+      <p class="text-sm text-gray-500 mt-3">
+        Last checked: December 9, 2026. Trust pages carry no affiliate links — a trust score and a
+        sales link in the same place would be a conflict of interest. See
+        <a href="/trust/methodology/" class="text-blue-600 hover:underline">how we score trust</a>.
+      </p>
+    </div>
+
+    <svg viewBox="0 0 720 150" class="w-full max-w-3xl mb-10" role="img" aria-label="Trust score: four dimensions, each worth up to 2 points, for a maximum of 8">
+      <rect x="8" y="8" width="704" height="134" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+      <text x="32" y="42" font-family="sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Trust score = 4 dimensions, 2 points each (max 8, shown out of 10)</text>
+      <g font-family="sans-serif" font-size="14" fill="#1f2937">
+        <rect x="32" y="58" width="150" height="26" rx="6" fill="#2563eb" />
+        <text x="107" y="76" text-anchor="middle" fill="#ffffff">Log retention</text>
+        <rect x="198" y="58" width="150" height="26" rx="6" fill="#2563eb" />
+        <text x="273" y="76" text-anchor="middle" fill="#ffffff">Zero retention mode</text>
+        <rect x="364" y="58" width="150" height="26" rx="6" fill="#2563eb" />
+        <text x="439" y="76" text-anchor="middle" fill="#ffffff">Incident history</text>
+        <rect x="530" y="58" width="150" height="26" rx="6" fill="#2563eb" />
+        <text x="605" y="76" text-anchor="middle" fill="#ffffff">Direct vs resold</text>
+      </g>
+      <text x="32" y="112" font-family="sans-serif" font-size="13" fill="#4b5563">No provider in this round has independently verified zero retention, so the highest score is capped at 9.0 / 10.</text>
+      <text x="32" y="132" font-family="sans-serif" font-size="13" fill="#4b5563">Tiers: 8.0+ High · 6.0–7.9 Moderate · below 6.0 Low. A missing policy is shown as unknown, never as zero.</text>
+    </svg>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+        <thead>
+          <tr class="bg-gray-50 text-left text-sm text-gray-600">
+            <th class="px-4 py-3 font-semibold">#</th>
+            <th class="px-4 py-3 font-semibold">Provider</th>
+            <th class="px-4 py-3 font-semibold">Trust score</th>
+            <th class="px-4 py-3 font-semibold">Tier</th>
+            <th class="px-4 py-3 font-semibold">Log retention</th>
+            <th class="px-4 py-3 font-semibold">Zero retention</th>
+            <th class="px-4 py-3 font-semibold">Channels</th>
+            <th class="px-4 py-3 font-semibold">Incidents</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ranked.map((p, i) => (
+            <tr class="border-t border-gray-100 text-sm hover:bg-gray-50">
+              <td class="px-4 py-3 text-gray-500">{i + 1}</td>
+              <td class="px-4 py-3 font-medium">
+                <a href={`/providers/${p.id}/`} class="text-blue-600 hover:underline">{p.name}</a>
+              </td>
+              <td class="px-4 py-3 font-bold text-gray-900">{p.score.toFixed(1)} / 10</td>
+              <td class="px-4 py-3">
+                <span class={tier(p.score) === 'High' ? 'inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800' : tier(p.score) === 'Moderate' ? 'inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800' : 'inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800'}>{tier(p.score)}</span>
+              </td>
+              <td class="px-4 py-3 text-gray-700">{retentionLabel(p.trust.log_retention_days)}</td>
+              <td class="px-4 py-3 text-gray-700">{modeLabel(p.trust.zero_retention_mode)}</td>
+              <td class="px-4 py-3 text-gray-700">{p.trust.reseller_flag ? 'Direct + resold' : 'Direct only'}</td>
+              <td class="px-4 py-3 text-gray-700">
+                {p.trust.incident_count > 0 ? (
+                  <a href="/trust/incidents/" class="text-red-600 hover:underline font-medium">{p.trust.incident_count} recorded</a>
+                ) : '0'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-10 grid md:grid-cols-2 gap-6">
+      <div class="border border-gray-200 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">What this ranking can and cannot tell you</h2>
+        <p class="text-gray-600 text-sm leading-relaxed">
+          The score reflects published policies and public incident records — not an audit of any
+          provider's systems. A "claimed" zero-retention policy is not the same as a verified one:
+          in this round, no provider's zero retention has been independently verified, which is why
+          no score goes above 9.0. A high score means the provider's stated policy is strong and
+          it has no recorded incident, not that it is impossible for your prompts to leak.
+          The November 2026 Dragos canary study showed that even requests marked zero data
+          retention can surface elsewhere when a provider in the chain is breached or ignores the
+          flag. Read the <a href="/trust/incidents/" class="text-blue-600 hover:underline">incident timeline</a>
+          before treating any score as a guarantee.
+        </p>
+      </div>
+      <div class="border border-gray-200 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">Check a provider yourself</h2>
+        <p class="text-gray-600 text-sm leading-relaxed mb-3">
+          Policies change, and a score from December may not describe a provider in March. We
+          re-check retention policies monthly. You can also verify a provider yourself:
+        </p>
+        <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+          <li><a href="/trust/guides/check-if-provider-logs-prompts/" class="text-blue-600 hover:underline">How to check if a provider logs your prompts</a> — the canary method, in plain steps.</li>
+          <li><a href="/trust/guides/direct-vs-resold-channels/" class="text-blue-600 hover:underline">Direct vs resold channels</a> — why the route your request takes matters as much as the model.</li>
+          <li><a href="/trust/methodology/" class="text-blue-600 hover:underline">Methodology</a> — the full scoring rules, claim vs verified, and what "unknown" means.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="text-sm text-gray-500 mt-8">
+      Coverage: 30 of 116 providers scored so far, starting with the top-ranked providers. The
+      remaining providers are unscored, not zero — their trust fields are added as we verify them.
+      Provider pages carry their own trust panel with the same data and source links.
+    </p>
+  </div>
+</BaseLayout>

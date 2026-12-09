@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const slug = 'check-if-provider-logs-prompts';
+const enTitle = 'How to Check If an AI Provider Logs Your Prompts';
+const enDescription = 'You cannot tell from a privacy page whether a provider keeps your prompts. The canary method — a fake secret that exists in only one place — turns a leak into a detectable event. Step by step.';
+const date = '2026-12-09';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/trust/guides/check-if-provider-logs-prompts/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Check If an AI Provider Logs Your Prompts",
+  "description": "You cannot tell from a privacy page whether a provider keeps your prompts. The canary method — a fake secret that exists in only one place — turns a leak into a detectable event. Step by step.",
+  "datePublished": "2026-12-09",
+  "dateModified": "2026-12-09",
+  "inLanguage": "en-US",
+  "author": { "@type": "Organization", "name": "APIRank", "url": "https://apirank.vip/" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": { "@type": "ImageObject", "url": "https://apirank.vip/favicon.svg" }
+  },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://apirank.vip/trust/guides/check-if-provider-logs-prompts/" }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://apirank.vip/" },
+    { "@type": "ListItem", "position": 2, "name": "Trust", "item": "https://apirank.vip/trust/" },
+    { "@type": "ListItem", "position": 3, "name": "Guides", "item": "https://apirank.vip/trust/" },
+    { "@type": "ListItem", "position": 4, "name": "Check If a Provider Logs Your Prompts", "item": "https://apirank.vip/trust/guides/check-if-provider-logs-prompts/" }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a canary token?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A canary token is a secret that exists in only one place. If anyone ever uses it, you know that place leaked. In the prompt-logging version, you put a unique fake credential or a unique URL into a single prompt sent to a single provider. Any later use of that credential or visit to that URL proves the prompt was read by someone beyond the intended path."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a quiet canary prove a provider is safe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A canary that never fires only proves that this particular secret was not used during the observation window. A provider could still retain prompts without ever touching your canary, and a leak could surface months later — Dragos reported canaries from July still firing in November. A quiet canary is weak evidence of safety; a fired canary is strong evidence of a leak."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it legal to seed canary tokens in prompts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sending a fake credential to a service you pay for, and watching whether that fake credential is ever used, is a detection technique, not an attack — the credential points to an empty account you control. It does not access anyone else's systems. That said, this guide is not legal advice: if you operate in a regulated environment, have your own counsel confirm the approach before you run it at scale."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should I do if a canary fires?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Treat it as an incident: stop sending sensitive prompts through that route, rotate any real credentials that traveled the same path, preserve the evidence (timestamps, source IPs, the exact prompt and route), and notify the provider with the unique string so it can search its own logs. Dragos's disclosure process followed exactly this pattern."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={enTitle} description={enDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} locale={locale} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  <article class="prose prose-lg max-w-none">
+    <h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">How to Check If an AI Provider Logs Your Prompts</h1>
+    <p class="text-sm text-gray-500">Published December 9, 2026</p>
+
+    <p>
+      A privacy page cannot tell you whether a provider keeps your prompts. It can only tell you
+      what the provider says it does. The November 2026 Dragos canary study showed the gap in
+      practice: requests explicitly marked zero data retention were retained, shared, and read
+      weeks later — by companies the customer never chose. The only way to know what happens to
+      your prompts is to watch them. This guide shows how, using the same canary method Dragos
+      used, scaled down to one developer.
+    </p>
+
+    <svg viewBox="0 0 720 170" class="w-full max-w-3xl my-6" role="img" aria-label="Canary flow: your prompt carries a unique fake secret; if the secret is ever used, the prompt leaked">
+      <rect x="8" y="8" width="704" height="154" rx="12" fill="#f9fafb" stroke="#e5e7eb" />
+      <text x="32" y="40" font-family="sans-serif" font-size="16" font-weight="700" fill="#111827">The canary idea, in one picture</text>
+      <g font-family="sans-serif" font-size="14" fill="#1f2937">
+        <rect x="32" y="56" width="130" height="44" rx="8" fill="#2563eb" /><text x="97" y="74" text-anchor="middle" fill="#ffffff">Your prompt</text><text x="97" y="92" text-anchor="middle" fill="#ffffff">+ fake secret</text>
+        <text x="182" y="82" font-size="20" fill="#6b7280">→</text>
+        <rect x="212" y="56" width="130" height="44" rx="8" fill="#ffffff" stroke="#9ca3af" /><text x="277" y="74" text-anchor="middle">Provider /</text><text x="277" y="92" text-anchor="middle">router / host</text>
+        <text x="362" y="82" font-size="20" fill="#6b7280">→</text>
+        <rect x="392" y="56" width="130" height="44" rx="8" fill="#ffffff" stroke="#9ca3af" /><text x="457" y="74" text-anchor="middle">Secret used</text><text x="457" y="92" text-anchor="middle">somewhere?</text>
+        <text x="542" y="82" font-size="20" fill="#6b7280">→</text>
+        <rect x="572" y="56" width="130" height="44" rx="8" fill="#dc2626" /><text x="637" y="74" text-anchor="middle" fill="#ffffff">Canary fires:</text><text x="637" y="92" text-anchor="middle" fill="#ffffff">it leaked</text>
+      </g>
+      <text x="32" y="132" font-family="sans-serif" font-size="13" fill="#4b5563">The secret exists in exactly one place. If it is ever used, that place was exposed.</text>
+      <text x="32" y="150" font-family="sans-serif" font-size="13" fill="#4b5563">A canary that never fires proves nothing — a fired canary proves a leak.</text>
+    </svg>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Step 1: Create a secret that exists in only one place</h2>
+    <p>
+      A canary token is a secret that only exists in one place — if anyone ever uses it, you know
+      that place was exposed. The cheapest way to start is a free Canarytoken from Thinkst: it
+      generates a unique URL, DNS name, or credential and alerts you the moment anyone touches
+      it. For a stronger test, create a real AWS access key tied to an empty account with full
+      logging turned on — Dragos did this, and the keys were used for tens of thousands of AWS
+      API calls, which is exactly the evidence a free token cannot give you. Either way, the
+      rule is the same: <strong>one canary per prompt, per provider, per route</strong>. If you
+      reuse a secret, a hit tells you nothing about which path leaked.
+    </p>
+    <p>
+      Never use a real credential as a canary. The point is to detect a leak with something
+      worthless; a real key in a prompt is a leak in itself.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Step 2: Send it through the provider — once, normally</h2>
+    <p>
+      Put the canary inside an ordinary prompt and send it through the provider the way your
+      application normally would: same API key, same endpoint, same privacy flags. Ask the model
+      to do something plausible with the surrounding text so the request looks like real traffic.
+      Do not tell the model the secret is fake, and do not draw attention to it. Record the exact
+      prompt, the time, the model, the endpoint, and every privacy setting on the request
+      (account-level, key-level, and per-request flags). If you use a router, record the route:
+      which upstream the router chose, if it tells you. The record is what turns a later hit
+      into evidence.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Step 3: Watch — for weeks, not hours</h2>
+    <p>
+      Leaks are slow. In the Dragos study, the scraper typically showed up two to three days
+      after a request; one secret link surfaced in a company chat 24 days later; one large U.S.
+      provider kept crawling a secret URL more than two months after a single call; and canaries
+      seeded in July were still firing in November. Check your canary alerts for at least a
+      month, and keep the monitoring running after that. A hit that arrives in week six is
+      still a hit.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Step 4: Read a hit correctly</h2>
+    <p>
+      A fired canary proves the prompt was read by someone beyond the intended path — but it
+      does not by itself prove which hop leaked it. To narrow it down, compare: send the same
+      model through a different seller or a direct connection with a different canary. Dragos
+      used exactly this comparison — prompts for the same model through a different seller were
+      never touched, which showed the leak followed the seller, not the marketplace. If a
+      canary fires, treat it as an incident: stop sending sensitive prompts through that route,
+      rotate any real credentials that traveled the same path, preserve the evidence
+      (timestamps, source IPs, the exact prompt and route), and notify the provider with the
+      unique string so it can search its own logs.
+    </p>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Simpler checks that cost nothing</h2>
+    <p>
+      Canaries are the strong test, but three cheap checks catch the most common problems before
+      you need one:
+    </p>
+    <ul>
+      <li><strong>Read the retention policy, not the marketing page.</strong> Look for the number of days logs are kept, whether zero data retention is on by default or only on request, and whether flagged content is kept longer. Our <a href="/trust/">trust ranking</a> lists these for 30 providers, with source links.</li>
+      <li><strong>Check the route, not just the model.</strong> A router can forward your request through hops it never discloses. Ask which hosts handle your requests and whether your privacy flags change the route — then verify with a canary. See <a href="/trust/guides/direct-vs-resold-channels/">direct vs resold channels</a>.</li>
+      <li><strong>Turn on secret filtering where it exists.</strong> Some providers offer settings that automatically scrub known credential formats from prompt data. It helps, but it is not a panacea: plenty of sensitive data in prompts is not shaped like an API key.</li>
+    </ul>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Checklist</h2>
+    <ul>
+      <li>One unique canary per prompt, per provider, per route — never reused.</li>
+      <li>Canary points to an account you control, with logging on, and nothing valuable in it.</li>
+      <li>Exact prompt, time, model, endpoint, and privacy flags recorded before sending.</li>
+      <li>Monitoring runs for at least a month; hits are compared across routes before blame is assigned.</li>
+      <li>A fired canary triggers the incident routine: stop, rotate, preserve, notify.</li>
+      <li>No real secrets ever travel in a prompt — canary or otherwise.</li>
+    </ul>
+
+    <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Frequently asked questions</h2>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">What is a canary token?</h3>
+    <p>
+      A canary token is a secret that exists in only one place. If anyone ever uses it, you know
+      that place leaked. In the prompt-logging version, you put a unique fake credential or a
+      unique URL into a single prompt sent to a single provider. Any later use of that
+      credential or visit to that URL proves the prompt was read by someone beyond the intended
+      path.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">Does a quiet canary prove a provider is safe?</h3>
+    <p>
+      No. A canary that never fires only proves that this particular secret was not used during
+      the observation window. A provider could still retain prompts without ever touching your
+      canary, and a leak could surface months later — Dragos reported canaries from July still
+      firing in November. A quiet canary is weak evidence of safety; a fired canary is strong
+      evidence of a leak.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">Is it legal to seed canary tokens in prompts?</h3>
+    <p>
+      Sending a fake credential to a service you pay for, and watching whether that fake
+      credential is ever used, is a detection technique, not an attack — the credential points
+      to an empty account you control. It does not access anyone else's systems. That said,
+      this guide is not legal advice: if you operate in a regulated environment, have your own
+      counsel confirm the approach before you run it at scale.
+    </p>
+
+    <h3 class="font-semibold text-gray-900 mt-6 mb-2">What should I do if a canary fires?</h3>
+    <p>
+      Treat it as an incident: stop sending sensitive prompts through that route, rotate any
+      real credentials that traveled the same path, preserve the evidence (timestamps, source
+      IPs, the exact prompt and route), and notify the provider with the unique string so it
+      can search its own logs. Dragos's disclosure process followed exactly this pattern.
+    </p>
+
+    <p class="text-sm text-gray-500 mt-8">
+      Background: the Dragos canary study and the OpenRouter response are in the
+      <a href="/trust/incidents/" class="text-blue-600 hover:underline">incident timeline</a>.
+      How we turn policy facts into scores is in the
+      <a href="/trust/methodology/" class="text-blue-600 hover:underline">methodology</a>.
+    </p>
+  </article>
+</BaseLayout>

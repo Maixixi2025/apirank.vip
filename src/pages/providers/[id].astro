@@ -188,6 +188,26 @@ const breadcrumbJsonLd = {
             <p class="text-indigo-800">{bestForEN || bestFor}</p>
           </section>
 
+          <!-- Data Trust & Privacy (only when trust data exists) -->
+          {provider.trust && (
+            <section class="bg-white rounded-xl border border-gray-200 p-6">
+              <h2 class="text-xl font-bold text-gray-900 mb-4">🔒 Data Trust &amp; Privacy</h2>
+              <p class="text-gray-700 leading-relaxed mb-4">{provider.trust.log_policy}</p>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between gap-4"><span class="text-gray-500">Log retention</span><span class="font-semibold text-right">{provider.trust.log_retention_days === null ? 'Not published' : provider.trust.log_retention_days === 0 ? 'Zero (standard requests)' : `${provider.trust.log_retention_days} days`}</span></div>
+                <div class="flex justify-between gap-4"><span class="text-gray-500">Zero data retention</span><span class="font-semibold text-right">{provider.trust.zero_retention_mode === 'default' ? 'On by default' : provider.trust.zero_retention_mode === 'self_serve' ? 'Self-serve toggle' : provider.trust.zero_retention_mode === 'on_request' ? 'On request (sales / enterprise)' : 'Not offered'}</span></div>
+                <div class="flex justify-between gap-4"><span class="text-gray-500">Verification status</span><span class="font-semibold text-right">{provider.trust.zero_retention_verified === 'verified' ? 'Independently verified' : provider.trust.zero_retention_verified === 'claimed' ? 'Claimed — not independently verified' : 'No ZDR claim'}</span></div>
+                <div class="flex justify-between gap-4"><span class="text-gray-500">Channels</span><span class="font-semibold text-right">{provider.trust.reseller_flag ? 'Direct + resold (routed via third parties)' : 'Direct only'}</span></div>
+                {provider.trust.incident_count > 0 && (
+                  <div class="flex justify-between gap-4"><span class="text-gray-500">Trust incidents</span><span class="font-semibold text-right text-red-600">{provider.trust.incident_count} — see <a href="/trust/incidents/" class="text-blue-600 hover:underline">incident timeline</a></span></div>
+                )}
+              </div>
+              <p class="text-xs text-gray-400 mt-4 leading-relaxed">
+                Checked {provider.trust.last_trust_checked_at}. “Claimed” means the provider says so — only a third-party audit or a reproducible test counts as verified. Sources: {provider.trust.trust_sources.map((s, i) => (<span>{i > 0 && ', '}<a href={s} target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source {i + 1}</a></span>))} · <a href="/trust/methodology/" class="text-blue-600 hover:underline">How we score trust</a> · <a href="/trust/" class="text-blue-600 hover:underline">Trust ranking</a>
+              </p>
+            </section>
+          )}
+
           <!-- Review Sections (from enhanced providers.json) -->
           {provider.reviewSections && provider.reviewSections.length > 0 && (
             <div class="space-y-6">
