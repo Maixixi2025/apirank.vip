@@ -11712,7 +11712,181 @@
     "bestForEN": "Long-running coding agents, high-volume agent fleets, self-hosting and fine-tuning",
     "status": "active",
     "addedDate": "2026-12-08",
-    "source": "Amazon announcement 2026-12-01; LMArena blog; AWS Bedrock pricing page"
+    "source": "Amazon announcement 2026-12-01; LMArena blog; AWS Bedrock pricing page",
+    "reviewSections": [
+      {
+        "title": "💰 Pricing & Plans",
+        "titleZh": "💰 价格与方案",
+        "type": "table",
+        "headers": [
+          "Route",
+          "Input ($/1M)",
+          "Output ($/1M)",
+          "Best for"
+        ],
+        "headersZh": [
+          "调用路线",
+          "输入（$/百万 token）",
+          "输出（$/百万 token）",
+          "最佳用途"
+        ],
+        "rows": [
+          [
+            "Bedrock Global cross-Region (global.amazon.ergo-1.0)",
+            "$1.00",
+            "$3.00",
+            "Default choice; cache read $0.03, cache write (30 min) $1.25"
+          ],
+          [
+            "Bedrock US Geo (us.amazon.ergo-1.0)",
+            "$1.10",
+            "$3.30",
+            "Processing kept in US Regions; cache read $0.033, cache write $1.375"
+          ],
+          [
+            "Flex / Batch tiers",
+            "Same as Standard",
+            "Same as Standard",
+            "No discount for waiting: Flex and Batch bill at the Standard rate on both profiles"
+          ],
+          [
+            "Turbo mode (Trainium3SR)",
+            "Not announced",
+            "Not announced",
+            "Limited preview at up to 2,200 output tok/s (about 5x Standard); no price yet, do not budget on it"
+          ],
+          [
+            "Self-hosted open weights",
+            "Free download",
+            "Free download",
+            "MXFP4 626 GB / MXFP8 1.17 TB / BF16 2.22 TB from Hugging Face; you pay GPU time only"
+          ],
+          [
+            "Free tier",
+            "No hosted free tier",
+            "—",
+            "New AWS accounts get up to $200 in credits over 6 months, usable on Bedrock"
+          ]
+        ],
+        "rowsZh": [
+          [
+            "Bedrock 全球跨区域（global.amazon.ergo-1.0）",
+            "$1.00",
+            "$3.00",
+            "默认选择；缓存读 $0.03，缓存写（30 分钟）$1.25"
+          ],
+          [
+            "Bedrock 美国 Geo（us.amazon.ergo-1.0）",
+            "$1.10",
+            "$3.30",
+            "处理保留在美国区域内；缓存读 $0.033，缓存写 $1.375"
+          ],
+          [
+            "Flex / Batch 档",
+            "与 Standard 同价",
+            "与 Standard 同价",
+            "等得起也不打折：两个 profile 上 Flex 与 Batch 都按 Standard 价计费"
+          ],
+          [
+            "Turbo 模式（Trainium3SR）",
+            "未公布",
+            "未公布",
+            "限量预览，最高 2,200 输出 tok/s（约 Standard 的 5 倍）；尚无价格，不能按它做预算"
+          ],
+          [
+            "自部署开源权重",
+            "免费下载",
+            "免费下载",
+            "Hugging Face 提供 MXFP4 626 GB / MXFP8 1.17 TB / BF16 2.22 TB；只付 GPU 成本"
+          ],
+          [
+            "免费额度",
+            "无托管免费额度",
+            "—",
+            "AWS 新账户 6 个月内最高 $200 抵扣金，可用于 Bedrock"
+          ]
+        ]
+      },
+      {
+        "title": "🔧 API & Developer Experience",
+        "titleZh": "🔧 API 与开发者体验",
+        "type": "list",
+        "items": [
+          {
+            "label": "Four APIs on One Endpoint",
+            "value": "On the bedrock-runtime endpoint Ergo answers through the OpenAI-compatible Responses and Chat Completions APIs (base URL https://bedrock-runtime.<region>.amazonaws.com/openai/v1, Bedrock API key as bearer token) plus Bedrock's native Converse and InvokeModel APIs, so existing OpenAI-SDK code and AWS-SDK code both work."
+          },
+          {
+            "label": "Cross-Region Profiles Only",
+            "value": "The base model ID amazon.ergo-1.0 cannot be called in a single Region; you must use an inference profile — global.amazon.ergo-1.0 from most commercial Regions, or us.amazon.ergo-1.0 from the four US source Regions. In-Region inference is not supported, which rules out strict single-Region residency."
+          },
+          {
+            "label": "Coding Harnesses",
+            "value": "AWS lists Claude Code (via a LiteLLM proxy), Codex, Kiro and OpenCode as compatible harnesses; Codex and OpenCode point at the Bedrock endpoint with a Bedrock API key. IAM users or roles need bedrock:InvokeModel permission on the Ergo inference profiles."
+          },
+          {
+            "label": "Context, Tools, Always-On Reasoning",
+            "value": "1M-token context window and up to 128K output tokens, text in and text out only. Streaming, client-side tool use, a server-side web-search tool, structured outputs and system prompts are supported. Reasoning cannot be switched off and consumes output budget — set max output to at least 8,192 tokens or answers can come back empty."
+          },
+          {
+            "label": "Prompt Caching Economics",
+            "value": "Both implicit and explicit prompt caching are supported. A cache read costs $0.03 per million tokens on the Global profile — 3% of fresh input — while writing the cache costs $1.25 with a 30-minute TTL, so long repeated agent prefixes (system prompt plus repository context) are where Ergo gets very cheap."
+          },
+          {
+            "label": "Enterprise Controls",
+            "value": "On Bedrock, Ergo runs with Zero Data Retention and Zero Operator Access, and supports Guardrails, invocation logs, batch inference and application inference profiles. Knowledge Bases, intelligent prompt routing and token counting are not supported for this model."
+          },
+          {
+            "label": "Self-Hosting and Fine-Tuning",
+            "value": "SGLang and vLLM supported Ergo from day one; Hugging Face Transformers uses the BF16 checkpoint. The Amazon Ergo Open-Weights License is free of charge and permits running, fine-tuning, modifying, redistributing and building commercial products, subject to its acceptable use policy — but safeguarding a self-hosted deployment is entirely your responsibility."
+          }
+        ],
+        "itemsZh": [
+          {
+            "label": "一个端点、四套 API",
+            "value": "在 bedrock-runtime 端点上，Ergo 同时支持 OpenAI 兼容的 Responses 与 Chat Completions API（base URL 为 https://bedrock-runtime.<region>.amazonaws.com/openai/v1，用 Bedrock API key 作 bearer token），以及 Bedrock 原生的 Converse 与 InvokeModel API——现有的 OpenAI SDK 代码和 AWS SDK 代码都能直接用。"
+          },
+          {
+            "label": "只能走跨区域 profile",
+            "value": "基础模型 ID amazon.ergo-1.0 不能在单个区域内直接调用，必须用推理 profile——global.amazon.ergo-1.0 可从多数商业区域调用，us.amazon.ergo-1.0 只能从四个美国源区域调用。不支持区域内推理，严格的单区域数据驻留需求因此无法满足。"
+          },
+          {
+            "label": "编程工具适配",
+            "value": "AWS 列出的兼容工具包括 Claude Code（需经 LiteLLM 代理）、Codex、Kiro 与 OpenCode；Codex 与 OpenCode 用 Bedrock API key 指向 Bedrock 端点即可。IAM 用户或角色需要对 Ergo 推理 profile 的 bedrock:InvokeModel 权限。"
+          },
+          {
+            "label": "上下文、工具与常开推理",
+            "value": "100 万 token 上下文、单次最高 128K 输出 token，仅文本进、文本出。支持流式输出、客户端工具调用、服务端网页搜索工具、结构化输出与系统提示。推理无法关闭且占用输出预算——max output 至少设 8,192 token，否则回答可能为空。"
+          },
+          {
+            "label": "提示缓存的账",
+            "value": "隐式与显式提示缓存都支持。全球 profile 上缓存读每百万 token 只需 $0.03——是全新输入的 3%——缓存写为 $1.25、TTL 30 分钟；因此长而重复的 agent 前缀（系统提示加仓库上下文）正是 Ergo 变得极便宜的地方。"
+          },
+          {
+            "label": "企业级管控",
+            "value": "在 Bedrock 上，Ergo 以零数据留存（Zero Data Retention）与零运营方访问（Zero Operator Access）运行，并支持 Guardrails、调用日志、批量推理与应用推理 profile。该模型不支持 Knowledge Bases、智能提示路由与 token 计数。"
+          },
+          {
+            "label": "自部署与微调",
+            "value": "SGLang 与 vLLM 首日即支持 Ergo；Hugging Face Transformers 使用 BF16 检查点。Amazon Ergo Open-Weights License 免费，允许运行、微调、修改、再分发并构建商业产品，但须遵守其可接受使用政策——自部署的安全防护则完全由你自己负责。"
+          }
+        ]
+      },
+      {
+        "title": "⚖️ One Model, Two Ways to Own It",
+        "titleZh": "⚖️ 同一个模型，两种拥有方式",
+        "type": "text",
+        "text": "Ergo's defining trait is that the same frontier-class coding model exists in two forms at once: a managed Bedrock API at $1/$3 per million tokens, and downloadable open weights you can fine-tune, redistribute, and run on your own GPUs under Amazon's custom license. That duality changes the buying decision. Teams can prototype and burst on Bedrock, then move steady, sensitive, or high-volume agent fleets in-house without changing models — or keep the weights as an exit option if pricing or availability shifts. The catch is scale: even the smallest MXFP4 checkpoint is 626 GB, so self-hosting means datacenter hardware, not a workstation, and safeguarding the deployment becomes your job.",
+        "textZh": "Ergo 最鲜明的特征，是同一个前沿级编程模型同时以两种形态存在：一边是每百万 token $1/$3 的 Bedrock 托管 API，一边是可下载的开源权重——你可以在亚马逊的自定义许可证下微调、再分发，并跑在自己的 GPU 上。这种双重形态改变了采购决策：团队可以先在 Bedrock 上做原型和应对突发流量，再把稳定、敏感或高并发的 agent 集群迁回自有基础设施而不用换模型；或者把权重留作定价或可用性变化时的退出选项。代价在规模：最小的 MXFP4 检查点也有 626 GB，自部署意味着数据中心级硬件、不是一台工作站，而且部署的安全防护从此是你的事。"
+      },
+      {
+        "title": "🌐 China Access & Latency",
+        "titleZh": "🌐 中国访问与延迟",
+        "type": "text",
+        "text": "Amazon states plainly that Ergo is not available in China: there is no mainland-China Region for it, and even Hong Kong (ap-east-1) is marked unsupported on the Bedrock model card. The nearest source Regions for the Global profile are Taipei (ap-east-2), Tokyo (ap-northeast-1), Seoul (ap-northeast-2) and Singapore (ap-southeast-1), so calls from mainland China are cross-border and need a proxy or relay; the Global profile is also the cheaper route at $1/$3, with cache reads at $0.03 softening long agent prefixes. The alternative unique to Ergo is downloading the open weights and self-hosting, which removes the cross-border call entirely but requires datacenter-scale GPUs. No latency figures are quoted here because none were measured for this draft.",
+        "textZh": "亚马逊明确写道 Ergo 不在中国提供：它没有中国大陆区域，连香港（ap-east-1）在 Bedrock 模型卡上也标为不支持。全球 profile 最近的源区域是台北（ap-east-2）、东京（ap-northeast-1）、首尔（ap-northeast-2）与新加坡（ap-southeast-1），因此从中国大陆发起的调用都是跨境调用，需要代理或中继；全球 profile 同时也是更便宜的路线（$1/$3），$0.03 的缓存读能摊薄长 agent 前缀的成本。Ergo 独有的替代方案是下载开源权重自部署——跨境调用就此消失，但需要数据中心级的 GPU。本稿未引用任何延迟数字，因为没有为本次草稿实测延迟。"
+      }
+    ]
   },
   {
     "id": "elevenlabs",
