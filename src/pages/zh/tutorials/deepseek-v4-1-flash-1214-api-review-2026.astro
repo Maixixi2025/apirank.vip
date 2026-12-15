@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+const slug = 'deepseek-v4-1-flash-1214-api-review-2026';
+const zhTitle = "DeepSeek V4.1 Flash 1214 API 评测：价格不变，Agent 大涨";
+const zhDescription = "DeepSeek 12 月 14 日将 deepseek-flash 切换到 V4.1 Flash 1214，谷时 $0.15/$0.60 不变。本文核对峰时窗口、缓存账与自报基准。";
+const date = '2026-12-15';
+const locale = 'zh';
+const canonicalUrl = `https://apirank.vip/zh/tutorials/deepseek-v4-1-flash-1214-api-review-2026/`;
+const zhCanonicalUrl = `https://apirank.vip/tutorials/deepseek-v4-1-flash-1214-api-review-2026/`;
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "DeepSeek V4.1 Flash 1214 API 评测：价格不变，Agent 大涨",
+  "description": "DeepSeek 12 月 14 日将 deepseek-flash 切换到 V4.1 Flash 1214，谷时 $0.15/$0.60 不变。本文核对峰时窗口、缓存账与自报基准。",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/zh/tutorials/deepseek-v4-1-flash-1214-api-review-2026/"
+  }
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://apirank.vip/zh/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "教程",
+      "item": "https://apirank.vip/zh/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "DeepSeek V4.1 Flash 1214 API 评测：价格不变，Agent 大涨",
+      "item": "https://apirank.vip/zh/tutorials/deepseek-v4-1-flash-1214-api-review-2026/"
+    }
+  ]
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "DeepSeek V4.1 Flash 1214 多少钱？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DeepSeek API（模型名 deepseek-flash）谷时价格：输入缓存未命中 $0.15/百万 token、缓存命中 $0.003、输出 $0.60。峰时全部翻倍为 $0.30 / $0.006 / $1.20。峰时为周一至周五 UTC 01:00-04:00 与 06:00-10:00，中国法定节假日除外。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "升级到 1214 需要改代码吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要。DeepSeek 在原有 deepseek-flash 模型名下服务 1214，OpenAI 兼容地址（https://api.deepseek.com）与 Anthropic 兼容地址（https://api.deepseek.com/anthropic）都不变。旧名 deepseek-v4-flash 与 deepseek-v4-flash-vision-exp 仍可调用，同样由 1214 服务、按 Flash 价格计费。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "有免费额度吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DeepSeek 价目页没有为 deepseek-flash 列常设免费 API 额度，用量从充值或赠送余额扣除。评估成本本身很低：1000 万输入加 100 万输出 token，谷时无缓存命中 $2.10，90% 输入命中缓存时约 $0.78。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "上下文窗口与并发上限是多少？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "官方价目页列明：100 万 token 上下文、最高 38.4 万输出 token、deepseek-flash 并发上限 2500（deepseek-v4-pro 为 500）。Flash 支持视觉、工具调用、JSON 输出、Responses API 与 Anthropic API。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能锁定旧的 1017 版本吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DeepSeek 自有 API 不能：没有带日期的版本锁定，12 月 14 日别名已对所有人切换。退路是 MIT 许可的开源权重，可自部署任一版本。Cloudflare Workers AI 上两个版本并存到 12 月 28 日其 1017 别名切换为止。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "基准涨幅有独立验证吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "还没有。Terminal-Bench 4.1 从 39.2 涨到 61.1、OSWorld V2.1 83.3 等头条分数都是 DeepSeek 12 月 14 日发布材料里的自报数字，编码测试在 Claude Code 框架下跑。应视为待在自己任务上复测的主张。"
+      }
+    }
+  ]
+};
+
+const zhBody = `
+<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">DeepSeek V4.1 Flash 1214 API 评测：价格不变，Agent 大涨</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">导言</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">2026 年 12 月 14 日，DeepSeek 悄悄换掉了其最便宜 API 别名背后的模型。模型名 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-flash</code> 现在由 DeepSeek-V4.1-Flash-1214 服务，替代 10 月的 1017 版本，官方价目页写明调用方式不变。没有新端点、没有新请求格式——对预算最重要的是——没有涨价。如果你的代码已经在调用 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-flash</code>，你已经在用新模型了，不管你有没有主动升级。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek 声称变化的是能力，尤其是 Agent 能力：自主桌面电脑操作、并行工具调用，以及自家表格里 Terminal-Bench 4.1 从 39.2 跳到 61.1。这些是厂商自报数字，本文也按这个口径处理。真正可核对的是算术：让所有价格翻倍的峰谷时窗口、比缓存未命中便宜 98% 的缓存命中价、直连价与中间价并排、以及远超多数低价模型的 2500 并发上限。以下价格均于 2026 年 12 月 15 日对 DeepSeek 官方 Models &amp; Pricing 页面核对。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">定价</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek 按时段给 Flash 定价：谷时是峰时的一半，峰时定义精确——周一至周五 UTC 01:00–04:00 与 06:00–10:00，中国法定节假日除外；其余时间（含整个周末）都是谷时。每百万 token：</p>
+
+<table class="w-full border-collapse my-4 text-sm"><thead><tr><th class="border border-gray-300 px-3 py-2 text-left bg-gray-50">deepseek-flash（V4.1-Flash-1214）</th><th class="border border-gray-300 px-3 py-2 text-left bg-gray-50">谷时</th><th class="border border-gray-300 px-3 py-2 text-left bg-gray-50">峰时（工作日 UTC 01:00–04:00、06:00–10:00）</th></tr></thead><tbody>
+<tr><td class="border border-gray-300 px-3 py-2">输入，缓存未命中</td><td class="border border-gray-300 px-3 py-2">$0.15</td><td class="border border-gray-300 px-3 py-2">$0.30</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">输入，缓存命中</td><td class="border border-gray-300 px-3 py-2">$0.003</td><td class="border border-gray-300 px-3 py-2">$0.006</td></tr>
+<tr><td class="border border-gray-300 px-3 py-2">输出</td><td class="border border-gray-300 px-3 py-2">$0.60</td><td class="border border-gray-300 px-3 py-2">$1.20</td></tr>
+</tbody></table>
+
+<p class="text-gray-700 leading-relaxed my-4">把一个固定工作量代入这张价目表。一天 1000 万新输入 token 加 100 万输出 token，谷时 10 × $0.15 + 1 × $0.60 = <strong>$2.10</strong>，峰时正好翻倍为 <strong>$4.20</strong>——同样的 token、同样的模型，差别只在时钟。再保持提示前缀稳定、让 90% 输入命中缓存：9 × $0.003 + 1 × $0.15 + 1 × $0.60 = <strong>谷时 $0.78</strong>，比无缓存便宜 63%。对每一步都重发长系统提示与工具定义的 Agent 循环来说，提示结构在这里不是微优化；在 98% 的缓存折扣下，它就是账单本身。</p>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260" role="img" aria-label="DeepSeek Flash 同样 1000 万输入加 100 万输出 token 一天：峰时 4.20 美元，谷时 2.10 美元，谷时 90% 缓存命中 0.78 美元">
+<rect x="0" y="0" width="640" height="260" fill="#f9fafb"/>
+<text x="320" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">同样的 token，三种账单（1000 万入 + 100 万出）</text>
+<line x1="60" y1="215" x2="590" y2="215" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="100" y="55" width="110" height="160" fill="#dc2626"/>
+<text x="155" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">$4.20</text>
+<text x="155" y="238" text-anchor="middle" font-size="13" fill="#374151">峰时，无缓存</text>
+<rect x="265" y="135" width="110" height="80" fill="#2563eb"/>
+<text x="320" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">$2.10</text>
+<text x="320" y="238" text-anchor="middle" font-size="13" fill="#374151">谷时，无缓存</text>
+<rect x="430" y="185" width="110" height="30" fill="#16a34a"/>
+<text x="485" y="175" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">$0.78</text>
+<text x="485" y="238" text-anchor="middle" font-size="13" fill="#374151">谷时，90% 缓存</text>
+</svg>
+
+<p class="text-gray-700 leading-relaxed my-4">直连价只是全貌的一半；同一模型经中间商更贵，两档都该摆出来。Cloudflare Workers AI 全天按峰时价服务 1214（输入 $0.300 / 缓存 $0.006 / 输出 $1.200 每百万），标准限速每分钟 20 请求，预付 AI Gateway 额度后升到 50——你买的是 Cloudflare 平台与其带日期的版本控制，不是折扣。OpenRouter 上 Flash 系列最便宜的挂牌主机在 12 月 14 日报道为输入 $0.018 / 输出 $0.45，输入比 DeepSeek 直连还便宜，但主机间差异要自己管。与其他低价旗舰比，一个长提示请求（50 万输入、1 万输出）在 Flash 谷时 $0.081、峰时 $0.162，GPT-6 Luna 长上下文档 $0.1075，Claude Haiku 5.5 过 10 万线后 $0.275。Meta 的 Muse Ember 1.1 以 $0.07/$0.35 平价在这种形状下只要 $0.0385，压过所有人——Flash 的优势不是 token 绝对最便宜，而是开源权重与下面的并发天花板。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">免费额度</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">官方价目页没有为 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-flash</code> 列常设免费 API 额度；用量从充值或赠送余额扣除，优先扣赠送余额。实际评估门槛近乎为零：上面的示例日谷时无任何缓存纪律也只要 $2.10，一轮像样的自有任务回归测试几美元足够。两个相邻价格值得提前知道：独立的 Search 与 Fetch API 各按每 1000 次成功请求 $0.75 计费；而模型请求内触发的服务端搜索与抓取工具调用自 2026 年 11 月 18 日起不再按次计费，只按返回上下文的 token 计模型用量。文件解析与 OCR 按每 1000 页 $0.225 计费。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">速度</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek 与 Cloudflare 在发布时都没有公布 1214 的 p95 延迟或每秒 token 数，这里任何速度断言都会是编造；请用自己的提示测首 token 时间。公布了的、且不寻常的是并发上限：<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-flash</code> <strong>2500 并发请求</strong>，<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-v4-pro</code> 为 500，见官方价目与限速页。对突发式 Agent 负载——并行工具调用、子 Agent 扇出、批量抽取——这个天花板比每秒多几个 token 重要得多：在 Workers AI 上每分钟 20 请求的标准限速远在 token 成本之前先撞墙，而直连 Flash 本就是为吸收并行而建。实际的速度杠杆仍是思考模式：模型支持思考（默认）与非思考两种模式，把简单步骤路由到非思考，才是延迟与输出 token 节省的真正来源。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">能力</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">官方页规格：100 万 token 上下文、最高 38.4 万输出 token、视觉输入（Pro 不支持）、工具调用、JSON 输出，以及三个 API 面——OpenAI 兼容 Chat Completions（<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">https://api.deepseek.com</code>）、Anthropic 兼容 Messages（<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">https://api.deepseek.com/anthropic</code>）与 Responses API。旧名 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-v4-flash</code> 与 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-v4-flash-vision-exp</code> 仍可调用但模型已退役，请求由 1214 服务、按 Flash 价计费。权重以 MIT 许可发布，可自部署任一版本——这是冻结行为的唯一办法，因为 DeepSeek 自有 API 不提供带日期的版本锁定。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">能力主张，连同其保留条件一起看。DeepSeek 12 月 14 日表格自报：Terminal-Bench 4.1 为 61.1（1017 为 39.2；同表 GPT-6.2 Sol 61.5、Claude Opus 5.5 66.4），OSWorld V2.1 为 83.3（1017 为 74.9），Terminal-Bench Science 0.1 为 46.5（1017 为 11.3），SWE-sweep 13.1 为全表最高，也提醒这类任务多数仍会失败。数字背后的头条功能是自主桌面电脑操作与并行工具调用。全部是厂商自报，编码测试在 Claude Code 框架下跑，尚无独立复现。若 Terminal-Bench 的涨幅哪怕只成立一半，一个 $0.15/$0.60 的模型挨着 GPT-6.2 Sol 站在那张表里，就是市场上真正反常的位置——这正是要在自己任务上复测、而不是相信表格的理由。</p>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="DeepSeek 自报 Terminal-Bench 4.1 分数：1017 版 39.2，1214 版 61.1，GPT-6.2 Sol 61.5 作对照">
+<rect x="0" y="0" width="640" height="230" fill="#f9fafb"/>
+<text x="320" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">Terminal-Bench 4.1（DeepSeek 自报，未独立验证）</text>
+<line x1="60" y1="190" x2="590" y2="190" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="110" y="112" width="110" height="78" fill="#9ca3af"/>
+<text x="165" y="102" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">39.2</text>
+<text x="165" y="213" text-anchor="middle" font-size="13" fill="#374151">Flash 1017</text>
+<rect x="265" y="68" width="110" height="122" fill="#2563eb"/>
+<text x="320" y="58" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">61.1</text>
+<text x="320" y="213" text-anchor="middle" font-size="13" fill="#374151">Flash 1214</text>
+<rect x="420" y="67" width="110" height="123" fill="#e5e7eb"/>
+<text x="475" y="57" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">61.5</text>
+<text x="475" y="213" text-anchor="middle" font-size="13" fill="#374151">GPT-6.2 Sol（对照）</text>
+</svg>
+
+<p class="text-gray-700 leading-relaxed my-4">调用无需迁移。curl 最小请求：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>curl https://api.deepseek.com/chat/completions \
+  -H "Authorization: Bearer $DEEPSEEK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek-flash",
+    "messages": [
+      {"role": "system", "content": "You are a careful coding agent. Keep answers short."},
+      {"role": "user", "content": "Review this diff and flag any risky change."}
+    ]
+  }'</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Python 版用 OpenAI 兼容客户端，并保持系统前缀稳定，让重复调用命中 $0.003 的缓存价：</p>
+
+<pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code is:raw>import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
+
+SYSTEM = "You are a careful coding agent. " + TOOL_DEFINITIONS  # keep this prefix byte-stable
+
+response = client.chat.completions.create(
+    model="deepseek-flash",  # served by DeepSeek-V4.1-Flash-1214 since 2026-12-14
+    messages=[
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": "Run the failing tests and propose a fix."},
+    ],
+)
+
+print(response.choices[0].message.content)
+print(response.usage)  # watch cache-hit tokens: they bill at $0.003/M off-peak</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">若 Agent 循环嵌在更大的自动化里——webhook 进来、Flash 分诊、结果发到聊天或数据库——编排层就是普通 HTTPS，n8n（<a href="https://n8n.io/" class="text-blue-600 hover:underline">https://n8n.io/</a>）的 HTTP Request 与 AI Agent 节点即可驱动；把批量型工作排到两个 UTC 峰时窗口之外，同一工作流成本减半。（联盟说明：APIRank 的 n8n 合作申请待批；上为官方直链，追踪链接发出后替换。）把每次运行的缓存命中率记在输出旁边——每个项目一个 Notion（<a href="https://www.notion.com/" class="text-blue-600 hover:underline">https://www.notion.com/</a>）数据库即可——因为在这张价目表上，决定月末账单的是缓存率，不是 token 数。（联盟说明：APIRank 的 Notion 合作申请待批；上为官方直链，追踪链接发出后替换。）</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">局限</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">第一，静默切换问题：DeepSeek API 没有带日期的版本锁定，为 1017 怪癖调好的行为在 12 月 14 日已在你脚下改变且无退出选项。请回归测试你依赖的提示；唯一冻结办法是自部署 MIT 权重，Cloudflare 的并存窗口也在其 1017 别名 12 月 28 日切换时关闭。第二，基准表是厂商自跑，其中一项（65 题私有研究数学集）按设计不可复现，SWE-sweep 13.1 也说明自主电脑操作的故事仍以失败为主。第三，峰时定价惩罚的正是许多团队跑 Agent 的时段：工作日 UTC 01:00–04:00 与 06:00–10:00 是美洲的傍晚与欧洲的工作时间，按平价 $0.15 做预算最多低估 2 倍。第四，没有公布延迟数字，容量规划在自己测量前都是猜。最后，视觉在该家族里只有 Flash 支持、Pro 不支持，Flash/Pro 混合路由必须把图片流量留在 Flash。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">使用场景</h2>
+
+<p class="text-gray-700 leading-relaxed my-4"><strong>低价编码 Agent。</strong>若 Terminal-Bench 主张在你的仓库上哪怕部分成立，Flash 1214 是目前最便宜的可信 Agent 循环，2500 并发上限让你扇出子 Agent 而无需重做限速。 <strong>并行抽取与分类。</strong>稳定前缀加谷时调度，把示例算成 1100 万 token 一天 $0.78；很少有 API 能让你规划得这么精确。 <strong>电脑操作实验。</strong>自报 OSWorld V2.1 83.3 让桌面自动化值得本周一试，不可逆动作保留审批门。 <strong>自部署兜底。</strong>MIT 权重意味着同一模型可在数据规则要求时跑在你的边界内，付硬件成本而非 token 成本。不适合的场景：需要在托管 API 上冻结带日期版本的工作负载、无法先测延迟的延迟敏感路径、以及 Agent 时段全在 UTC 峰时窗口内且无法挪动的团队——对他们，Muse Ember 1.1 的平价 $0.07/$0.35 或 GPT-6 Luna 预算更可预测。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">结论</h2>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek V4.1 Flash 1214 是那种什么都不向你要的升级：同一别名、同一端点、同一张谷时 $0.15/$0.60 价目表，外加一个号称的 Agent 能力跳跃——放在十倍价格上都够上头条。诚实的切分是：定价、限额与 API 形状今天已在 DeepSeek 自家页面核实，基准跳跃则是等待独立复现的厂商主张。理性的回应很便宜：因为模型已经变了，先回归测试你现有的 <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">deepseek-flash</code> 提示；重构前缀争取缓存命中；把批量工作挪出峰时窗口；按每个完成任务的成本、而不是每 token 成本来衡量。价格于 2026 年 12 月 15 日对 DeepSeek <a href="https://api-docs.deepseek.com/quick_start/pricing/" class="text-blue-600 hover:underline">官方 Models &amp; Pricing 页面</a>核对；另见 <a href="https://apirank.vip/zh/providers/deepseek/" class="text-blue-600 hover:underline">DeepSeek 提供商页面</a>，并在 <a href="https://apirank.vip/zh/" class="text-blue-600 hover:underline">APIRank 提供商排名</a>比较全场。</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">常见问题</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">DeepSeek V4.1 Flash 1214 多少钱？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek API（模型名 deepseek-flash）谷时价格：输入缓存未命中 $0.15/百万 token、缓存命中 $0.003、输出 $0.60。峰时全部翻倍为 $0.30 / $0.006 / $1.20。峰时为周一至周五 UTC 01:00-04:00 与 06:00-10:00，中国法定节假日除外。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">升级到 1214 需要改代码吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">不需要。DeepSeek 在原有 deepseek-flash 模型名下服务 1214，OpenAI 兼容地址（https://api.deepseek.com）与 Anthropic 兼容地址（https://api.deepseek.com/anthropic）都不变。旧名 deepseek-v4-flash 与 deepseek-v4-flash-vision-exp 仍可调用，同样由 1214 服务、按 Flash 价格计费。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">有免费额度吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek 价目页没有为 deepseek-flash 列常设免费 API 额度，用量从充值或赠送余额扣除。评估成本本身很低：1000 万输入加 100 万输出 token，谷时无缓存命中 $2.10，90% 输入命中缓存时约 $0.78。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">上下文窗口与并发上限是多少？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">官方价目页列明：100 万 token 上下文、最高 38.4 万输出 token、deepseek-flash 并发上限 2500（deepseek-v4-pro 为 500）。Flash 支持视觉、工具调用、JSON 输出、Responses API 与 Anthropic API。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">能锁定旧的 1017 版本吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">DeepSeek 自有 API 不能：没有带日期的版本锁定，12 月 14 日别名已对所有人切换。退路是 MIT 许可的开源权重，可自部署任一版本。Cloudflare Workers AI 上两个版本并存到 12 月 28 日其 1017 别名切换为止。</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">基准涨幅有独立验证吗？</h3>
+
+<p class="text-gray-700 leading-relaxed my-4">还没有。Terminal-Bench 4.1 从 39.2 涨到 61.1、OSWorld V2.1 83.3 等头条分数都是 DeepSeek 12 月 14 日发布材料里的自报数字，编码测试在 Claude Code 框架下跑。应视为待在自己任务上复测的主张。</p>
+
+<p class="text-gray-700 leading-relaxed my-4">---</p>`;
+
+---
+
+<BaseLayout title={zhTitle} description={zhDescription} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} zhCanonicalUrl={zhCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={zhBody} />
+  </article>
+</BaseLayout>
