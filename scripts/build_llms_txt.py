@@ -17,8 +17,11 @@ Inputs:
 Outputs:
 - dist/llms.txt (English / global file list)
 - dist/zh/llms.txt (Chinese localized file list)
+- dist/llms-full.txt (full EN+ZH index: title + URL + summary per page,
+  extracted from the built HTML; regenerated on every build)
 """
 
+import html as html_lib
 import re
 import sys
 from pathlib import Path
@@ -30,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITEMAP = ROOT / "dist" / "sitemap-0.xml"
 OUT_EN = ROOT / "dist" / "llms.txt"
 OUT_ZH = ROOT / "dist" / "zh" / "llms.txt"
+OUT_FULL = ROOT / "dist" / "llms-full.txt"
 OUT_EN.parent.mkdir(parents=True, exist_ok=True)
 
 SITE = "https://apirank.vip"
@@ -221,11 +225,13 @@ def build(lang: str, all_urls: List[str]) -> str:
         lines.append(f"- [About APIRank]({SITE}/about/)")
         lines.append(f"- [Contact]({SITE}/contact/)")
         lines.append(f"- [Privacy policy]({SITE}/privacy/)")
+        lines.append(f"- [Full page index for AI systems]({SITE}/llms-full.txt)")
     else:
         lines.append(f"- [API 成本计算器]({SITE}/zh/calculator/)")
         lines.append(f"- [关于 APIRank]({SITE}/zh/about/)")
         lines.append(f"- [联系我们]({SITE}/zh/contact/)")
         lines.append(f"- [隐私政策]({SITE}/zh/privacy/)")
+        lines.append(f"- [全量页面索引（供 AI 系统）]({SITE}/llms-full.txt)")
     lines.append("")
 
     # Provenance footer
@@ -234,6 +240,84 @@ def build(lang: str, all_urls: List[str]) -> str:
     lines.append("")
 
     return "\n".join(lines)
+
+
+# ─── llms-full.txt: title + URL + summary for every page ────────────────────
+FULL_SECTIONS = [
+    ("tutorials", "Tutorials & Reviews"),
+    ("providers", "Providers"),
+    ("models", "Models"),
+    ("compare", "Comparisons"),
+    ("use-case", "Use Cases"),
+    ("trust", "Trust & Reliability"),
+    ("core", "Core"),
+    ("other", "Other"),
+]
+
+
+def _clean(text: str) -> str:
+    return re.sub(r"\s+", " ", html_lib.unescape(text or "")).strip()
+
+
+def _page_meta(url: str) -> Tuple[str, str]:
+    """(title, description) from the built HTML for a sitemap URL."""
+    path = url.replace(SITE, "", 1)
+    f = ROOT / "dist" / path.strip("/") / "index.html" if path.strip("/") else ROOT / "dist" / "index.html"
+    try:
+        doc = f.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return "", ""
+    m = re.search(r"<title>([\s\S]*?)</title>", doc)
+    title = _clean(m.group(1)) if m else ""
+    m = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]*)"', doc) or re.search(
+        r'<meta[^>]+content="([^"]*)"[^>]+name="description"', doc
+    )
+    desc = _clean(m.group(1)) if m else ""
+    if len(desc) > 300:
+        desc = desc[:297].rstrip() + "..."
+    return title, desc
+
+
+def build_full(all_urls: List[str]) -> Tuple[str, int]:
+    """Full index grouped by language then section. /go/ affiliate redirect
+    pages are excluded (robots.txt disallows them)."""
+    urls = [u for u in all_urls if "/go/" not in u.replace(SITE, "", 1)]
+    buckets: Dict[Tuple[str, str], List[Tuple[str, str, str]]] = {}
+    for url in urls:
+        path = url.replace(SITE, "", 1)
+        lang = "zh" if path.startswith("/zh/") or path == "/zh/" else "en"
+        bare = path[3:] if lang == "zh" else path
+        seg = bare.strip("/").split("/")[0] if bare.strip("/") else ""
+        key = seg if seg in dict(FULL_SECTIONS) else ("core" if seg in ("", "about", "contact", "privacy", "terms", "calculator", "free-tokens", "editorial-policy") else "other")
+        title, desc = _page_meta(url)
+        if not title:
+            title = humanize(path)
+        buckets.setdefault((lang, key), []).append((title, url, desc))
+
+    today = __import__("datetime").date.today().isoformat()
+    lines: List[str] = [
+        "# APIRank — Full Page Index for AI Systems",
+        "",
+        f"> {SUMMARY['en']} This file is the complete index of every published page in English and Chinese: title, URL and summary. Full content lives at the linked pages; the short index is {SITE}/llms.txt",
+        "",
+        f"Total pages: {len(urls)} · Last updated: {today}",
+        "",
+    ]
+    for lang, lang_label in [("en", "English"), ("zh", "Chinese (中文)")]:
+        lines.append(f"## {lang_label}")
+        lines.append("")
+        for key, label in FULL_SECTIONS:
+            items = sorted(buckets.get((lang, key), []), key=lambda t: t[1])
+            if not items:
+                continue
+            lines.append(f"### {label}")
+            lines.append("")
+            for title, url, desc in items:
+                lines.append(f"- [{title}]({url}): {desc}" if desc else f"- [{title}]({url})")
+            lines.append("")
+    lines.append(f"<!-- Generated {today} from {SITE}/sitemap-0.xml + built HTML -->")
+    lines.append("")
+    return "\n".join(lines), len(urls)
 
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
@@ -252,6 +336,10 @@ def main() -> int:
     zh_content = build("zh", urls)
     OUT_ZH.write_text(zh_content, encoding="utf-8")
     print(f"Wrote {OUT_ZH} ({len(zh_content):,} bytes)")
+
+    full_content, full_count = build_full(urls)
+    OUT_FULL.write_text(full_content, encoding="utf-8")
+    print(f"Wrote {OUT_FULL} ({len(full_content.encode('utf-8')):,} bytes, {full_count} pages)")
 
     # Sanity check: count file-list items (lines starting with "- [")
     for label, content in [("EN", en_content), ("ZH", zh_content)]:
