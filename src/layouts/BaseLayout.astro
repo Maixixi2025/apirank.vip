@@ -66,6 +66,28 @@ const zhUrl = `${siteUrl}/zh${pathWithoutLang === '/' ? '/' : pathWithoutLang}`;
   gtag('js', new Date());
   gtag('config', 'G-SFFK70XMZV');
 </script>
+  <!-- Browser-language redirect (2026-12-22): zh browsers landing on the
+       EN homepage go to /zh/ unless they saved an EN preference via the
+       EN/中文 toggle. Root path only, bots excluded, canonical/hreflang
+       untouched so SEO indexing is unaffected. -->
+  <script is:inline>
+    (function () {
+      try {
+        var pref = null;
+        try { pref = localStorage.getItem('apirank-lang'); } catch (e) {}
+        // Save preference when the visitor uses the language toggle.
+        document.addEventListener('click', function (ev) {
+          var a = ev.target && ev.target.closest ? ev.target.closest('a[data-set-lang]') : null;
+          if (a) { try { localStorage.setItem('apirank-lang', a.getAttribute('data-set-lang')); } catch (e) {} }
+        });
+        if (location.pathname !== '/') return;
+        if (/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegram|discord|preview|lighthouse|headless/i.test(navigator.userAgent || '')) return;
+        var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        var wantZh = pref ? pref === 'zh' : /^zh/i.test(lang);
+        if (wantZh) location.replace('/zh/');
+      } catch (e) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
