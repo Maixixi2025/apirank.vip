@@ -1,0 +1,142 @@
+---
+import data from '../data/local-quant.json';
+const { locale = 'en' } = Astro.props;
+const zh = locale === 'zh';
+const rows = data.rows;
+const local = rows.filter((r) => r.minVramGb);
+const api = rows.filter((r) => r.engine === 'API');
+const tiers = [16, 24, 32, 48, 64, 96, 128];
+const t = zh ? {
+  badge: 'v0.1 preview 数据 · 更新 ' + data.updated,
+  h1: '本地 LLM 量化排行榜：按显存选量化文件',
+  intro: '同一个模型，量化文件选错，分数可以从 61.5 崩到 5.1。本页按你的显存档位，从 ' + local.length + ' 个有显存数据的实测本地量化文件里挑（另有 3 个 vLLM 行源数据未公布显存，未纳入选型）分数最高的，并与云 API 参考行并排。分数是 OpenEvals 智能指数 v0.1（preview）：50% DeepSWE-113 通过率 + 50% Terminal-Bench 2.1，只测 agentic coding 与终端任务，不代表聊天/写作质量。',
+  pick: '选你的显存', ctxNote: '显存口径：262k 上下文、单请求（源数据口径）。上下文开小一些，KV cache 占用会下降，实际所需显存低于表中数字；本页不估算低上下文数值，以免误导。12GB 档暂无合格行（最小一行需 12.6GB）。相邻档位 Top 8 相同是数据使然（中间无新行进入）。分钟/任务为源数据测试机口径，硬件未公布，只作同表参考、不宜与 API 直接比速度。',
+  colModel: '量化文件', colScore: '指数（95% CI）', colVram: '最低显存', colFile: '文件大小', colEngine: '引擎', colMin: '分钟/任务',
+  topIn: (n) => n + 'GB 档内 Top 8', none: '该档位暂无实测行。',
+  badH: '坏量化警示：同标签，分数天差地别',
+  bad: 'Muse-Glimmer-1.5-30B 的 IQ2_XXS 家族标签下有三个文件：Magnitude QAD 版 62.55 分、Uncensored IQ2_XXS_RM 版 61.45 分，而 Uncensored IQ2_XXS 版只有 5.1 分——下载前认准具体文件，不要只看量化标签。同模型显存翻倍的收益也有限（以下为最低显存）：15.6GB 的 IQ3_XXS 得 69.0 分，20.0GB 的 NVFP4 得 70.7 分，33.3GB 的 Q8_0 得 77.1 分。',
+  apiH: '本地 vs 云 API（同表参考）',
+  apiP: '云 API 参考行分数最高（DeepSeek-V4.1-Flash FP8 API 83.4 分），但按量付费、无需硬件；本地文件一次下载、电费边际成本低，但分数与速度取决于你的显存档位。算 API 账用我们的',
+  calc: '成本计算器', providers: '全部厂商价格',
+  allH: '全部有显存数据的本地量化文件（' + local.length + ' 行）',
+  methodH: '方法与来源',
+  method: '数据来自 OpenEvals 在 Hugging Face 的 local-llm-leaderboard（v0.1 preview，2026-12-20 定义）：每个量化文件跑 DeepSWE-113（Pi harness，每题 1 次尝试）与 Terminal-Bench 2.1（88 题），指数为两者各半。CI 为 95% 置信区间，区间重叠的名次差距没有统计意义，不要吹名次。3 行 provisional（旧 harness 分数，Pi 版跑完后会变）。权重与基准在 v1.0 前可能调整。',
+  notH: '暂不做清单（公开）',
+  not: '不自跑评测（成本远超本页体量）；不给聊天/写作质量打分（源数据没有）；不做 12GB 以下档位（无合格行）；不挂与量化文件无关的联盟链。',
+  faqH: '常见问题',
+  faqs: [
+    ['16GB 显卡能跑哪个量化文件分数最高？', '按 262k 上下文口径，点估计最高的是 Muse-Glimmer-1.5-30B Uncensored IQ3_S_RCO：69.6 分（前几名 CI 重叠，差距无统计意义），最低显存 15.3GB，文件 10.65GB（llama.cpp）。上下文开小可进一步降低显存占用。'],
+    ['24GB 显卡呢？', 'Muse-Glimmer-1.5-30B NVFP4 点估计最高：70.7 分，最低显存 20.0GB（前三名 CI 重叠）。Q8_0 版 77.1 分需 33.3GB 显存，36/40GB 卡可跑，本页档位里归 48GB 档。'],
+    ['为什么同是 IQ2_XXS 分数差这么多？', '量化方法与校准数据不同，标签相同不等于质量相同。实测中同标签文件从 62.55 分到 5.1 分都有，选文件要看实测分数，不要只看标签。'],
+    ['这个分数能代表日常聊天质量吗？', '不能。指数只测 agentic coding（DeepSWE）与终端任务（Terminal-Bench 2.1），且为 v0.1 preview，v1.0 前口径可能变化。'],
+  ],
+  source: '数据源', provisional: 'provisional',
+} : {
+  badge: 'v0.1 preview data · updated ' + data.updated,
+  h1: 'Local LLM Quant Leaderboard: Pick a Quant File by VRAM',
+  intro: 'Pick the wrong quant file of the same model and the score can collapse from 61.5 to 5.1. This page ranks ' + local.length + ' measured local quant files with published VRAM by your VRAM tier (3 vLLM rows publish no VRAM in the source data and are excluded from the picker), with cloud API reference rows alongside. Scores are the OpenEvals intelligence index v0.1 (preview): 50% DeepSWE-113 pass rate + 50% Terminal-Bench 2.1 — agentic coding and terminal tasks only, not chat or writing quality.',
+  pick: 'Pick your VRAM', ctxNote: 'VRAM basis: 262k context, one request (the source data basis). A shorter context needs less KV cache, so real VRAM use will be lower than the table; we do not estimate lower-context numbers. No measured row fits 12GB yet (the smallest needs 12.6GB). Identical Top 8 across adjacent tiers is real (no new rows enter between them). Min/task is on the source test rig (hardware unpublished) — same-table reference only, not a speed comparison vs API.',
+  colModel: 'Quant file', colScore: 'Index (95% CI)', colVram: 'Min VRAM', colFile: 'File size', colEngine: 'Engine', colMin: 'Min/task',
+  topIn: (n) => 'Top 8 within ' + n + 'GB', none: 'No measured row fits this tier yet.',
+  badH: 'Bad-quant warning: same label, wildly different scores',
+  bad: 'Under the IQ2_XXS family labels for Muse-Glimmer-1.5-30B there are three files: Magnitude QAD at 62.55, Uncensored IQ2_XXS_RM at 61.45, and Uncensored IQ2_XXS at just 5.1. Check the exact file, not just the quant label. Doubling VRAM also buys less than you might expect (figures are min VRAM): the 15.6GB IQ3_XXS scores 69.0, the 20.0GB NVFP4 scores 70.7, and the 33.3GB Q8_0 scores 77.1.',
+  apiH: 'Local vs cloud API (same-table reference)',
+  apiP: 'The top cloud API reference row scores highest (DeepSeek-V4.1-Flash FP8 API, 83.4) with no hardware to buy, but you pay per token. A local file is a one-time download with near-zero marginal cost, bounded by your VRAM tier. Price the API side with our',
+  calc: 'cost calculator', providers: 'all provider prices',
+  allH: 'All local quant files with published VRAM (' + local.length + ' rows)',
+  methodH: 'Method and source',
+  method: 'Data from OpenEvals\' local-llm-leaderboard on Hugging Face (v0.1 preview, defined 2026-12-20): each quant file runs DeepSWE-113 (Pi harness, 1 attempt per task) and Terminal-Bench 2.1 (88 tasks); the index is half of each. Intervals are 95% CIs — rank gaps with overlapping intervals are not statistically meaningful. 3 rows are provisional (older harness scores, will change). Weights and benchmarks may change before v1.0.',
+  notH: 'Not-doing list (public)',
+  not: 'We do not run our own evals (far beyond the budget for this page); we do not score chat/writing quality (not in the source data); no sub-12GB tier (no qualifying rows); no affiliate links unrelated to quant files.',
+  faqH: 'FAQ',
+  faqs: [
+    ['What is the best-scoring quant file for a 16GB GPU?', 'At the 262k-context basis, the highest point estimate is Muse-Glimmer-1.5-30B Uncensored IQ3_S_RCO: 69.6 index (the top CIs overlap; gaps are not statistically meaningful), 15.3GB min VRAM, 10.65GB file (llama.cpp). A shorter context lowers VRAM use further.'],
+    ['What about 24GB?', 'Muse-Glimmer-1.5-30B NVFP4 has the highest point estimate, 70.7 at 20.0GB min VRAM (top three CIs overlap). The 77.1-point Q8_0 build needs 33.3GB — a 36/40GB card can run it; on this page it falls in the 48GB tier.'],
+    ['Why do IQ2_XXS files score so differently?', 'Quantization method and calibration differ; the label alone does not guarantee quality. Measured IQ2_XXS files range from 62.55 down to 5.1, so pick by measured score, not by label.'],
+    ['Does this score reflect everyday chat quality?', 'No. The index only measures agentic coding (DeepSWE) and terminal tasks (Terminal-Bench 2.1), and it is a v0.1 preview whose definition may change before v1.0.'],
+  ],
+  source: 'Source', provisional: 'provisional',
+};
+const prefix = zh ? '/zh' : '';
+const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const appJsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.h1, url: 'https://apirank.vip' + prefix + '/local-llm-quant-leaderboard/', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'APIRank', url: 'https://apirank.vip/' } };
+// SVG: score vs min VRAM scatter (hand-written, data-driven)
+const W = 720, H = 260, pad = 44;
+const maxV = 220, maxS = 90;
+const pts = local.map((r) => ({ x: pad + (r.minVramGb / maxV) * (W - pad - 12), y: H - pad - (r.index / maxS) * (H - pad - 16), r }));
+---
+<script type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
+<script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <p class="text-sm text-amber-700 font-semibold">{t.badge}</p>
+  <h1 class="text-3xl font-bold mt-2">{t.h1}</h1>
+  <p class="mt-4 text-gray-700">{t.intro}</p>
+
+  <figure class="mt-6 bg-white border rounded-xl p-4">
+    <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label={zh ? '分数与最低显存散点图' : 'Score vs minimum VRAM scatter'}>
+      <line x1={pad} y1={H - pad} x2={W - 12} y2={H - pad} stroke="#cbd5e1" />
+      <line x1={pad} y1="16" x2={pad} y2={H - pad} stroke="#cbd5e1" />
+      {tiers.map((n) => (<g><line x1={pad + (n / maxV) * (W - pad - 12)} y1="16" x2={pad + (n / maxV) * (W - pad - 12)} y2={H - pad} stroke="#f1f5f9" /><text x={pad + (n / maxV) * (W - pad - 12)} y={H - pad + 18} font-size="11" fill="#64748b" text-anchor="middle">{n}GB</text></g>))}
+      {pts.map((p) => (<circle cx={p.x} cy={p.y} r="4" fill="#d97706" fill-opacity="0.75"><title>{p.r.model} — {p.r.index} · {p.r.minVramGb}GB</title></circle>))}
+      <text x={pad} y="12" font-size="11" fill="#64748b">{zh ? '指数分数 ↑ / 最低显存 →' : 'Index score ↑ / min VRAM →'}</text>
+    </svg>
+    <figcaption class="text-sm text-gray-500 mt-2">{zh ? '每个点是一个实测量化文件。左上角 = 小显存高分数。' : 'Each dot is one measured quant file. Top-left = high score on little VRAM.'}</figcaption>
+  </figure>
+
+  <h2 class="text-2xl font-bold mt-10">{t.pick}</h2>
+  <div class="flex flex-wrap gap-2 mt-4" id="lq-tiers">
+    {tiers.map((n) => (<button type="button" data-tier={n} class="lq-btn px-4 py-2 rounded-full border font-semibold">{n}GB</button>))}
+  </div>
+  <p class="text-sm text-gray-500 mt-3">{t.ctxNote}</p>
+  <h3 class="font-semibold text-gray-900 mt-6 mb-2" id="lq-top-title">{t.topIn(24)}</h3>
+  <div class="overflow-x-auto"><table class="w-full min-w-[640px] text-sm border-collapse">
+    <thead><tr class="bg-gray-50 text-left"><th class="border px-3 py-2">{t.colModel}</th><th class="border px-3 py-2">{t.colScore}</th><th class="border px-3 py-2">{t.colVram}</th><th class="border px-3 py-2">{t.colFile}</th><th class="border px-3 py-2">{t.colEngine}</th><th class="border px-3 py-2">{t.colMin}</th></tr></thead>
+    <tbody id="lq-top-body">{local.filter((r) => r.minVramGb <= 24).slice(0, 8).map((r) => (<tr><td class="border px-3 py-2">{r.model}</td><td class="border px-3 py-2">{r.index} ({r.ciLow}–{r.ciHigh})</td><td class="border px-3 py-2">{r.minVramGb}GB</td><td class="border px-3 py-2">{r.fileGb ? r.fileGb + 'GB' : '—'}</td><td class="border px-3 py-2">{r.engine ?? '—'}</td><td class="border px-3 py-2">{r.agentMinutes ?? '—'}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 class="text-2xl font-bold mt-10">{t.badH}</h2>
+  <p class="mt-3 text-gray-700">{t.bad}</p>
+
+  <h2 class="text-2xl font-bold mt-10">{t.apiH}</h2>
+  <p class="mt-3 text-gray-700">{t.apiP} <a class="text-blue-700 underline" href={prefix + '/calculator/'}>{t.calc}</a> · <a class="text-blue-700 underline" href={prefix + '/providers/'}>{t.providers}</a>.</p>
+  <div class="overflow-x-auto mt-4"><table class="w-full min-w-[640px] text-sm border-collapse">
+    <thead><tr class="bg-gray-50 text-left"><th class="border px-3 py-2">{t.colModel}</th><th class="border px-3 py-2">{t.colScore}</th><th class="border px-3 py-2">{t.colMin}</th></tr></thead>
+    <tbody>{api.map((r) => (<tr><td class="border px-3 py-2">{r.model}</td><td class="border px-3 py-2">{r.index} ({r.ciLow}–{r.ciHigh})</td><td class="border px-3 py-2">{r.agentMinutes ?? '—'}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 class="text-2xl font-bold mt-10">{t.allH}</h2>
+  <div class="overflow-x-auto mt-4"><table class="w-full min-w-[640px] text-sm border-collapse">
+    <thead><tr class="bg-gray-50 text-left"><th class="border px-3 py-2">#</th><th class="border px-3 py-2">{t.colModel}</th><th class="border px-3 py-2">{t.colScore}</th><th class="border px-3 py-2">{t.colVram}</th><th class="border px-3 py-2">{t.colFile}</th><th class="border px-3 py-2">{t.colEngine}</th></tr></thead>
+    <tbody>{local.map((r, i) => (<tr><td class="border px-3 py-2">{i + 1}</td><td class="border px-3 py-2">{r.model}{r.status === 'provisional' ? ' (' + t.provisional + ')' : ''}</td><td class="border px-3 py-2">{r.index} ({r.ciLow}–{r.ciHigh})</td><td class="border px-3 py-2">{r.minVramGb}GB</td><td class="border px-3 py-2">{r.fileGb ? r.fileGb + 'GB' : '—'}</td><td class="border px-3 py-2">{r.engine ?? '—'}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 class="text-2xl font-bold mt-10">{t.methodH}</h2>
+  <p class="mt-3 text-gray-700">{t.method}</p>
+  <p class="mt-2 text-gray-700">{t.source}: <a class="text-blue-700 underline" href={data.sourceUrl} rel="noopener">OpenEvals / local-llm-leaderboard</a> · {data.updated}</p>
+  <h3 class="font-semibold text-gray-900 mt-6 mb-2">{t.notH}</h3>
+  <p class="text-gray-700">{t.not}</p>
+
+  <h2 class="text-2xl font-bold mt-10">{t.faqH}</h2>
+  {t.faqs.map(([q, a]) => (<div><h3 class="font-semibold text-gray-900 mt-6 mb-2">{q}</h3><p class="text-gray-700">{a}</p></div>))}
+</div>
+<script define:vars={{ local, noneText: t.none, topTemplate: zh ? '{n}GB 档内 Top 8' : 'Top 8 within {n}GB' }}>
+  const body = document.getElementById('lq-top-body');
+  const title = document.getElementById('lq-top-title');
+  function render(tier) {
+    title.textContent = topTemplate.replace('{n}', tier);
+    const rows = local.filter((r) => r.minVramGb <= tier).sort((a, b) => b.index - a.index).slice(0, 8);
+    body.innerHTML = rows.length ? rows.map((r) =>
+      '<tr><td class="border px-3 py-2">' + r.model + '</td><td class="border px-3 py-2">' + r.index + ' (' + r.ciLow + '–' + r.ciHigh + ')</td><td class="border px-3 py-2">' + r.minVramGb + 'GB</td><td class="border px-3 py-2">' + (r.fileGb ? r.fileGb + 'GB' : '—') + '</td><td class="border px-3 py-2">' + (r.engine || '—') + '</td><td class="border px-3 py-2">' + (r.agentMinutes ?? '—') + '</td></tr>'
+    ).join('') : '<tr><td class="border px-3 py-2" colspan="6">' + noneText + '</td></tr>';
+    document.querySelectorAll('.lq-btn').forEach((b) => {
+      const on = Number(b.dataset.tier) === tier;
+      b.classList.toggle('bg-amber-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on);
+    });
+  }
+  document.querySelectorAll('.lq-btn').forEach((b) => b.addEventListener('click', () => {
+    const tier = Number(b.dataset.tier);
+    render(tier);
+    if (window.gtag) gtag('event', 'local_quant_select', { tier_gb: tier });
+  }));
+  render(24);
+</script>
