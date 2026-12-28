@@ -32612,7 +32612,193 @@
   "freeTier": "14 天试用、最高 $400 免费额度、无需信用卡，试用额度可调 Foundation Model Serving；试用后无按月返还的免费额度",
   "freeTierEN": "14-day trial with up to $400 in free usage, no credit card required; trial credit covers Foundation Model Serving; no recurring free allowance after the trial",
   "paidModel": "按 token 计费（DBU/百万 token）+ Priority 优先通道（约 1.75 倍）+ 预留吞吐（按小时/50 模型单元）+ 批量推理（按小时/模型）；区域处理开启时 ⌖ 模型 DBU 费率上浮 10%",
-  "paidModelEN": "Pay-per-token (DBU per million tokens) + Priority lane (about 1.75x) + Provisioned Throughput (per hour per 50 model units) + Batch Inference (per hour per model); 10% DBU uplift on ⌖ models when regional processing is enabled"
+  "paidModelEN": "Pay-per-token (DBU per million tokens) + Priority lane (about 1.75x) + Provisioned Throughput (per hour per 50 model units) + Batch Inference (per hour per model); 10% DBU uplift on ⌖ models when regional processing is enabled",
+  "reviewSections": [
+    {
+      "title": "💰 Pricing & Plans",
+      "titleZh": "💰 价格与方案",
+      "type": "table",
+      "headers": [
+        "Model / plan",
+        "Input ($/M tokens)",
+        "Output ($/M tokens)",
+        "Notes"
+      ],
+      "headersZh": [
+        "模型 / 方案",
+        "输入（$/百万 token）",
+        "输出（$/百万 token）",
+        "说明"
+      ],
+      "rows": [
+        [
+          "Kimi K3.1 Pro",
+          "$2.00",
+          "$10.00",
+          "28.571 / 142.857 DBU; cache read $0.20"
+        ],
+        [
+          "Kimi K3",
+          "$3.00",
+          "$15.00",
+          "42.857 / 214.286 DBU; cache read $0.30"
+        ],
+        [
+          "GLM-5.3",
+          "$1.40",
+          "$4.40",
+          "20.000 / 62.857 DBU; cache read $0.26"
+        ],
+        [
+          "GLM-5.3 Flash",
+          "$0.15",
+          "$0.50",
+          "2.143 / 7.143 DBU; cache read $0.03"
+        ],
+        [
+          "GPT-OSS-120B",
+          "$0.15",
+          "$0.60",
+          "2.143 / 8.571 DBU; no cache-read price"
+        ],
+        [
+          "Priority pay-per-token",
+          "1.75x standard",
+          "1.75x standard",
+          "Faster lane on listed models; Provisioned Throughput and Batch Inference bill by the hour"
+        ],
+        [
+          "Free trial",
+          "Up to $400 / 14 days",
+          "—",
+          "No credit card; trial credit covers Foundation Model Serving; no recurring free allowance after"
+        ]
+      ],
+      "rowsZh": [
+        [
+          "Kimi K3.1 Pro",
+          "$2.00",
+          "$10.00",
+          "28.571 / 142.857 DBU；缓存读 $0.20"
+        ],
+        [
+          "Kimi K3",
+          "$3.00",
+          "$15.00",
+          "42.857 / 214.286 DBU；缓存读 $0.30"
+        ],
+        [
+          "GLM-5.3",
+          "$1.40",
+          "$4.40",
+          "20.000 / 62.857 DBU；缓存读 $0.26"
+        ],
+        [
+          "GLM-5.3 Flash",
+          "$0.15",
+          "$0.50",
+          "2.143 / 7.143 DBU；缓存读 $0.03"
+        ],
+        [
+          "GPT-OSS-120B",
+          "$0.15",
+          "$0.60",
+          "2.143 / 8.571 DBU；无缓存读价格"
+        ],
+        [
+          "Priority 优先通道",
+          "标准档 1.75 倍",
+          "标准档 1.75 倍",
+          "所列模型可用；预留吞吐与批量推理按小时计费"
+        ],
+        [
+          "免费试用",
+          "最高 $400 / 14 天",
+          "—",
+          "无需信用卡；试用额度可调 Foundation Model Serving；试用后无按月免费额度"
+        ]
+      ]
+    },
+    {
+      "title": "🔧 API & Developer Experience",
+      "titleZh": "🔧 API 与开发者体验",
+      "type": "list",
+      "items": [
+        {
+          "label": "OpenAI-Compatible Calls",
+          "value": "Use an OpenAI client with the serving-endpoint name as the model; REST is POST /serving-endpoints/{name}/invocations, so existing OpenAI-shaped code ports with a base-URL and model-name change."
+        },
+        {
+          "label": "Workspace First, Not Key-Only",
+          "value": "There is no API-key-only path: you provision a Databricks workspace and a token, which suits teams already on the platform and slows down a pure API evaluation."
+        },
+        {
+          "label": "Function Calling & Structured Outputs",
+          "value": "Both follow the OpenAI-compatible surface; Claude models reached through the gateway also support prompt caching."
+        },
+        {
+          "label": "Models From SQL",
+          "value": "AI Functions such as ai_query call models directly from SQL, and batch inference runs over lakehouse tables billed by the hour instead of per token."
+        },
+        {
+          "label": "Reasoning Always On",
+          "value": "Kimi, GLM, Qwen 3.5 and DeepSeek models reason on every request and cannot switch it off, so budget reasoning tokens into every call."
+        },
+        {
+          "label": "Standard-Tier Limits",
+          "value": "The standard pay-per-token tier carries no latency SLA and no published speed figure; the shared pool returns 429s under load, with Priority and Provisioned Throughput as the paid escapes."
+        },
+        {
+          "label": "Closed Models Behind Eligibility",
+          "value": "GPT, Gemini, Claude and Amazon Ergo models are reachable via ADI Services under Unity Gateway, but their Databricks prices are not public and eligibility is required."
+        }
+      ],
+      "itemsZh": [
+        {
+          "label": "OpenAI 兼容调用",
+          "value": "用 OpenAI 客户端、以服务端点名作 model；REST 为 POST /serving-endpoints/{name}/invocations，既有 OpenAI 形态代码改 base URL 与模型名即可迁移。"
+        },
+        {
+          "label": "先开 workspace，无纯密钥路径",
+          "value": "没有纯 API 密钥路径：须开通 Databricks workspace 并配令牌，适合已在平台上的团队，纯 API 评估则多一步。"
+        },
+        {
+          "label": "函数调用与结构化输出",
+          "value": "两者均为 OpenAI 兼容形态；经网关调用的 Claude 模型还支持提示缓存。"
+        },
+        {
+          "label": "在 SQL 里调模型",
+          "value": "ai_query 等 AI Functions 可在 SQL 里直接调模型；批量推理对湖仓表运行、按小时计费而非按 token。"
+        },
+        {
+          "label": "推理常开",
+          "value": "Kimi、GLM、Qwen 3.5、DeepSeek 等模型每次请求都推理且无法关闭，预算须把推理 token 算进每次调用。"
+        },
+        {
+          "label": "标准档限制",
+          "value": "标准按 token 计费档无延迟 SLA、无公布速度数字，共享池高负载会返回 429；Priority 与预留吞吐是付费出路。"
+        },
+        {
+          "label": "闭源模型须过资格",
+          "value": "GPT、Gemini、Claude、Amazon Ergo 可经 ADI Services 在 Unity Gateway 下调用，但 Databricks 价格不公开且须过资格。"
+        }
+      ]
+    },
+    {
+      "title": "🏢 Unity Gateway: One Governed Door for Every Model",
+      "titleZh": "🏢 Unity Gateway：一道网关管全部模型",
+      "type": "text",
+      "text": "Databricks' distinctive capability is not any single model but Unity Gateway: one governed entry point spanning its pay-per-token open models (Kimi, GLM, DeepSeek, Qwen, Llama, GPT-OSS) and closed models reached through ADI Services. Rate limits, budgets, guardrails and audit logging apply uniformly, so a platform team can approve one integration and still control which teams call which models at what spend. Combined with AI Functions and batch inference over lakehouse tables, inference sits next to the data it reads instead of being shipped to an external API. For a team whose data already lives on Databricks, that governance-and-locality package is the reason to pay DBU prices; for everyone else, it is overhead.",
+      "textZh": "Databricks 的独特能力不在某个单模型，而在 Unity Gateway：一道受治理的入口同时覆盖按 token 计费的开源模型（Kimi、GLM、DeepSeek、Qwen、Llama、GPT-OSS）与经 ADI Services 调用的闭源模型。限额、预算、护栏与审计日志统一生效，平台团队批一次接入，仍能控制哪个团队调哪个模型、花多少钱。再加上 AI Functions 与对湖仓表的批量推理，推理就发生在数据旁边，而不是把数据送去外部 API。对数据已在 Databricks 上的团队，这套治理加数据本地化的组合是付 DBU 价格的理由；对其他人，它是额外负担。"
+    },
+    {
+      "title": "🌐 China Access & Latency",
+      "titleZh": "🌐 中国访问与延迟",
+      "type": "text",
+      "text": "Pay-per-token Foundation Model Serving is not available in Mainland China, per Databricks' Designated Services table, so a mainland team cannot simply sign up and call the API. Asia Geo traffic is processed in Japan, South Korea or Singapore, which keeps data in-region for eligible Asia-Pacific workspaces but still means cross-border calls from the mainland, with latency we have not measured. In practice, mainland access means an overseas workspace, overseas billing and a network path out of China, and the DBU dollar conversion also depends on the cloud, region and tier of that workspace. Teams that need a mainland-native endpoint should treat Databricks as an overseas-governance option, not a local API.",
+      "textZh": "按 Databricks 的 Designated Services 表，Foundation Model Serving 按 token 计费档在中国大陆不可用，大陆团队无法直接注册调用。Asia Geo 流量在日本、韩国或新加坡处理，对符合资格的亚太 workspace 可把数据留在区域内，但从大陆调用仍是跨境，延迟我们未实测。实际操作上，大陆访问意味着海外 workspace、海外计费与一条出境网络路径，DBU 的美元换算还取决于该 workspace 的云、区域与档位。需要大陆本地端点的团队应把 Databricks 当作海外治理选项，而不是本地 API。"
+    }
+  ]
 },
   {
     "id": "deepl",
