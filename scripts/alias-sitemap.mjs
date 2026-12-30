@@ -2,7 +2,7 @@
 // Post-build: alias Astro's @astrojs/sitemap output as /sitemap.xml.
 // See skill: astro-sitemap-alias
 
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -35,6 +35,7 @@ ${allLocs.join('\n')}
 </urlset>\n`;
 
   await writeFile(join(DIST, 'sitemap.xml'), out, 'utf8');
+  await rm(join(DIST, 'sitemap-index.xml'), { force: true });
   console.log(`[alias-sitemap] Wrote dist/sitemap.xml with ${allLocs.length} URLs (from ${chunks.length} chunks)`);
 }
 

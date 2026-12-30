@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import providers from '../../data/providers.json';
+import intentLinks from '../../data/intent-links.json';
 
 export function getStaticPaths() {
   return providers.map(p => ({
@@ -131,6 +132,9 @@ const breadcrumbJsonLd = {
               <p class="text-sm text-gray-500 mt-3">Last verified: {provider.lastVerified} · Source: <a href={provider.sourceUrl} target="_blank" rel="noopener" class="text-blue-600 hover:underline">official pricing</a></p>
             )}
             <p class="text-sm mt-2"><a href="/contact/" class="text-blue-600 hover:underline">Spot an error? Submit a correction →</a></p>
+            {(intentLinks as any)[provider.id] && (
+              <p class="text-sm mt-2 text-gray-600">This page covers pricing. {(intentLinks as any)[provider.id].tutorial && (<a href={`/tutorials/${(intentLinks as any)[provider.id].tutorial}/`} class="text-blue-600 hover:underline">Read the in-depth review →</a>)}{(intentLinks as any)[provider.id].compare && (<> · <a href={`/compare/${(intentLinks as any)[provider.id].compare}/`} class="text-blue-600 hover:underline">Compare head-to-head →</a></>)}</p>
+            )}
           </header>
 
           <div class="adsense-placeholder h-24 rounded-lg"></div>

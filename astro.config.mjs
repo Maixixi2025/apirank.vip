@@ -5,6 +5,7 @@ export default defineConfig({
   site: 'https://apirank.vip',
   integrations: [
     sitemap({
+      filter: (page) => !page.includes('/zh/go/'),
       i18n: {
         defaultLocale: 'en',
         locales: {

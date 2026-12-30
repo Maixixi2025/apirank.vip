@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import providers from '../../../data/providers.json';
+import intentLinks from '../../../data/intent-links.json';
 import { t } from '../../../i18n/utils';
 
 export function getStaticPaths() {
@@ -140,6 +141,9 @@ const breadcrumbJsonLd = {
               <p class="text-sm text-gray-500 mt-3">最后核对：{provider.lastVerified} · 来源：<a href={provider.sourceUrl} target="_blank" rel="noopener" class="text-blue-600 hover:underline">官方定价页</a></p>
             )}
             <p class="text-sm mt-2"><a href="/zh/contact/" class="text-blue-600 hover:underline">数据有误？提交更正 →</a></p>
+            {(intentLinks as any)[provider.id] && (
+              <p class="text-sm mt-2 text-gray-600">本页为价格页。{(intentLinks as any)[provider.id].tutorial && (<a href={`/zh/tutorials/${(intentLinks as any)[provider.id].tutorial}/`} class="text-blue-600 hover:underline">看深度测评 →</a>)}{(intentLinks as any)[provider.id].compare && (<> · <a href={`/zh/compare/${(intentLinks as any)[provider.id].compare}/`} class="text-blue-600 hover:underline">看横向对比 →</a></>)}</p>
+            )}
           </header>
 
           <!-- AdSense -->
