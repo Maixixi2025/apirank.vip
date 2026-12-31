@@ -3,58 +3,75 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import freeTokens from '../data/free-tokens.json';
 import providers from '../data/providers.json';
 
-const locale = 'en';
-
-const CADENCE_ORDER = ['daily', 'monthly', 'one-time', 'limited', 'ongoing'] as const;
-
-const CADENCE_LABEL: Record<string, string> = {
-  daily: 'Every day',
-  monthly: 'Every month',
-  'one-time': 'One-time signup',
-  limited: 'Limited time',
-  ongoing: 'Ongoing',
-};
-
-const CADENCE_BADGE: Record<string, string> = {
-  daily: 'badge-success',
-  monthly: 'badge-success',
-  'one-time': 'badge-warning',
-  limited: 'badge-danger',
-  ongoing: 'bg-blue-100 text-blue-800',
-};
-
 const programs = freeTokens.programs;
-
-const grouped = CADENCE_ORDER
-  .map((cadence) => ({
-    cadence,
-    label: CADENCE_LABEL[cadence],
-    badge: CADENCE_BADGE[cadence],
-    items: programs
-      .filter((p) => p.cadence === cadence)
-      .sort((a, b) => (b.valueCny ?? 0) - (a.valueCny ?? 0)),
-  }))
-  .filter((g) => g.items.length > 0);
-
-// Lookup apirank provider pages so each row can link into our own review.
+const recurring = programs.filter((p) => p.type === 'recurring');
+const oneTime = programs.filter((p) => p.type === 'one-time');
 const providerById = new Map(providers.map((p) => [p.id, p]));
 
-// Highest single monthly credit, for the summary stat.
-const biggestMonthly = programs
-  .filter((p) => p.cadence === 'monthly')
-  .sort((a, b) => (b.valueCny ?? 0) - (a.valueCny ?? 0))[0];
+const TRAINS_LABEL: Record<string, string> = {
+  yes: 'Yes',
+  no: 'Says no',
+  depends: 'Depends',
+  undisclosed: 'Not disclosed',
+};
+const TRAINS_BADGE: Record<string, string> = {
+  yes: 'badge-danger',
+  no: 'badge-success',
+  depends: 'badge-warning',
+  undisclosed: 'bg-gray-100 text-gray-700',
+};
 
-const studentProgram = programs.find((p) => p.id === 'aliyun-student-300');
-const dailyProgram = programs.find((p) => p.id === 'cloudflare-workers-ai-free');
-
-const title = 'Free AI API Credits & Free Token Grants — 22 Programs Verified | APIRank';
+const title = 'Free AI API Tiers & Credits — 30 Verified, Checked Dec 31, 2026 | APIRank';
 const description =
-  'Every free AI API credit program we could verify, checked directly against the vendor\'s own page. Amounts, validity windows, eligibility rules and RMB values, with the source link for each.';
+  '30 free AI API tiers and credits checked against official provider pages on Dec 31, 2026: allowance, reset or expiry, card and real-name requirements, whether free-tier data trains models, over-limit behavior, and the catch for each.';
+
+const faqs = [
+  {
+    q: 'Which free AI APIs need no credit card?',
+    a: 'OpenRouter (:free models), Groq, Cloudflare Workers AI, Mistral Free mode, Zhipu GLM Flash models, Exa, Tavily and Firecrawl all start without a card. Cerebras is the notable exception: its $5 trial credit requires a payment method first. Mainland-China platforms (Bailian, SiliconFlow, Doubao) ask for real-name verification instead of a card.',
+  },
+  {
+    q: 'When do daily free allowances reset?',
+    a: 'Cloudflare Workers AI resets at 00:00 UTC (08:00 Beijing time) and OpenRouter :free models reset on a UTC day. Google Gemini resets daily per model. Groq resets daily but does not state the timezone officially, so we mark it as not disclosed rather than guessing.',
+  },
+  {
+    q: 'What is the difference between recurring free tiers and one-time credits?',
+    a: 'Recurring tiers reset on a schedule (daily, monthly, or rate-based) and can be used indefinitely within the cap. One-time credits are granted once, usually expire after a fixed window (14 days for Databricks, 30 days for Cerebras, 90 days for Bailian), and are gone when spent. This page lists recurring tiers first and never ranks the two against each other by raw numbers, because Neurons, credits, requests and tokens are not comparable units.',
+  },
+  {
+    q: 'When the free allowance runs out, am I rate-limited or charged?',
+    a: 'Mostly rate-limited: Groq, Cloudflare, Tavily and OpenRouter return 429 or reject the request without billing. The exceptions to watch are Alibaba Cloud Bailian, which auto-switches to pay-as-you-go, and Cloudflare paid plans, which bill overage at $0.011 per 1k Neurons. The Over limit column states the behavior for every row.',
+  },
+  {
+    q: 'Does the free tier train on my data?',
+    a: 'Often, yes. Google Gemini, Mistral Free mode, Exa, Gladia and Voyage AI may train on free-tier data by default; Requesty free models include Training Permitted models, and Meta and ByteDance depend on tier and consent. OVHcloud, SiliconFlow, Mixedbread, Fireworks and Speechmatics state they do not train. “Not disclosed” means the official terms do not say — it does not mean no. Check the Trains column before sending anything sensitive.',
+  },
+  {
+    q: 'Can I use free tiers in production or commercially?',
+    a: 'Check the Catch column first. NVIDIA NIM free access is for prototyping and R&D only, not production. Vector-database tiers (Qdrant, Weaviate) and gateway allowances (Portkey) are infrastructure, not model credit. Rate caps on most free tiers are also far below production traffic.',
+  },
+  {
+    q: 'How do I get 1,000 OpenRouter free requests per day instead of 50?',
+    a: 'Make lifetime top-ups of at least $10 on your OpenRouter account. The :free model allowance then rises from 50 to 1,000 requests per day, still at 20 RPM and still resetting on a UTC day.',
+  },
+  {
+    q: 'Which free tiers work from mainland China?',
+    a: 'Zhipu GLM Flash free models, Alibaba Cloud Bailian, SiliconFlow and ByteDance Doubao are mainland platforms (real-name verification instead of a card). Google Gemini availability is restricted in mainland China and Hong Kong. For the rest, check each provider’s supported-regions list.',
+  },
+  {
+    q: 'Why did a provider disappear from this page?',
+    a: 'Either its free offer ended — see the Ended section for GitHub Models (retired Jul 30, 2026), Chroma Cloud (shut down Dec 22, 2026), StepAudio (ended Nov 17, 2026) and the old DeepL 500K/month plan — or we could not verify it against an official page, in which case it stays off the page until it can be checked instead of being listed as verified.',
+  },
+  {
+    q: 'How often is this page checked, and how?',
+    a: 'Every row was checked against the provider’s official pricing, quota or terms page on Dec 31, 2026; we do not claim hands-on account testing. High-traffic rows are re-checked monthly, the rest quarterly, and anything past its re-check date is downgraded to “needs re-check” instead of keeping a verified label. Changes are logged in the What changed section.',
+  },
+];
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'Free AI API credits and token grants',
+  name: 'Free AI API tiers and credits',
   description,
   numberOfItems: programs.length,
   dateModified: freeTokens.lastVerified,
@@ -78,40 +95,11 @@ const breadcrumbJsonLd = {
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'Which AI API gives the most free credits?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `Rime gives $50 of speech-model usage every month (about ¥334), the largest recurring credit we found. For a one-time grant, Alibaba Cloud Bailian's student program gives ¥300 to verified students and teachers. Cloudflare Workers AI gives 10,000 Neurons per day, which is the best free option if you want a recurring allowance rather than a signup bonus.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Are these free credits usable through a real API?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Yes. Every program on this page hands out credit you spend on HTTP API calls, not on a web chat interface. We deliberately excluded programs that are only usable inside a desktop app or website UI, so nothing here requires you to click through a product to use the credit.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How were these free credit amounts verified?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Each entry was checked against the provider\'s own pricing, quota or campaign page, and every card links to that exact source. Where the provider does not publish a fixed number, we left the value blank instead of guessing. Token-denominated grants are converted to RMB using the provider\'s own list price for the models the credit covers.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Do free API credits expire?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Almost always. Most are valid for a window measured from the moment of claiming — 30 days for SCNet, 90 days for Alibaba Cloud Bailian, 180 days for SiliconFlow, one year for Tencent Cloud TokenHub. Daily allowances reset rather than accumulate, so a missed day is simply gone.',
-      },
-    },
-  ],
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 };
 ---
 
@@ -120,7 +108,6 @@ const faqJsonLd = {
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 
-  <!-- Breadcrumb -->
   <div class="bg-gray-50 border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <nav class="flex items-center gap-2 text-sm text-gray-500">
@@ -131,248 +118,192 @@ const faqJsonLd = {
     </div>
   </div>
 
-  <!-- Hero -->
   <section class="bg-gradient-to-br from-emerald-50 via-white to-blue-50 py-12 sm:py-16">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 leading-tight">
-        Free AI API Credits, Checked Against the Vendor's Own Page
+        Free AI API Tiers &amp; Credits, Checked Against Official Pages
       </h1>
       <p class="text-lg text-gray-600 mb-6 leading-relaxed">
-        {programs.length} free-credit programs you can spend on real API calls — no app-only allowances, no
-        playground-only tokens. Amount, validity and eligibility come from the provider's own pricing or quota
-        page, and every card links straight to that source.
+        {programs.length} verified free tiers and credits — {recurring.length} recurring, {oneTime.length} one-time —
+        each checked against the provider’s own pricing, quota or terms page. Allowance, reset or expiry, card and
+        real-name requirements, training policy, over-limit behavior and the catch, with the official source on
+        every row.
       </p>
       <div class="flex flex-wrap justify-center gap-3 mb-6">
-        <a href="#programs" class="btn-primary">See all {programs.length} programs</a>
+        <a href="#recurring" class="btn-primary">See all {programs.length} free tiers</a>
         <a href="/calculator/" class="btn-secondary">Price your actual usage →</a>
       </div>
       <p class="text-sm text-gray-500">
-        Last checked {freeTokens.lastVerifiedDisplay}. USD converted at {freeTokens.fx.usdCny.toFixed(4)} CNY
-        (rate dated {freeTokens.fx.rateDate}).
+        Last checked {freeTokens.lastVerifiedDisplay}. Official pages only — we do not claim hands-on account
+        testing. Rows are ordered recurring-first, never ranked by raw allowance numbers.
       </p>
     </div>
   </section>
 
-  <!-- Quick stats -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card p-5">
-        <div class="text-2xl font-bold text-gray-900 mb-1">{programs.length}</div>
-        <div class="text-sm text-gray-600">API-usable free credit programs</div>
-      </div>
-      <div class="card p-5">
-        <div class="text-2xl font-bold text-gray-900 mb-1">
-          {biggestMonthly ? `¥${Math.round(biggestMonthly.valueCny ?? 0)}` : '—'}
-        </div>
-        <div class="text-sm text-gray-600">Largest recurring monthly grant</div>
-      </div>
-      <div class="card p-5">
-        <div class="text-2xl font-bold text-gray-900 mb-1">
-          {studentProgram ? `¥${studentProgram.valueCny}` : '—'}
-        </div>
-        <div class="text-sm text-gray-600">Biggest one-time grant (students)</div>
-      </div>
-      <div class="card p-5">
-        <div class="text-2xl font-bold text-gray-900 mb-1">
-          {dailyProgram ? '10,000' : '—'}
-        </div>
-        <div class="text-sm text-gray-600">Best daily allowance (Neurons)</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Methodology -->
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-    <div class="card p-6 bg-blue-50 border-blue-200">
-      <h2 class="text-lg font-semibold text-gray-900 mb-3">How we verified these</h2>
-      <ul class="space-y-2 text-sm text-gray-700 list-disc pl-5">
-        <li>
-          Every entry was confirmed by reading the provider's own pricing, quota or campaign page. We link to that
-          exact page on every card.
-        </li>
-        <li>
-          Programs whose credit can only be spent inside a desktop app or a website chat UI are
-          <strong>excluded</strong>. Everything here is spendable on API calls.
-        </li>
-        <li>
-          Where a provider does not publish a fixed amount, the RMB figure is left blank rather than estimated.
-        </li>
-        <li>
-          {freeTokens.basis.note}
-        </li>
+    <div class="card p-6 bg-emerald-50 border-emerald-200">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Short answer</h2>
+      <p class="text-sm text-gray-700 leading-relaxed mb-4">
+        Start with <strong>Google Gemini</strong> or <strong>OpenRouter</strong> for daily-reset LLM calls,
+        <strong>Cloudflare Workers AI</strong> (10,000 Neurons/day, resets 00:00 UTC) or <strong>Groq</strong>
+        (now only 10 RPM / 100 RPD after the December cut) for no-card inference, and <strong>Zhipu GLM Flash</strong>
+        free models if you need a mainland-China platform. Free does not mean private: Google, Mistral, Exa, Gladia
+        and Voyage may train on free-tier data by default — check the Trains column before sending anything
+        sensitive.
+      </p>
+      <h3 class="font-semibold text-gray-900 mb-2">Top picks by scenario</h3>
+      <ul class="space-y-1.5 text-sm text-gray-700 list-disc pl-5">
+        {freeTokens.topPicks.map((t) => <li>{t.en}</li>)}
       </ul>
     </div>
   </div>
 
-  <!-- Programs -->
-  <div id="programs" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-    {grouped.map((group) => (
-      <section class="mb-12">
+  {
+    [
+      { id: 'recurring', label: 'Recurring free tiers (reset on a schedule)', items: recurring },
+      { id: 'one-time', label: 'One-time credits & trials (gone when spent)', items: oneTime },
+    ].map((group) => (
+      <div id={group.id} class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 scroll-mt-20">
         <h2 class="text-2xl font-bold text-gray-900 mb-2">{group.label}</h2>
-        <p class="text-gray-600 mb-5 text-sm">
-          {group.items.length} {group.items.length === 1 ? 'program' : 'programs'}
-        </p>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {group.items.map((p) => {
-            const linked = p.providerId ? providerById.get(p.providerId) : undefined;
-            return (
-              <article id={p.id} class="card p-6 flex flex-col gap-3 scroll-mt-20">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="text-lg font-semibold text-gray-900">{p.provider}</h3>
-                    <p class="text-sm font-medium text-blue-700 mt-0.5">{p.amount}</p>
-                  </div>
-                  <span class={`badge ${group.badge} shrink-0`}>{group.label}</span>
-                </div>
-
-                <p class="text-sm text-gray-600 leading-relaxed">{p.summary}</p>
-
-                <dl class="text-sm space-y-2">
-                  <div class="flex gap-2">
-                    <dt class="text-gray-500 shrink-0 w-24">Validity</dt>
-                    <dd class="text-gray-700">{p.validity}</dd>
-                  </div>
-                  {p.valueCny != null && (
-                    <div class="flex gap-2">
-                      <dt class="text-gray-500 shrink-0 w-24">Worth</dt>
-                      <dd class="text-gray-700 font-medium">
-                        ≈¥{p.valueCny}
-                        {p.valueUsd != null && <span class="text-gray-500 font-normal"> (${p.valueUsd})</span>}
-                      </dd>
-                    </div>
-                  )}
-                  {p.models.length > 0 && (
-                    <div class="flex gap-2">
-                      <dt class="text-gray-500 shrink-0 w-24">Models</dt>
-                      <dd class="text-gray-700">{p.models.join(', ')}</dd>
-                    </div>
-                  )}
-                  {p.modelsNote && (
-                    <div class="flex gap-2">
-                      <dt class="text-gray-500 shrink-0 w-24">Models</dt>
-                      <dd class="text-gray-700">{p.modelsNote}</dd>
-                    </div>
-                  )}
-                </dl>
-
-                {p.conditions.length > 0 && (
-                  <div class="flex flex-wrap gap-1.5">
-                    {p.conditions.map((c) => (
-                      <span class="badge bg-gray-100 text-gray-700">{c}</span>
-                    ))}
-                  </div>
-                )}
-
-                <div class="mt-auto pt-2 flex flex-wrap items-center gap-3 border-t border-gray-100">
-                  <a
-                    href={p.sourceUrl}
-                    target="_blank"
-                    rel="noopener"
-                    class="text-sm text-blue-600 hover:text-blue-800 font-medium"
-                  >
-                    Official source ↗
-                  </a>
-                  {linked && (
-                    <a href={`/providers/${linked.id}/`} class="text-sm text-gray-500 hover:text-gray-700">
-                      Our {linked.name} review →
-                    </a>
-                  )}
-                  <span class="text-xs text-gray-400 ml-auto">Checked {p.verifiedOn}</span>
-                </div>
-              </article>
-            );
-          })}
+        <p class="text-gray-600 mb-5 text-sm">{group.items.length} providers · checked {freeTokens.lastVerifiedDisplay}</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm bg-white rounded-xl overflow-hidden shadow-sm">
+            <thead>
+              <tr class="bg-gray-50 text-left">
+                <th class="px-4 py-3 font-semibold text-gray-900">Provider</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Allowance</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Reset / expiry</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Card · real-name</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Trains on free data?</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Over limit</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Catch</th>
+                <th class="px-4 py-3 font-semibold text-gray-900">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.items.map((p) => {
+                const linked = p.providerId ? providerById.get(p.providerId) : undefined;
+                return (
+                  <tr id={p.id} class="border-t border-gray-100 align-top scroll-mt-20">
+                    <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
+                      {p.provider}
+                      {linked && (
+                        <a href={`/providers/${linked.id}/`} class="block text-xs font-normal text-blue-600 hover:text-blue-800 mt-1">
+                          Our review →
+                        </a>
+                      )}
+                    </td>
+                    <td class="px-4 py-3 text-gray-700">{p.amount}</td>
+                    <td class="px-4 py-3 text-gray-700">{p.reset}</td>
+                    <td class="px-4 py-3 text-gray-700">{p.card}</td>
+                    <td class="px-4 py-3 text-gray-700">
+                      <span class={`badge ${TRAINS_BADGE[p.trains]} whitespace-nowrap`}>{TRAINS_LABEL[p.trains]}</span>
+                      <span class="block text-xs text-gray-500 mt-1">{p.trainsNote}</span>
+                    </td>
+                    <td class="px-4 py-3 text-gray-700">{p.overage}</td>
+                    <td class="px-4 py-3 text-gray-700">{p.catch}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <a href={p.sourceUrl} target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-medium">
+                        Official source ↗
+                      </a>
+                      <span class="block text-xs text-gray-400 mt-1">Checked {p.verifiedOn}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      </section>
-    ))}
-  </div>
+      </div>
+    ))
+  }
 
-  <!-- Comparison table -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 mb-16">
-    <h2 class="text-2xl font-bold text-gray-900 mb-2">All programs at a glance</h2>
-    <p class="text-gray-600 mb-5 text-sm">
-      Sorted by cadence, then by RMB value. A dash means the provider does not publish a fixed amount.
-    </p>
-    <div class="overflow-x-auto">
-      <table class="table-token bg-white rounded-xl overflow-hidden shadow-sm">
-        <thead>
-          <tr class="bg-gray-50">
-            <th>Provider</th>
-            <th>Cadence</th>
-            <th>Amount</th>
-            <th>≈ RMB</th>
-            <th>Validity</th>
-            <th>Verified</th>
-          </tr>
-        </thead>
-        <tbody>
-          {grouped.flatMap((g) => g.items).map((p) => (
-            <tr>
-              <td class="font-semibold text-gray-900">
-                <a href={`#${p.id}`} class="hover:text-blue-600">{p.provider}</a>
-              </td>
-              <td>
-                <span class={`badge ${CADENCE_BADGE[p.cadence]}`}>{CADENCE_LABEL[p.cadence]}</span>
-              </td>
-              <td class="text-gray-700">{p.amount}</td>
-              <td class="font-mono">{p.valueCny != null ? `¥${p.valueCny}` : '—'}</td>
-              <td class="text-gray-600 text-xs">{p.validity}</td>
-              <td class="text-gray-500 text-xs whitespace-nowrap">{p.verifiedOn}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+    <div class="card p-6 bg-amber-50 border-amber-200">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Ending soon / short clocks</h2>
+      <ul class="space-y-2 text-sm text-gray-700 list-disc pl-5">
+        {freeTokens.endingSoon.map((e) => <li>{e.en}</li>)}
+      </ul>
     </div>
   </div>
 
-  <!-- FAQ -->
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+    <h2 class="text-2xl font-bold text-gray-900 mb-5">What changed</h2>
+    <ul class="space-y-3 text-sm text-gray-700">
+      {
+        freeTokens.changes.map((c) => (
+          <li class="flex gap-3">
+            <span class="text-gray-400 whitespace-nowrap font-mono">{c.date}</span>
+            <span>{c.en}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">Ended</h2>
+    <p class="text-gray-600 mb-5 text-sm">
+      Free offers that are gone, kept here with end dates and replacements instead of being silently deleted.
+    </p>
+    <div class="space-y-4">
+      {
+        freeTokens.graveyard.map((g) => (
+          <div class="card p-5 bg-gray-50">
+            <h3 class="font-semibold text-gray-900 mb-1">
+              {g.name} <span class="text-sm font-normal text-gray-500">· ended {g.ended}</span>
+            </h3>
+            <p class="text-sm text-gray-700">
+              {g.en}{' '}
+              <a href={g.sourceUrl} target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-medium">
+                Official source ↗
+              </a>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 mb-16">
     <h2 class="text-2xl font-bold text-gray-900 mb-6">Questions</h2>
     <div class="space-y-6">
-      <div>
-        <h3 class="font-semibold text-gray-900 mb-2">Which AI API gives the most free credits?</h3>
-        <p class="text-gray-700">
-          Rime gives $50 of speech-model usage every month (about ¥334), the largest recurring credit we found.
-          For a one-time grant, Alibaba Cloud Bailian's student program gives ¥300 to verified students and
-          teachers. Cloudflare Workers AI gives 10,000 Neurons per day, which is the best free option if you
-          want a recurring allowance rather than a signup bonus.
-        </p>
-      </div>
-      <div>
-        <h3 class="font-semibold text-gray-900 mb-2">Are these free credits usable through a real API?</h3>
-        <p class="text-gray-700">
-          Yes. Every program on this page hands out credit you spend on HTTP API calls, not on a web chat
-          interface. We deliberately excluded programs that are only usable inside a desktop app or website UI,
-          so nothing here requires you to click through a product to use the credit.
-        </p>
-      </div>
-      <div>
-        <h3 class="font-semibold text-gray-900 mb-2">How were these free credit amounts verified?</h3>
-        <p class="text-gray-700">
-          Each entry was checked against the provider's own pricing, quota or campaign page, and every card links
-          to that exact source. Where the provider does not publish a fixed number, we left the value blank
-          instead of guessing. Token-denominated grants are converted to RMB using the provider's own list price
-          for the models the credit covers.
-        </p>
-      </div>
-      <div>
-        <h3 class="font-semibold text-gray-900 mb-2">Do free API credits expire?</h3>
-        <p class="text-gray-700">
-          Almost always. Most are valid for a window measured from the moment of claiming — 30 days for SCNet,
-          90 days for Alibaba Cloud Bailian, 180 days for SiliconFlow, one year for Tencent Cloud TokenHub. Daily
-          allowances reset rather than accumulate, so a missed day is simply gone.
-        </p>
-      </div>
+      {
+        faqs.map((f) => (
+          <div>
+            <h3 class="font-semibold text-gray-900 mt-6 mb-2">{f.q}</h3>
+            <p class="text-gray-700">{f.a}</p>
+          </div>
+        ))
+      }
     </div>
   </div>
 
-  <!-- Bottom CTA -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+    <div class="card p-6 bg-blue-50 border-blue-200">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">How we verify — and what we deliberately leave out</h2>
+      <ul class="space-y-2 text-sm text-gray-700 list-disc pl-5">
+        <li>
+          Every row is checked against the provider’s official pricing, quota or terms page, linked on the row. We
+          do not claim hands-on account testing, and where the official page publishes no number or policy we say
+          “not published / not disclosed” instead of copying third-party figures.
+        </li>
+        <li>
+          Recurring tiers come before one-time credits; within each group, order follows search demand and signup
+          friction. We never rank by raw allowance numbers — Neurons, credits, requests and tokens are not
+          comparable.
+        </li>
+        {freeTokens.notDoing.map((n) => <li>{n.en}</li>)}
+      </ul>
+    </div>
+  </div>
+
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
     <div class="card p-8 text-center bg-gray-50">
       <h2 class="text-2xl font-bold text-gray-900 mb-3">Free credits only go so far</h2>
       <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
-        Once you know what a credit is worth, model what your actual workload costs. Our calculator compares
-        every provider on per-token pricing, so you can see how many API calls your free balance actually buys.
+        Once you know what a credit is worth, model what your actual workload costs. Our calculator compares every
+        provider on per-token pricing, so you can see how many API calls your free balance actually buys.
       </p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <a href="/calculator/" class="btn-primary">Open the cost calculator</a>
