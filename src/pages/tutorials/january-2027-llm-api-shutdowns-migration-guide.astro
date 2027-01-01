@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+const slug = 'january-2027-llm-api-shutdowns-migration-guide';
+const title = "January 2027 LLM API Shutdowns: GPT-4o, Opus 4.5, TTS";
+const description = "January 2027 API shutdowns: OpenAI TTS Jan 6, GPT-4o and GPT-4.1 Jan 14, realtime Jan 20, Claude Opus 4.5 Jan 22. Replacements and worked migration costs.";
+const date = '2027-01-01';
+const locale = 'en';
+const canonicalUrl = `https://apirank.vip/tutorials/january-2027-llm-api-shutdowns-migration-guide/`;
+const enCanonicalUrl = `https://apirank.vip/zh/tutorials/january-2027-llm-api-shutdowns-migration-guide/`;
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "January 2027 LLM API Shutdowns: GPT-4o, Opus 4.5, TTS",
+  "description": "January 2027 API shutdowns: OpenAI TTS Jan 6, GPT-4o and GPT-4.1 Jan 14, realtime Jan 20, Claude Opus 4.5 Jan 22. Replacements and worked migration costs.",
+  "datePublished": "2027-01-01",
+  "dateModified": "2027-01-01",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "url": "https://apirank.vip/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "APIRank",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://apirank.vip/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://apirank.vip/tutorials/january-2027-llm-api-shutdowns-migration-guide/"
+  }
+};
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://apirank.vip/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://apirank.vip/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "January 2027 LLM API Shutdowns: GPT-4o, Opus 4.5, TTS",
+      "item": "https://apirank.vip/tutorials/january-2027-llm-api-shutdowns-migration-guide/"
+    }
+  ]
+};
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which LLM APIs shut down in January 2027?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on January 6; gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini (including fine-tunes on them) on January 14; and the legacy gpt-realtime, gpt-audio and gpt-4o realtime/audio models on January 20, 2027. Anthropic retires claude-opus-4-5-20251101 and the claude-opus-4-5 alias on January 22 on Anthropic-operated platforms. Dates checked on the OpenAI and Anthropic deprecation pages on January 1, 2027."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What replaces GPT-4o and GPT-4.1 after January 14?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenAI lists gpt-6-luna as the recommended replacement for all four models. Luna lists at $0.10 input and $0.50 output per million tokens, against $2.50/$10 for gpt-4o and $0.15/$0.60 for gpt-4o-mini. Luna is a reasoning model, so start migration testing at the lowest reasoning effort and compare cost per successful task, including retries."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the TTS replacement work on the Speech API?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. OpenAI states the listed replacement, gpt-realtime-2.1-mini, cannot run on /v1/audio/speech; you must use the Realtime API. OpenAI also warns the generated speech may not match your text word for word, so exact-reading use cases need a full-recording check before the January 6 shutdown."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When does Claude Opus 4.5 retire, and what replaces it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "January 22, 2027 on the Claude API, Claude Platform on AWS, Anthropic-managed Google Cloud and Microsoft Foundry; Amazon Bedrock lists May 23, 2027. Anthropic recommends claude-opus-5-6, or claude-opus-5-5 if your organization cannot meet the Opus 5.6 data-retention requirement. Retired-model requests on the Claude API fail with a 404 not_found_error."
+      }
+    }
+  ]
+};
+const body = `<h1 class="text-3xl font-bold text-gray-900 mt-8 mb-4">January 2027 LLM API Shutdowns: GPT-4o, Opus 4.5, TTS</h1>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Intro</h2><p class="text-gray-700 leading-relaxed my-4">January 2027 is not a normal repricing month. Between January 6 and January 22, OpenAI and Anthropic switch off some of the most widely hardcoded model IDs in production software: the GPT-4o and GPT-4.1 families, the legacy text-to-speech and realtime audio models, and Claude Opus 4.5. These are hard shutdowns, not soft aliases. OpenAI defines the shutdown state plainly: the model no longer accepts requests through the standard API. Anthropic is equally explicit: once a model retires on the Claude API, requests fail with a 404 <code>not_found_error</code>. If your code, your fine-tunes, your eval grader or a workflow tool still names one of these IDs, the failure mode is not a higher invoice. It is an error, on a date you can circle today.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">We checked the calendar against the primary sources on January 1, 2027: OpenAI's deprecations page and Anthropic's model deprecations page, with Google's January pricing changes already verified for our <a class="text-blue-600 underline" href="https://apirank.vip/tutorials/gemini-flash-price-doubles-jan-2027-alternatives/">December 29 Gemini Flash guide</a>. This article is the migration companion to that piece. It lays out every January date in order, prices the recommended replacements on one fixed workload so the savings are comparable, and flags the three migrations that are not model-ID swaps at all: text-to-speech moving to the Realtime API, fine-tuned models dying with their base models, and Opus 5.6's data-retention requirement pushing some organizations to Opus 5.5 instead.</p>
+
+<svg viewBox="0 0 640 290" width="100%" role="img" aria-label="January 2027 API shutdown calendar" style="max-width:640px;display:block;margin:16px auto;background:#fff7ed;border-radius:12px;padding:8px"><text x="20" y="30" font-size="16" font-weight="bold" fill="#111827">January 2027 API shutdown calendar</text><circle cx="90" cy="58" r="7" fill="#ea580c"/><text x="20" y="63" font-size="13" font-weight="bold" fill="#9a3412">Jan 6</text><text x="115" y="63" font-size="13" fill="#374151">OpenAI TTS models shut down</text><line x1="90" y1="66" x2="90" y2="94" stroke="#fdba74" stroke-width="3"/><circle cx="90" cy="102" r="7" fill="#ea580c"/><text x="20" y="107" font-size="13" font-weight="bold" fill="#9a3412">Jan 11</text><text x="115" y="107" font-size="13" fill="#374151">EU fast/priority tiers end (GPT-5.2/5.4)</text><line x1="90" y1="110" x2="90" y2="138" stroke="#fdba74" stroke-width="3"/><circle cx="90" cy="146" r="7" fill="#ea580c"/><text x="20" y="151" font-size="13" font-weight="bold" fill="#9a3412">Jan 14</text><text x="115" y="151" font-size="13" fill="#374151">GPT-4o + GPT-4.1 families shut down</text><line x1="90" y1="154" x2="90" y2="182" stroke="#fdba74" stroke-width="3"/><circle cx="90" cy="190" r="7" fill="#ea580c"/><text x="20" y="195" font-size="13" font-weight="bold" fill="#9a3412">Jan 20</text><text x="115" y="195" font-size="13" fill="#374151">Legacy realtime / audio models shut down</text><line x1="90" y1="198" x2="90" y2="226" stroke="#fdba74" stroke-width="3"/><circle cx="90" cy="234" r="7" fill="#ea580c"/><text x="20" y="239" font-size="13" font-weight="bold" fill="#9a3412">Jan 22</text><text x="115" y="239" font-size="13" fill="#374151">Claude Opus 4.5 retires</text></svg>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Pricing</h2><p class="text-gray-700 leading-relaxed my-4">First the calendar, then the money. Every date below comes from the vendor's own deprecation or pricing page; notice dates matter because they tell you how long the warning has been sitting in your inbox. OpenAI announced the TTS shutdown on October 1, 2026 and the GPT-4o/GPT-4.1 shutdown on October 14, 2026. Anthropic notified Opus 4.5 users on November 23, 2026, inside its at-least-60-days notice commitment for publicly released models.</p>
+
+<div style="overflow-x:auto"><table class="w-full text-sm my-4" style="border-collapse:collapse"><thead><tr><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Date (2027)</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Provider</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">What happens</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Replacement / action</th></tr></thead><tbody><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 1</td><td style="border:1px solid #e5e7eb;padding:8px">Google</td><td style="border:1px solid #e5e7eb;padding:8px">Gemini 3.8 / 3.6 Flash price doubles to $1.50/$7.50</td><td style="border:1px solid #e5e7eb;padding:8px">Stay, Helium, or Batch/Flex (see our Dec 29 guide)</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 6</td><td style="border:1px solid #e5e7eb;padding:8px">OpenAI</td><td style="border:1px solid #e5e7eb;padding:8px">tts-1, tts-1-hd, gpt-4o-mini-tts shut down</td><td style="border:1px solid #e5e7eb;padding:8px">gpt-realtime-2.1-mini via Realtime API</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 11</td><td style="border:1px solid #e5e7eb;padding:8px">OpenAI</td><td style="border:1px solid #e5e7eb;padding:8px">GPT-5.2 / 5.4 / 5.4 mini EU residency fast/priority tiers end</td><td style="border:1px solid #e5e7eb;padding:8px">Standard processing or GPT-6.2 family</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 12</td><td style="border:1px solid #e5e7eb;padding:8px">Google</td><td style="border:1px solid #e5e7eb;padding:8px">Gemini 4 cache writes billed at 1.25x base input</td><td style="border:1px solid #e5e7eb;padding:8px">Audit cache hit rate; opt out for one-off prompts</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 14</td><td style="border:1px solid #e5e7eb;padding:8px">OpenAI</td><td style="border:1px solid #e5e7eb;padding:8px">gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini + fine-tunes shut down</td><td style="border:1px solid #e5e7eb;padding:8px">gpt-6-luna</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 20</td><td style="border:1px solid #e5e7eb;padding:8px">OpenAI</td><td style="border:1px solid #e5e7eb;padding:8px">Legacy gpt-realtime / gpt-audio / gpt-4o realtime-audio shut down</td><td style="border:1px solid #e5e7eb;padding:8px">gpt-realtime-2.1, gpt-audio-1.5, mini variants</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Jan 22</td><td style="border:1px solid #e5e7eb;padding:8px">Anthropic</td><td style="border:1px solid #e5e7eb;padding:8px">claude-opus-4-5-20251101 and alias retire</td><td style="border:1px solid #e5e7eb;padding:8px">claude-opus-5-6, or 5-5 for retention limits</td></tr></tbody></table></div>
+
+<p class="text-gray-700 leading-relaxed my-4">Now the worked example. Take a fixed month of 50 million input tokens and 10 million output tokens, priced at list rates per million tokens. The retiring models and their recommended replacements sit side by side, with Gemini 3.8 Flash at its new January rate as the cross-provider reference point:</p>
+
+<div style="overflow-x:auto"><table class="w-full text-sm my-4" style="border-collapse:collapse"><thead><tr><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Model</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Input / 1M</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">Output / 1M</th><th style="border:1px solid #e5e7eb;padding:8px;text-align:left;background:#f9fafb">50M in + 10M out</th></tr></thead><tbody><tr><td style="border:1px solid #e5e7eb;padding:8px">gpt-4o (shuts down Jan 14)</td><td style="border:1px solid #e5e7eb;padding:8px">$2.50</td><td style="border:1px solid #e5e7eb;padding:8px">$10.00</td><td style="border:1px solid #e5e7eb;padding:8px">$225.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">gpt-4.1 (shuts down Jan 14)</td><td style="border:1px solid #e5e7eb;padding:8px">$2.00</td><td style="border:1px solid #e5e7eb;padding:8px">$8.00</td><td style="border:1px solid #e5e7eb;padding:8px">$180.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">gpt-4.1-mini (shuts down Jan 14)</td><td style="border:1px solid #e5e7eb;padding:8px">$0.40</td><td style="border:1px solid #e5e7eb;padding:8px">$1.60</td><td style="border:1px solid #e5e7eb;padding:8px">$36.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">gpt-4o-mini (shuts down Jan 14)</td><td style="border:1px solid #e5e7eb;padding:8px">$0.15</td><td style="border:1px solid #e5e7eb;padding:8px">$0.60</td><td style="border:1px solid #e5e7eb;padding:8px">$13.50</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">gpt-6-luna (recommended replacement)</td><td style="border:1px solid #e5e7eb;padding:8px">$0.10</td><td style="border:1px solid #e5e7eb;padding:8px">$0.50</td><td style="border:1px solid #e5e7eb;padding:8px">$10.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Claude Opus 4.5 (retires Jan 22)</td><td style="border:1px solid #e5e7eb;padding:8px">$5.00</td><td style="border:1px solid #e5e7eb;padding:8px">$25.00</td><td style="border:1px solid #e5e7eb;padding:8px">$500.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Claude Opus 5.6 (recommended replacement)</td><td style="border:1px solid #e5e7eb;padding:8px">$4.00</td><td style="border:1px solid #e5e7eb;padding:8px">$20.00</td><td style="border:1px solid #e5e7eb;padding:8px">$400.00</td></tr><tr><td style="border:1px solid #e5e7eb;padding:8px">Gemini 3.8 Flash, from Jan 1</td><td style="border:1px solid #e5e7eb;padding:8px">$1.50</td><td style="border:1px solid #e5e7eb;padding:8px">$7.50</td><td style="border:1px solid #e5e7eb;padding:8px">$150.00</td></tr></tbody></table></div>
+
+<svg viewBox="0 0 640 366" width="100%" role="img" aria-label="Monthly cost: 50M input + 10M output tokens (USD)" style="max-width:640px;display:block;margin:16px auto;background:#eff6ff;border-radius:12px;padding:8px"><text x="20" y="30" font-size="16" font-weight="bold" fill="#111827">Monthly cost: 50M input + 10M output tokens (USD)</text><text x="20" y="71" font-size="13" fill="#374151">Claude Opus 4.5</text><rect x="215" y="55" width="340" height="22" rx="4" fill="#9ca3af"/><text x="565" y="71" font-size="13" font-weight="bold" fill="#111827">$500</text><text x="20" y="119" font-size="13" fill="#374151">Claude Opus 5.6</text><rect x="215" y="103" width="272" height="22" rx="4" fill="#2563eb"/><text x="497" y="119" font-size="13" font-weight="bold" fill="#111827">$400</text><text x="20" y="167" font-size="13" fill="#374151">gpt-4o</text><rect x="215" y="151" width="153" height="22" rx="4" fill="#f97316"/><text x="378" y="167" font-size="13" font-weight="bold" fill="#111827">$225</text><text x="20" y="215" font-size="13" fill="#374151">Gemini 3.8 Flash (Jan)</text><rect x="215" y="199" width="102" height="22" rx="4" fill="#16a34a"/><text x="327" y="215" font-size="13" font-weight="bold" fill="#111827">$150</text><text x="20" y="263" font-size="13" fill="#374151">gpt-4o-mini</text><rect x="215" y="247" width="9" height="22" rx="4" fill="#7c3aed"/><text x="234" y="263" font-size="13" font-weight="bold" fill="#111827">$13.50</text><text x="20" y="311" font-size="13" fill="#374151">gpt-6-luna</text><rect x="215" y="295" width="8" height="22" rx="4" fill="#d1d5db"/><text x="233" y="311" font-size="13" font-weight="bold" fill="#111827">$10</text></svg>
+
+<p class="text-gray-700 leading-relaxed my-4">Three readings. First, the GPT-4o migration is a genuine windfall if Luna holds quality on your tasks: $225 a month becomes $10, a 96% cut, because Luna at $0.10/$0.50 undercuts even gpt-4o-mini at $0.15/$0.60. Teams that pinned gpt-4o for quality rather than price should still treat this as a re-evaluation, not a free lunch — Luna is a reasoning model and its token counts per task will differ. Second, the Opus migration saves a clean 20% at list price, $500 to $400, but only if your token counts stay flat across the model change; Anthropic's migration guidance is the place to check tokenizer and parameter differences before booking the saving. Third, Gemini Flash at $150 for this workload now sits between the budget and flagship tiers, which is exactly why January forces a routing decision rather than a single-model default. One more January line item: from January 12, cache writes on Gemini 4 models bill at 1.25 times the base input rate, while cache reads stay at a 95% discount. A cache that is written once and read rarely can now cost more than no cache at all, so audit hit rates before the 12th.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Free Tier</h2><p class="text-gray-700 leading-relaxed my-4">There is no free migration path on the OpenAI or Anthropic side: evaluation runs against Luna, Opus 5.6 or Opus 5.5 bill at list price, so budget the eval itself, especially if you are replaying a large saved-output set as your baseline. Google is the exception. The Gemini free tier remains free of charge in January, and Gemini Helium is available free, which makes it the cheapest place to prototype a cross-provider fallback while your primary migration is underway. The standing condition applies: free-tier content is used to improve Google's products, so keep confidential production data on paid tiers. A practical split for January: run replacement-model evals on the paid APIs where the traffic will actually land, and use the Gemini free tier only for non-sensitive routing experiments. Do not let a free-tier prototype quietly become the production path without checking data terms and rate limits.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Speed</h2><p class="text-gray-700 leading-relaxed my-4">The speed trap in this calendar is reasoning defaults. Luna reasons by default where GPT-4o and GPT-4.1 did not, so a naive model-ID swap can make responses slower and output bills larger even at a far lower per-token price. OpenAI's own migration guidance says to compare quality, latency and cost per successful task, including retries and corrections, rather than per-token price or time-to-first-token. Start Luna at the lowest reasoning effort that passes your evals and raise it only where failures justify the tokens. The same discipline applies to Opus 5.6: measure time-to-complete-task on your longest prompts, not a demo prompt. For the January 20 realtime and audio shutdowns, latency is the product, so test gpt-realtime-2.1 and gpt-audio-1.5 under your real network conditions and session lengths; a model that benchmarks well in a five-second clip can still drift in a twenty-minute call. Finally, note the January 11 change if you run EU data residency on GPT-5.2, GPT-5.4 or GPT-5.4 mini: the fast and priority service tiers end for those deployments, leaving standard processing or a move to the GPT-6.2 family. If your latency budget assumed priority processing in the EU, that assumption expires before the model shutdowns even start.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Capabilities</h2><p class="text-gray-700 leading-relaxed my-4">What actually breaks, migration by migration. Text-to-speech is the deepest change: OpenAI states the recommended replacement, gpt-realtime-2.1-mini, cannot run on <code>/v1/audio/speech</code>, so January 6 means adopting the Realtime API, not editing a model string. OpenAI also warns the generated speech may not match your text word for word; if you read legal, medical or financial text aloud verbatim, compare the complete recording against the source before cutover. The January 14 shutdown covers dated snapshots as well as aliases — gpt-4o-2024-08-06, gpt-4o-2024-11-20, gpt-4o-mini-2024-07-18, gpt-4.1-2025-04-14 and gpt-4.1-mini-2025-04-14 — and fine-tuned versions follow the same schedule as their base models. Self-serve fine-tuning already closed on December 15, 2026, so there is no retraining path onto a surviving base through the old dashboard; plan on prompting, retrieval or a new training arrangement. On the Anthropic side, the retirement covers both claude-opus-4-5-20251101 and the undated claude-opus-4-5 alias, and the choice between Opus 5.6 and 5.5 is a compliance decision first: move to 5.6 unless your organization cannot meet its data-retention requirement, in which case Anthropic directs you to 5.5. Amazon Bedrock runs its own calendar, listing May 23, 2027 for Opus 4.5, and partner-operated platforms generally set their own schedules — verify the date for the exact platform you call, not the headline date.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Two code habits prevent most January surprises. First, audit model IDs in CI against the shutdown schedule. OpenAI lets you retrieve a model and check its <code>shutdown_date</code>; a null value means no shutdown has been announced. With curl:</p>
+
+<pre style="background:#111827;color:#f9fafb;padding:16px;border-radius:12px;overflow-x:auto"><code>curl "https://api.openai.com/v1/models/gpt-4o" \
+  -H "Authorization: Bearer $OPENAI_API_KEY"</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Second, keep the replacement mapping in one config table, and log which model actually served each request during the transition, so a forgotten hardcoded ID shows up in logs before it shows up as a 404:</p>
+
+<pre style="background:#111827;color:#f9fafb;padding:16px;border-radius:12px;overflow-x:auto"><code>import os
+import requests
+
+# January 2027 shutdown map: old ID -> replacement to evaluate
+MIGRATION = {
+    "tts-1": "gpt-realtime-2.1-mini",        # Realtime API, not /v1/audio/speech
+    "gpt-4o-mini-tts": "gpt-realtime-2.1-mini",
+    "gpt-4o": "gpt-6-luna",
+    "gpt-4o-mini": "gpt-6-luna",
+    "gpt-4.1": "gpt-6-luna",
+    "gpt-4.1-mini": "gpt-6-luna",
+    "gpt-realtime": "gpt-realtime-2.1",
+    "gpt-audio": "gpt-audio-1.5",
+    "claude-opus-4-5-20251101": "claude-opus-5-6",  # or 5-5 if retention blocks 5.6
+}
+
+def resolve(model_id):
+    new = MIGRATION.get(model_id, model_id)
+    if new != model_id:
+        print(f"migrating {model_id} -> {new}")
+    return new
+
+def check_shutdown(model_id):
+    r = requests.get(
+        f"https://api.openai.com/v1/models/{model_id}",
+        headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
+        timeout=30,
+    )
+    r.raise_for_status()
+    return r.json().get("shutdown_date")  # None = no shutdown announced</code></pre>
+
+<p class="text-gray-700 leading-relaxed my-4">Teams running these calls through workflow tooling can apply the same map inside <a class="text-blue-600 underline" href="https://n8n.io/">n8n</a> so every automation inherits the replacement, and keep the eval results and cutover checklist in a workspace such as <a class="text-blue-600 underline" href="https://www.notion.com/">Notion</a> where the January dates stay visible to the whole team. See also our <a class="text-blue-600 underline" href="https://apirank.vip/tutorials/kimi-k2-retirement-migration-2026/">Kimi K2 retirement guide</a> for the same playbook applied to a December deadline, and the <a class="text-blue-600 underline" href="https://apirank.vip/providers/openai/">OpenAI</a> and <a class="text-blue-600 underline" href="https://apirank.vip/providers/anthropic/">Anthropic</a> provider pages for current list prices.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Limitations</h2><p class="text-gray-700 leading-relaxed my-4">First, recommended replacements are recommendations, not equivalence guarantees. Luna replaces four models spanning two quality tiers; some GPT-4.1 workloads will need a step up to a larger GPT-6 model, and the $10 worked example is a floor, not a promise. Second, per-token savings can be eaten by token-count changes: reasoning output, tokenizer differences and retry rates all move the real bill, which is why cost per successful task is the only honest metric. Third, platform calendars diverge — Bedrock's May date for Opus 4.5 and partner schedules elsewhere mean a multi-cloud deployment can face two different deadlines for the same model. Fourth, the TTS migration changes the API surface and the fidelity contract at once; budget engineering time, not an afternoon. Fifth, dates checked on January 1 can still move; OpenAI notes dedicated capacity may be available after a shutdown date for some customers, but that is a sales conversation, not a plan. Re-verify on the deprecation pages before each cutover week. Finally, do not stockpile work on retiring models to beat the deadline: outputs generated by a model you can no longer call cannot be regenerated, debugged or extended after January.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Use Cases</h2><p class="text-gray-700 leading-relaxed my-4">If you run GPT-4o or GPT-4.1 in production, your deadline is January 14 and your first move is an inventory: code, configs, fine-tunes, eval graders and third-party tools that embed the model ID. Migrate routine traffic to Luna at low reasoning effort, keep a larger model behind a quality gate for the tasks Luna fails, and finish by January 13 so the shutdown day is a non-event. If you depend on OpenAI speech, your deadline is January 6 and it is an engineering project: prototype the Realtime API path now, verify verbatim fidelity if you need it, and have a fallback voice provider warm. Realtime and audio teams have until January 20; use the extra days for session-length and latency testing on the 2.1 and 1.5 replacements. Opus 4.5 teams should decide the 5.6-versus-5.5 question with compliance this week, then eval; Bedrock users gain until May but should not spend the grace period ignoring the migration. EU-residency teams on GPT-5.2/5.4 fast or priority tiers need a decision by January 11. And everyone on Gemini should pair this calendar with the January 1 Flash doubling and January 12 cache-write charge: January rewards teams that route by task, and punishes single-model defaults.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Verdict</h2><p class="text-gray-700 leading-relaxed my-4">January 2027 is the month hardcoded model IDs come due. The good news is real: the recommended replacements are cheaper at list price across the board — Luna undercuts even the mini models it replaces, and Opus 5.6 lists 20% below Opus 4.5. The risk is equally real: three of the four migrations change behavior, API surface or compliance terms, not just price. Treat the calendar as four separate projects with four dates — speech by January 6, EU tiers by January 11, GPT-4o/4.1 by January 14, realtime by January 20, Opus by January 22 — inventory every model ID this week, eval replacements on cost per successful task, and cut over early enough that each shutdown date passes unnoticed. The teams that get hurt in January will not be the ones that chose the wrong replacement; they will be the ones that discovered a forgotten model ID from a 404.</p>
+
+<h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">FAQ</h2>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Which LLM APIs shut down in January 2027?</h3><p class="text-gray-700 leading-relaxed my-4">OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on January 6; gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini (including fine-tunes on them) on January 14; and the legacy gpt-realtime, gpt-audio and gpt-4o realtime/audio models on January 20, 2027. Anthropic retires claude-opus-4-5-20251101 and the claude-opus-4-5 alias on January 22 on Anthropic-operated platforms. Dates checked on the OpenAI and Anthropic deprecation pages on January 1, 2027.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">What replaces GPT-4o and GPT-4.1 after January 14?</h3><p class="text-gray-700 leading-relaxed my-4">OpenAI lists gpt-6-luna as the recommended replacement for all four models. Luna lists at $0.10 input and $0.50 output per million tokens, against $2.50/$10 for gpt-4o and $0.15/$0.60 for gpt-4o-mini. Luna is a reasoning model, so start migration testing at the lowest reasoning effort and compare cost per successful task, including retries.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">Does the TTS replacement work on the Speech API?</h3><p class="text-gray-700 leading-relaxed my-4">No. OpenAI states the listed replacement, gpt-realtime-2.1-mini, cannot run on /v1/audio/speech; you must use the Realtime API. OpenAI also warns the generated speech may not match your text word for word, so exact-reading use cases need a full-recording check before the January 6 shutdown.</p>
+
+<h3 class="font-semibold text-gray-900 mt-6 mb-2">When does Claude Opus 4.5 retire, and what replaces it?</h3><p class="text-gray-700 leading-relaxed my-4">January 22, 2027 on the Claude API, Claude Platform on AWS, Anthropic-managed Google Cloud and Microsoft Foundry; Amazon Bedrock lists May 23, 2027. Anthropic recommends claude-opus-5-6, or claude-opus-5-5 if your organization cannot meet the Opus 5.6 data-retention requirement. Retired-model requests on the Claude API fail with a 404 not_found_error.</p>
+
+<p class="text-gray-700 leading-relaxed my-4">Sources: OpenAI deprecations page and Anthropic model deprecations page, checked January 1, 2027 (shutdown dates, replacements, fine-tune and TTS notes); Anthropic changelog for the Amazon Bedrock May 23, 2027 date; Google Gemini API pricing checked December 29, 2026 for the Flash doubling and January 12 cache-write charge; list prices as shown in the table. Verify dates and prices on the vendor pages before each cutover.</p><p class="text-gray-700 leading-relaxed my-4">---</p>`;
+---
+<BaseLayout title={title} description={description} canonicalUrl={canonicalUrl} ogType="article" datePublished={date} enCanonicalUrl={enCanonicalUrl} locale={locale} type="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+  <article class="prose prose-lg max-w-none">
+    <Fragment set:html={body} />
+  </article>
+</BaseLayout>
