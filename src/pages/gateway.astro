@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'BYOK AI API Gateway Waitlist — One Interface, Your Own Keys, Hard Budget Caps | APIRank';
+const description =
+  'APIRank is validating a bring-your-own-key (BYOK) AI API gateway: one OpenAI-compatible interface for the provider keys you already own, with per-key budget caps, rate limits, fallback routing and cost reports. We do not resell credits or keys. Join the waitlist.';
+
+const faqs = [
+  {
+    q: 'What is a BYOK gateway?',
+    a: 'BYOK means bring your own key. You keep your own accounts and API keys at OpenAI, Anthropic, Google, DeepSeek, OpenRouter, Novita and other providers, and the gateway sits in front of them: one interface, virtual keys for your apps and teammates, budget caps, rate limits, fallback when a provider errors, and one cost report across all of them. Your usage is still billed by each provider at their published prices.',
+  },
+  {
+    q: 'Do you sell API credits or cheaper access to Claude/GPT?',
+    a: 'No. We do not resell credits, keys or model access, and we do not offer below-list prices. Reselling access is prohibited by the terms of the major providers we checked (OpenRouter, fal, Together, Fireworks, SiliconFlow) in January 2027. If you want cheaper tokens, use our provider comparison and free-tier pages to pick a cheaper provider directly.',
+  },
+  {
+    q: 'What would it cost?',
+    a: 'Pricing is a hypothesis we are validating, not a launched price: we are testing whether a flat subscription around $9–$19/month for budget caps, routing and reporting is worth it to people who already spend on APIs. The waitlist form asks what you would pay, including $0. Nothing is charged now and joining the waitlist is free.',
+  },
+  {
+    q: 'Is the gateway live?',
+    a: 'No. This page is a validation test running for 2–3 weeks from January 2027. If enough API spenders join and tell us the pain is budget control, provider switching or multi-key management, we will build a small MVP and invite waitlist members first. If not, we will say so and keep this page as a guide instead.',
+  },
+  {
+    q: 'How are my provider keys handled?',
+    a: 'That is the core design question, and we will not ask for any key during validation. A launched version would need encrypted key storage, scoped virtual keys you can revoke per app, and a clear data-retention policy before anyone pastes a real key. Tell us your requirements in the form.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://apirank.vip/' },
+    { '@type': 'ListItem', position: 2, name: 'BYOK Gateway', item: 'https://apirank.vip/gateway/' },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  <div class="bg-gray-50 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <nav class="flex items-center gap-2 text-sm text-gray-500">
+        <a href="/" class="hover:text-blue-600">Home</a>
+        <span>›</span>
+        <span class="text-gray-900 font-medium">BYOK Gateway</span>
+      </nav>
+    </div>
+  </div>
+
+  <section class="bg-gradient-to-br from-blue-50 via-white to-emerald-50 py-12 sm:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+        One interface for every API key you already own — with a hard budget cap
+      </h1>
+      <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+        APIRank is validating a <strong>bring-your-own-key (BYOK)</strong> gateway: connect the provider
+        accounts you already pay for, issue scoped virtual keys to your apps and teammates, cap spend per
+        key, fail over when a provider errors, and see one cost report. Your tokens stay billed by each
+        provider at list price — <strong>we do not resell credits or keys</strong>.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mb-6">
+        <a href="#waitlist" class="btn-primary">Join the waitlist</a>
+        <a href="/calculator/" class="btn-secondary">Price your current usage →</a>
+      </div>
+      <p class="text-sm text-gray-500">
+        Validation test, January 2027 · Not launched yet · Disclosure: this is APIRank's own product idea,
+        not an independent review.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-10 pb-16">
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">The problem we keep hearing</h2>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">Budget surprises</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            A runaway agent loop or a leaked key can burn a month of budget overnight. Most providers offer
+            alerts, not hard caps per app or per teammate.
+          </p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">Keys everywhere</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            OpenAI for one model, DeepSeek for cheap bulk work, OpenRouter for the long tail, a GPU host for
+            images — each with its own key, quota, invoice and failure mode.
+          </p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">Switching is manual</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            Prices change monthly. Moving traffic to a cheaper provider means code changes and re-testing,
+            so most teams stay put and overpay.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">What the gateway would do</h2>
+      <ul class="space-y-2 text-gray-700 list-disc pl-5 leading-relaxed">
+        <li><strong>One OpenAI-compatible endpoint</strong> in front of your own provider keys.</li>
+        <li><strong>Virtual keys</strong> per app, teammate or customer, each revocable without rotating the real key.</li>
+        <li><strong>Hard budget caps and rate limits</strong> per virtual key — requests stop at the cap, not after the invoice.</li>
+        <li><strong>Fallback routing</strong> when a provider returns errors or rate-limits you.</li>
+        <li><strong>One cost report</strong> across providers, using the same pricing data APIRank already tracks for 117 providers.</li>
+      </ul>
+      <p class="text-sm text-gray-600 mt-4 leading-relaxed">
+        What it would <em>not</em> do: sell you credits, pool other people's subscriptions, or offer
+        below-list Claude/GPT access. We checked the major providers' terms in January 2027 — resale of
+        API access is prohibited, so this is BYOK only.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Pricing hypothesis (not launched)</h2>
+      <p class="text-gray-700 leading-relaxed">
+        We are testing a flat subscription in the <strong>$9–$19/month</strong> range for caps, routing and
+        reporting, on top of what you already pay providers directly. That is a hypothesis, not a price
+        list: the form below asks what you would actually pay, including $0. If the answer is mostly $0,
+        we will not build it.
+      </p>
+    </section>
+
+    <section id="waitlist" class="card p-6 bg-blue-50 border-blue-200">
+      <h2 class="text-xl font-bold text-gray-900 mb-2">Join the waitlist</h2>
+      <p class="text-sm text-gray-700 mb-5 leading-relaxed">
+        Free, no card, no key required. We only email you about this validation and, if it proceeds, an
+        MVP invite. The questions below are the whole point — they decide whether this gets built.
+      </p>
+      <form id="waitlist-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-email">Email *</label>
+          <input id="wl-email" name="email" type="email" required autocomplete="email"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white" placeholder="you@company.com" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-spend">Monthly API spend</label>
+            <select id="wl-spend" name="monthlySpend" class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <option value="">Select…</option>
+              <option value="0">$0 (free tiers only)</option>
+              <option value="1-50">$1–$50</option>
+              <option value="51-200">$51–$200</option>
+              <option value="201-1000">$201–$1,000</option>
+              <option value="1000+">$1,000+</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-price">What would you pay for caps + routing + reports?</label>
+            <select id="wl-price" name="price" class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <option value="">Select…</option>
+              <option value="0">$0 — only if free</option>
+              <option value="9">$9/month</option>
+              <option value="19">$19/month</option>
+              <option value="49">$49/month</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-providers">Providers you use now</label>
+          <input id="wl-providers" name="providers" type="text" maxlength="200"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white" placeholder="OpenAI, DeepSeek, OpenRouter…" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-pain">Your biggest pain with API keys today</label>
+          <textarea id="wl-pain" name="pain" rows="3" maxlength="500"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
+            placeholder="Budget caps? Provider outages? Too many keys/invoices?"></textarea>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <button type="submit" class="btn-primary">Join waitlist</button>
+        <p id="wl-status" class="text-sm" role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Meanwhile: cheaper direct routes</h2>
+      <p class="text-gray-700 leading-relaxed mb-3">
+        While this is only a validation page, the fastest savings are still direct: compare the
+        <a href="/providers/" class="text-blue-600 underline">117 providers we track</a>, check
+        <a href="/free-tokens/" class="text-blue-600 underline">verified free tiers</a>, or look at
+        <a href="/providers/novita-ai/" class="text-blue-600 underline">Novita AI</a> for open-model APIs.
+        Disclosure: APIRank has applied to Novita's affiliate program; until a tracking link is approved
+        and disclosed here, links on this page are plain links and earn us nothing.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">FAQ</h2>
+      <div class="space-y-5">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="font-semibold text-gray-900 mb-1">{f.q}</h3>
+            <p class="text-sm text-gray-700 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    document.getElementById('waitlist-form').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var status = document.getElementById('wl-status');
+      var data = Object.fromEntries(new FormData(ev.target).entries());
+      data.lang = 'en';
+      status.textContent = 'Sending…';
+      try {
+        var res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        var out = await res.json();
+        if (out.ok) {
+          status.textContent = out.duplicate
+            ? 'You are already on the list — thank you.'
+            : 'You are on the list. We will email you when the validation concludes.';
+          ev.target.reset();
+        } else {
+          status.textContent = 'Something went wrong (' + (out.error || res.status) + '). Email contact@apirank.vip instead.';
+        }
+      } catch (e) {
+        status.textContent = 'Network error. Email contact@apirank.vip instead.';
+      }
+    });
+  </script>
+</BaseLayout>

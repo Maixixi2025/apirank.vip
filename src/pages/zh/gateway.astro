@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'BYOK AI API 网关候补 — 一个接口管你所有 key，预算硬封顶 | APIRank';
+const description =
+  'APIRank 正在验证一个 BYOK（自带 key）AI API 网关：一个 OpenAI 兼容接口管理你已有的各家 provider key，带每 key 预算封顶、限速、故障切换与成本报表。我们不转售额度或 key。加入候补名单。';
+
+const faqs = [
+  {
+    q: '什么是 BYOK 网关？',
+    a: 'BYOK 是 bring your own key（自带 key）。你在 OpenAI、Anthropic、Google、DeepSeek、OpenRouter、Novita 等平台的账号和 key 还是你自己的，网关站在它们前面：一个接口、给应用和队友发虚拟 key、预算封顶、限速、某家报错时自动切换、跨平台一份成本报表。你的用量仍按各家公开价由各家计费。',
+  },
+  {
+    q: '你们卖 API 额度或便宜的 Claude/GPT 吗？',
+    a: '不卖。我们不转售额度、key 或模型访问权，也不提供低于官方价的价格。2027 年 1 月我们核查了主要厂商条款（OpenRouter、fal、Together、Fireworks、SiliconFlow），转售 API 访问均被禁止。想省钱请用我们的 provider 对比和免费额度页，直接选更便宜的平台。',
+  },
+  {
+    q: '打算怎么收费？',
+    a: '价格只是待验证的假设，不是已上线定价：我们在测试每月 $9–$19 的订阅（预算封顶+路由+报表）对已经在花 API 钱的人是否值得。候补表单会问你愿付多少，包括 $0。现在不收费，加入候补免费。',
+  },
+  {
+    q: '网关上线了吗？',
+    a: '没有。本页是 2027 年 1 月起跑 2–3 周的验证测试。如果足够多真正在花钱的用户加入、且痛点是预算控制/切换平台/多 key 管理，我们会做一个小 MVP 并优先邀请候补用户；如果没有，我们会明说，并把本页转成指南页。',
+  },
+  {
+    q: '我的 provider key 会怎么处理？',
+    a: '这是核心设计问题，验证阶段我们不会向你要任何 key。真正上线前必须先有加密存储、可按应用撤销的虚拟 key 和明确的数据保留政策，才谈得上让任何人粘贴真 key。你的要求可以写在表单里。',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: 'https://apirank.vip/zh/' },
+    { '@type': 'ListItem', position: 2, name: 'BYOK 网关', item: 'https://apirank.vip/zh/gateway/' },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  <div class="bg-gray-50 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <nav class="flex items-center gap-2 text-sm text-gray-500">
+        <a href="/zh/" class="hover:text-blue-600">首页</a>
+        <span>›</span>
+        <span class="text-gray-900 font-medium">BYOK 网关</span>
+      </nav>
+    </div>
+  </div>
+
+  <section class="bg-gradient-to-br from-blue-50 via-white to-emerald-50 py-12 sm:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+        一个接口管你所有 API key，预算硬封顶
+      </h1>
+      <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+        APIRank 正在验证一个 <strong>BYOK（自带 key）</strong>网关：接入你已经在付费的各家平台账号，
+        给应用和队友发带范围的虚拟 key、每个 key 封顶预算、某家报错自动切换、一份成本报表看全部。
+        Token 仍按各家官方价由各家计费——<strong>我们不转售额度或 key</strong>。
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mb-6">
+        <a href="#waitlist" class="btn-primary">加入候补</a>
+        <a href="/zh/calculator/" class="btn-secondary">先算你现在的用量 →</a>
+      </div>
+      <p class="text-sm text-gray-500">
+        验证测试，2027 年 1 月 · 尚未上线 · 披露：这是 APIRank 自己的产品想法，不是独立评测。
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-10 pb-16">
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">我们反复听到的问题</h2>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">预算失控</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            Agent 死循环或 key 泄露，一夜烧掉一个月预算。多数平台只给提醒，不给按应用/按队友的硬封顶。
+          </p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">key 到处都是</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            OpenAI 用一个模型、DeepSeek 跑便宜批量、OpenRouter 补长尾、GPU 平台出图——每家一个 key、
+            一份配额、一张发票、一种故障方式。
+          </p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">切换靠手工</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            价格月月变。把流量切到更便宜的平台要改代码、重测，于是多数团队原地不动、多付钱。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">这个网关打算做什么</h2>
+      <ul class="space-y-2 text-gray-700 list-disc pl-5 leading-relaxed">
+        <li><strong>一个 OpenAI 兼容接口</strong>，站在你自己的各家 key 前面。</li>
+        <li><strong>虚拟 key</strong>按应用/队友/客户发放，可单独撤销，不用轮换真 key。</li>
+        <li><strong>硬预算封顶与限速</strong>按虚拟 key 生效——到顶就停，不等发票。</li>
+        <li><strong>故障切换路由</strong>：某家报错或限流时自动切备用。</li>
+        <li><strong>一份跨平台成本报表</strong>，用 APIRank 已在跟踪的 117 家 provider 价格数据。</li>
+      </ul>
+      <p class="text-sm text-gray-600 mt-4 leading-relaxed">
+        它<em>不会</em>做的事：卖额度、拼别人的订阅、提供低于官方价的 Claude/GPT。2027 年 1 月我们
+        核查了主要厂商条款——转售 API 访问被禁止，所以只有 BYOK。
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">价格假设（未上线）</h2>
+      <p class="text-gray-700 leading-relaxed">
+        我们在测试每月 <strong>$9–$19</strong> 的订阅，覆盖封顶、路由与报表，叠加在你直接付给各平台的
+        费用之上。这是假设、不是价目表：下面表单会问你实际愿付多少，包括 $0。如果多数答案是 $0，
+        我们就不做。
+      </p>
+    </section>
+
+    <section id="waitlist" class="card p-6 bg-blue-50 border-blue-200">
+      <h2 class="text-xl font-bold text-gray-900 mb-2">加入候补名单</h2>
+      <p class="text-sm text-gray-700 mb-5 leading-relaxed">
+        免费、不绑卡、不要 key。我们只就本次验证和（如推进）MVP 邀请给你发邮件。下面的问题就是
+        验证本身——它们决定这个产品做不做。
+      </p>
+      <form id="waitlist-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-email">邮箱 *</label>
+          <input id="wl-email" name="email" type="email" required autocomplete="email"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white" placeholder="you@company.com" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-spend">每月 API 花费</label>
+            <select id="wl-spend" name="monthlySpend" class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <option value="">请选择…</option>
+              <option value="0">$0（只用免费额度）</option>
+              <option value="1-50">$1–$50</option>
+              <option value="51-200">$51–$200</option>
+              <option value="201-1000">$201–$1,000</option>
+              <option value="1000+">$1,000+</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-price">封顶+路由+报表，你愿付多少？</label>
+            <select id="wl-price" name="price" class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <option value="">请选择…</option>
+              <option value="0">$0——免费才用</option>
+              <option value="9">$9/月</option>
+              <option value="19">$19/月</option>
+              <option value="49">$49/月</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-providers">现在在用哪些平台</label>
+          <input id="wl-providers" name="providers" type="text" maxlength="200"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white" placeholder="OpenAI、DeepSeek、OpenRouter…" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-900 mb-1" for="wl-pain">现在管理 API key 最痛的一点</label>
+          <textarea id="wl-pain" name="pain" rows="3" maxlength="500"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
+            placeholder="预算封顶？平台故障？key 和发票太多？"></textarea>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <button type="submit" class="btn-primary">加入候补</button>
+        <p id="wl-status" class="text-sm" role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">与此同时：更便宜的直连路线</h2>
+      <p class="text-gray-700 leading-relaxed mb-3">
+        在这还只是验证页时，最快的省钱仍是直连：对比
+        <a href="/zh/providers/" class="text-blue-600 underline">我们跟踪的 117 家 provider</a>，看
+        <a href="/zh/free-tokens/" class="text-blue-600 underline">已核实的免费额度</a>，或看
+        <a href="/zh/providers/novita-ai/" class="text-blue-600 underline">Novita AI</a> 的开源模型 API。
+        披露：APIRank 已申请 Novita 联盟计划；在跟踪链接获批并在此披露之前，本页链接均为普通链接，
+        我们不从中获利。
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">常见问题</h2>
+      <div class="space-y-5">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="font-semibold text-gray-900 mb-1">{f.q}</h3>
+            <p class="text-sm text-gray-700 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    document.getElementById('waitlist-form').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var status = document.getElementById('wl-status');
+      var data = Object.fromEntries(new FormData(ev.target).entries());
+      data.lang = 'zh';
+      status.textContent = '发送中…';
+      try {
+        var res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        var out = await res.json();
+        if (out.ok) {
+          status.textContent = out.duplicate
+            ? '你已在候补名单里，谢谢。'
+            : '已加入候补。验证有结论时我们会邮件通知你。';
+          ev.target.reset();
+        } else {
+          status.textContent = '提交失败（' + (out.error || res.status) + '），请改发邮件到 contact@apirank.vip。';
+        }
+      } catch (e) {
+        status.textContent = '网络错误，请改发邮件到 contact@apirank.vip。';
+      }
+    });
+  </script>
+</BaseLayout>
